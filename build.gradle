@@ -1,0 +1,14 @@
+// Both ModDevGradle plugins are declared here once so the loader subprojects share one plugin classloader.
+plugins {
+    id 'net.neoforged.moddev' version "${mdg_version}" apply false
+    id 'net.neoforged.moddev.legacyforge' version "${mdg_version}" apply false
+}
+
+subprojects {
+    group = mod_group
+    version = mod_version
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+}
