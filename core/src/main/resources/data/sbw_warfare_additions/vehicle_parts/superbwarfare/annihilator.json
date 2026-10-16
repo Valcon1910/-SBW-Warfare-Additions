@@ -1,0 +1,41 @@
+{
+  "_comment": "Default component definition for superbwarfare:annihilator. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "vehicle": "superbwarfare:annihilator",
+  "parts": [
+    {
+      "id": "turret_ring",
+      "type": "TURRET_RING",
+      "center": [
+        0,
+        0.938,
+        0
+      ],
+      "size": [
+        7.725,
+        1.875,
+        3.975
+      ],
+      "attached_to": "turret",
+      "max_health": 540
+    },
+    {
+      "id": "main_gun",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        -0.045,
+        8.663
+      ],
+      "size": [
+        6.4,
+        0.9,
+        12.6
+      ],
+      "attached_to": "gun",
+      "max_health": 360,
+      "weapons": [
+        "Main"
+      ]
+    }
+  ]
+}

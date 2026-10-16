@@ -1,0 +1,125 @@
+{
+  "_comment": "Default component definition for superbwarfare:t_90a. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "vehicle": "superbwarfare:t_90a",
+  "parts": [
+    {
+      "id": "track_left",
+      "type": "TRACK_LEFT",
+      "center": [
+        1.891,
+        0.791,
+        0.309
+      ],
+      "size": [
+        0.893,
+        1.582,
+        8.457
+      ],
+      "max_health": 200,
+      "hide_bones": [
+        "TrackL"
+      ]
+    },
+    {
+      "id": "track_right",
+      "type": "TRACK_RIGHT",
+      "center": [
+        -1.891,
+        0.791,
+        0.309
+      ],
+      "size": [
+        0.893,
+        1.582,
+        8.457
+      ],
+      "max_health": 200,
+      "hide_bones": [
+        "TrackR"
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "ENGINE",
+      "center": [
+        0,
+        1.375,
+        -3.678
+      ],
+      "size": [
+        2.75,
+        1.239,
+        1.443
+      ],
+      "max_health": 200,
+      "armor": 5
+    },
+    {
+      "id": "turret_ring",
+      "type": "TURRET_RING",
+      "center": [
+        0,
+        0.568,
+        -0.172
+      ],
+      "size": [
+        3.714,
+        0.893,
+        4.193
+      ],
+      "attached_to": "turret",
+      "max_health": 225,
+      "armor": 10
+    },
+    {
+      "id": "main_gun",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        0,
+        3.933
+      ],
+      "size": [
+        0.35,
+        0.35,
+        5.72
+      ],
+      "attached_to": "gun",
+      "max_health": 150,
+      "weapons": [
+        "Cannon"
+      ]
+    },
+    {
+      "id": "ammo_rack",
+      "type": "AMMO_RACK",
+      "center": [
+        0,
+        0.568,
+        -1.43
+      ],
+      "size": [
+        2.228,
+        0.536,
+        1.258
+      ],
+      "attached_to": "turret",
+      "max_health": 150
+    },
+    {
+      "id": "fuel_tank",
+      "type": "FUEL_TANK",
+      "center": [
+        0,
+        1.127,
+        -2.091
+      ],
+      "size": [
+        2.2,
+        0.743,
+        0.866
+      ],
+      "max_health": 125
+    }
+  ]
+}

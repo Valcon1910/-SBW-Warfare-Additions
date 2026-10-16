@@ -1,0 +1,44 @@
+{
+  "_comment": "Default component definition for superbwarfare:type_63. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "vehicle": "superbwarfare:type_63",
+  "parts": [
+    {
+      "id": "turret_ring",
+      "type": "TURRET_RING",
+      "center": [
+        0,
+        0.375,
+        0
+      ],
+      "size": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "attached_to": "turret",
+      "max_health": 45
+    },
+    {
+      "id": "main_gun",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        0,
+        0.55
+      ],
+      "size": [
+        0.3,
+        0.3,
+        0.8
+      ],
+      "attached_to": "gun",
+      "max_health": 30,
+      "weapons": [
+        "Main",
+        "AP",
+        "HE",
+        "CM"
+      ]
+    }
+  ]
+}

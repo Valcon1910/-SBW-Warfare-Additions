@@ -1,0 +1,84 @@
+{
+  "_comment": "Default component definition for superbwarfare:a_10a. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "vehicle": "superbwarfare:a_10a",
+  "parts": [
+    {
+      "id": "engine_right",
+      "type": "ENGINE",
+      "center": [
+        -1.22,
+        2.53,
+        -2.625
+      ],
+      "size": [
+        1.125,
+        1.125,
+        3.125
+      ],
+      "max_health": 140
+    },
+    {
+      "id": "engine_left",
+      "type": "ENGINE",
+      "center": [
+        1.22,
+        2.53,
+        -2.625
+      ],
+      "size": [
+        1.125,
+        1.125,
+        3.125
+      ],
+      "max_health": 140
+    },
+    {
+      "id": "control_surfaces",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        0,
+        2.2,
+        -5.04
+      ],
+      "size": [
+        4.8,
+        1.8,
+        1.5
+      ],
+      "max_health": 105
+    },
+    {
+      "id": "main_gun",
+      "type": "MAIN_GUN",
+      "center": [
+        0.1,
+        1.36,
+        5.3
+      ],
+      "size": [
+        0.35,
+        0.35,
+        1.4
+      ],
+      "max_health": 105,
+      "weapons": [
+        "Cannon"
+      ]
+    },
+    {
+      "id": "fuel_tank",
+      "type": "FUEL_TANK",
+      "center": [
+        0,
+        1.8,
+        0.2
+      ],
+      "size": [
+        0.9,
+        0.6,
+        1.6
+      ],
+      "max_health": 88
+    }
+  ]
+}

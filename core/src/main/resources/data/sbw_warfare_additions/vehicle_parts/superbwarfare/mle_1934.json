@@ -1,0 +1,41 @@
+{
+  "_comment": "Default component definition for superbwarfare:mle_1934. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "vehicle": "superbwarfare:mle_1934",
+  "parts": [
+    {
+      "id": "turret_ring",
+      "type": "TURRET_RING",
+      "center": [
+        0,
+        0.7,
+        0
+      ],
+      "size": [
+        2.7,
+        1.12,
+        2.7
+      ],
+      "attached_to": "turret",
+      "max_health": 158
+    },
+    {
+      "id": "main_gun",
+      "type": "MAIN_GUN",
+      "center": [
+        -0.489,
+        0,
+        3.592
+      ],
+      "size": [
+        0.45,
+        0.45,
+        5.225
+      ],
+      "attached_to": "gun",
+      "max_health": 105,
+      "weapons": [
+        "Main"
+      ]
+    }
+  ]
+}
