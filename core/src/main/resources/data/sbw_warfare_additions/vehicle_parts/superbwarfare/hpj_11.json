@@ -1,0 +1,41 @@
+{
+  "_comment": "Default component definition for superbwarfare:hpj_11. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "vehicle": "superbwarfare:hpj_11",
+  "parts": [
+    {
+      "id": "turret_ring",
+      "type": "TURRET_RING",
+      "center": [
+        0,
+        0.6,
+        0
+      ],
+      "size": [
+        1.68,
+        0.96,
+        1.68
+      ],
+      "attached_to": "turret",
+      "max_health": 158
+    },
+    {
+      "id": "main_gun",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        0.4,
+        1.418
+      ],
+      "size": [
+        0.45,
+        0.45,
+        2.062
+      ],
+      "attached_to": "gun",
+      "max_health": 105,
+      "weapons": [
+        "Main"
+      ]
+    }
+  ]
+}

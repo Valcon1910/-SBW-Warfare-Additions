@@ -1,0 +1,63 @@
+package com.warfareadditions.neoforge.network;
+
+import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.warfareadditions.core.definition.DefinitionRegistry;
+import com.warfareadditions.core.definition.VehicleDefinition;
+import com.warfareadditions.core.part.VehicleParts;
+import com.warfareadditions.neoforge.client.ClientPayloadHandler;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public final class WANetwork {
+    private static final String PROTOCOL = "1";
+
+    private WANetwork() {
+    }
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(PROTOCOL);
+        // Handlers run on the main thread; the client handler class is only loaded on the physical client
+        registrar.playToClient(PartStatePayload.TYPE, PartStatePayload.CODEC,
+                (payload, ctx) -> ClientPayloadHandler.handleState(payload));
+        registrar.playToClient(DefinitionsPayload.TYPE, DefinitionsPayload.CODEC,
+                (payload, ctx) -> ClientPayloadHandler.handleDefinitions(payload));
+    }
+
+    public static int layoutHash(VehicleDefinition definition) {
+        return definition.sourceJson().hashCode();
+    }
+
+    public static PartStatePayload statePayload(VehicleEntity vehicle, VehicleParts parts, boolean initial) {
+        int n = parts.size();
+        float[] health = new float[n];
+        for (int i = 0; i < n; i++) health[i] = parts.health(i);
+        int hits = initial ? 0 : parts.pendingHits();
+        int[] hitParts = new int[hits];
+        float[] hitPos = new float[hits * 3];
+        for (int k = 0; k < hits; k++) {
+            hitParts[k] = parts.pendingHitPart(k);
+            for (int a = 0; a < 3; a++) hitPos[k * 3 + a] = parts.pendingHitPos(k, a);
+        }
+        return new PartStatePayload(vehicle.getId(), layoutHash(parts.definition()), initial, health, parts.burningMask(), hitParts, hitPos);
+    }
+
+    /** Sends the state to every player tracking the vehicle, or only to {@code target}. */
+    public static void sendState(VehicleEntity vehicle, VehicleParts parts, ServerPlayer target) {
+        if (target != null) {
+            PacketDistributor.sendToPlayer(target, statePayload(vehicle, parts, true));
+        } else {
+            PacketDistributor.sendToPlayersTrackingEntity(vehicle, statePayload(vehicle, parts, false));
+        }
+    }
+
+    public static DefinitionsPayload definitionsPayload() {
+        Map<String, String> map = new LinkedHashMap<>();
+        DefinitionRegistry.server().all().forEach((id, def) -> map.put(id, def.sourceJson()));
+        return new DefinitionsPayload(map);
+    }
+}
