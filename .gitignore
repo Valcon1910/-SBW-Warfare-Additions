@@ -1,0 +1,36 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+out/
+bin/
+
+# Run directories (one per loader module)
+run/
+runs/
+**/run/
+
+# IntelliJ IDEA (shared run configurations may be committed under .idea/runConfigurations)
+.idea/*
+!.idea/runConfigurations/
+*.iml
+*.ipr
+*.iws
+
+# Eclipse / VS Code
+.classpath
+.project
+.settings/
+.vscode/
+
+# macOS
+.DS_Store
+
+# Never commit Superb Warfare jars or assets (proprietary). Fallback local jar folder:
+libs/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Logs
+logs/
+*.log
