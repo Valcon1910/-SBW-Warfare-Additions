@@ -1,0 +1,51 @@
+{
+  "part_hit": {
+    "subtitle": "subtitles.sbw_warfare_additions.part_hit",
+    "sounds": [
+      {"name": "minecraft:random/anvil_land", "volume": 0.35, "pitch": 1.7},
+      {"name": "minecraft:mob/irongolem/hit1", "pitch": 1.2},
+      {"name": "minecraft:mob/irongolem/hit2", "pitch": 1.2},
+      {"name": "minecraft:mob/irongolem/hit3", "pitch": 1.2}
+    ]
+  },
+  "track_snap": {
+    "subtitle": "subtitles.sbw_warfare_additions.track_snap",
+    "sounds": [
+      {"name": "minecraft:block/chain/break1", "volume": 1.0, "pitch": 0.6},
+      {"name": "minecraft:block/chain/break2", "volume": 1.0, "pitch": 0.6},
+      {"name": "minecraft:random/break", "volume": 1.0, "pitch": 0.5}
+    ]
+  },
+  "engine_sputter": {
+    "subtitle": "subtitles.sbw_warfare_additions.engine_sputter",
+    "sounds": [
+      {"name": "minecraft:fireworks/blast_far1", "volume": 0.9, "pitch": 0.6},
+      {"name": "minecraft:random/fizz", "volume": 0.5, "pitch": 0.6}
+    ]
+  },
+  "rotor_spin_down": {
+    "subtitle": "subtitles.sbw_warfare_additions.rotor_spin_down",
+    "sounds": [
+      {"name": "minecraft:block/beacon/deactivate", "volume": 1.0, "pitch": 0.7}
+    ]
+  },
+  "part_destroyed": {
+    "subtitle": "subtitles.sbw_warfare_additions.part_destroyed",
+    "sounds": [
+      {"name": "minecraft:random/explode1", "volume": 0.6, "pitch": 1.2},
+      {"name": "minecraft:random/explode2", "volume": 0.6, "pitch": 1.2}
+    ]
+  },
+  "fire_loop": {
+    "subtitle": "subtitles.sbw_warfare_additions.fire_loop",
+    "sounds": [
+      {"name": "minecraft:fire/fire", "volume": 1.0}
+    ]
+  },
+  "repair": {
+    "subtitle": "subtitles.sbw_warfare_additions.repair",
+    "sounds": [
+      {"name": "minecraft:random/anvil_use", "volume": 0.6, "pitch": 1.3}
+    ]
+  }
+}

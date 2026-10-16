@@ -13,6 +13,8 @@ java {
 }
 
 repositories {
+    // Google's Maven Central mirror first: identical artifacts, avoids Maven Central's HTTP 429 rate limits.
+    maven { name = 'MavenCentralMirror'; url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
     mavenCentral()
 }
 

@@ -1,0 +1,104 @@
+package com.warfareadditions.core.damage;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Function modifiers derived from part states, recomputed each tick into a reused instance.
+ * 1.0 always means "unaffected".
+ */
+public final class Modifiers {
+    // --- propulsion
+    public boolean hasEngine;
+    /** Mean engine output (0 = all engines dead). */
+    public float engineOutput = 1f;
+    /** Per-tick multiplicative damping on throttle (1 = none). */
+    public float powerDamping = 1f;
+    /** All propulsion (engines and propellers) destroyed: throttle decays to zero. */
+    public boolean propulsionDead;
+    /** Deterministic misfire this tick (critical engine). */
+    public boolean sputter;
+
+    // --- ground locomotion
+    public boolean hasTracks;
+    public boolean hasWheels;
+    public float tractionLeft = 1f;
+    public float tractionRight = 1f;
+    public boolean immobilized;
+    /** Cap on |power| (1 = no cap) from damaged locomotion. */
+    public float powerCap = 1f;
+    /** Steering (deltaRot) multiplier. */
+    public float steering = 1f;
+    /** Yaw pull per block/tick of forward speed, degrees, positive = toward the right. */
+    public float yawPull;
+
+    // --- rotorcraft
+    public boolean hasMainRotor;
+    public float lift = 1f;
+    public boolean hasTailRotor;
+    /** Yaw drift in degrees per tick at full rotor speed. */
+    public float tailYawDrift;
+    public boolean tailRotorDestroyed;
+    public boolean mainRotorDestroyed;
+
+    // --- aircraft / boats
+    public float controlAuthority = 1f;
+
+    // --- turret / weapons
+    public float turretTraverse = 1f;
+    public boolean turretJammed;
+    /** Extra spread in degrees for weapons of damaged main guns. */
+    public float gunSpread;
+    /** Weapon names that cannot fire. */
+    public final List<String> disabledWeapons = new ArrayList<>();
+    /** A destroyed main gun without a weapon list disables every weapon. */
+    public boolean allWeaponsDisabled;
+    /** Weapons that get {@link #gunSpread}. Empty + spread > 0 = all weapons. */
+    public final List<String> spreadWeapons = new ArrayList<>();
+
+    public boolean anyEffect() {
+        return powerDamping < 1f || propulsionDead || sputter || immobilized || powerCap < 1f || steering < 1f
+                || yawPull != 0f || lift < 1f || tailYawDrift != 0f || controlAuthority < 1f
+                || turretTraverse < 1f || gunSpread > 0f || !disabledWeapons.isEmpty() || allWeaponsDisabled;
+    }
+
+    public boolean weaponDisabled(String weapon) {
+        if (allWeaponsDisabled) return true;
+        return weapon != null && disabledWeapons.contains(weapon);
+    }
+
+    public float spreadFor(String weapon) {
+        if (gunSpread <= 0f) return 0f;
+        if (spreadWeapons.isEmpty()) return gunSpread;
+        return weapon != null && spreadWeapons.contains(weapon) ? gunSpread : 0f;
+    }
+
+    void reset() {
+        hasEngine = false;
+        engineOutput = 1f;
+        powerDamping = 1f;
+        propulsionDead = false;
+        sputter = false;
+        hasTracks = false;
+        hasWheels = false;
+        tractionLeft = 1f;
+        tractionRight = 1f;
+        immobilized = false;
+        powerCap = 1f;
+        steering = 1f;
+        yawPull = 0f;
+        hasMainRotor = false;
+        lift = 1f;
+        hasTailRotor = false;
+        tailYawDrift = 0f;
+        tailRotorDestroyed = false;
+        mainRotorDestroyed = false;
+        controlAuthority = 1f;
+        turretTraverse = 1f;
+        turretJammed = false;
+        gunSpread = 0f;
+        disabledWeapons.clear();
+        allWeaponsDisabled = false;
+        spreadWeapons.clear();
+    }
+}

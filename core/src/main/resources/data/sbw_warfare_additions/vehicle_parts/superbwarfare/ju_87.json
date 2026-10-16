@@ -1,0 +1,66 @@
+{
+  "_comment": "Default component definition for superbwarfare:ju_87. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "vehicle": "superbwarfare:ju_87",
+  "parts": [
+    {
+      "id": "engine",
+      "type": "ENGINE",
+      "center": [
+        0,
+        1.65,
+        3.6
+      ],
+      "size": [
+        1.0,
+        1.1,
+        1.6
+      ],
+      "max_health": 100
+    },
+    {
+      "id": "propeller",
+      "type": "PROPELLER",
+      "center": [
+        0,
+        1.63,
+        4.85
+      ],
+      "size": [
+        3.2,
+        3.2,
+        0.4
+      ],
+      "max_health": 50
+    },
+    {
+      "id": "control_surfaces",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        0,
+        2.3,
+        -4.4
+      ],
+      "size": [
+        4.6,
+        2.0,
+        1.4
+      ],
+      "max_health": 75
+    },
+    {
+      "id": "fuel_tank",
+      "type": "FUEL_TANK",
+      "center": [
+        0,
+        1.4,
+        1.2
+      ],
+      "size": [
+        1.6,
+        0.4,
+        1.4
+      ],
+      "max_health": 62
+    }
+  ]
+}

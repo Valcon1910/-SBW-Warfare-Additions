@@ -19,14 +19,9 @@ repositories {
         forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
     }
+    // Google's Maven Central mirror first: identical artifacts, avoids Maven Central's HTTP 429 rate limits.
+    maven { name = 'MavenCentralMirror'; url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
     mavenCentral()
-}
-
-// Extra source set compiled against SBW 0.8.9.2 only (renderer API that does not exist in 0.8.9-final).
-sourceSets {
-    sbw0892 {
-        compileClasspath += sourceSets.main.output
-    }
 }
 
 def sbwFinal = "maven.modrinth:superb-warfare:${sbw_final_neoforge}"
@@ -59,12 +54,9 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet sourceSets.main
-            sourceSet sourceSets.sbw0892
         }
     }
 }
-
-neoForge.addModdingDependenciesTo(sourceSets.sbw0892)
 
 dependencies {
     // Core logic, visible to the IDE. Its sources are compiled into this jar (see compileJava below).
@@ -77,11 +69,9 @@ dependencies {
     } else {
         runtimeOnly sbwFinal
     }
-    sbw0892CompileOnly sbw0892
 
     // SBW is Kotlin; its public signatures reference the Kotlin stdlib.
     compileOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlin_stdlib_version}"
-    sbw0892CompileOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlin_stdlib_version}"
 
     // GeckoLib: needed to compile the 0.8.9-final renderer mixin
     compileOnly "maven.modrinth:geckolib:${geckolib_neoforge}"
@@ -103,7 +93,6 @@ tasks.named('processResources', ProcessResources) {
 }
 
 tasks.named('jar', Jar) {
-    from sourceSets.sbw0892.output
     from(rootProject.file('LICENSE')) { rename { "LICENSE_${mod_id}" } }
 }
 
@@ -126,6 +115,11 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 }
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
+
+// Lets you type server console commands when running `./gradlew :<loader>:runServer` from a terminal
+tasks.withType(JavaExec).matching { it.name == 'runServer' }.configureEach {
+    standardInput = System.in
+}
 
 idea {
     module {
