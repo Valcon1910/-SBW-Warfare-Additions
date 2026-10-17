@@ -15,7 +15,7 @@
         0.8,
         1.4
       ],
-      "max_health": 80
+      "max_health": 40
     },
     {
       "id": "propeller",
@@ -30,7 +30,7 @@
         0.6,
         0.6
       ],
-      "max_health": 40
+      "max_health": 20
     },
     {
       "id": "turret_ring",
@@ -46,7 +46,7 @@
         1.0
       ],
       "attached_to": "turret",
-      "max_health": 90
+      "max_health": 40
     },
     {
       "id": "main_gun",
@@ -62,7 +62,7 @@
         0.8
       ],
       "attached_to": "gun",
-      "max_health": 60,
+      "max_health": 24,
       "weapons": [
         "MachineGun"
       ]
@@ -80,7 +80,7 @@
         0.5,
         1.0
       ],
-      "max_health": 50
+      "max_health": 24
     }
   ]
 }

@@ -15,7 +15,7 @@
         1.582,
         8.457
       ],
-      "max_health": 200,
+      "max_health": 60,
       "hide_bones": [
         "TrackL",
         "trackMovL*"
@@ -34,7 +34,7 @@
         1.582,
         8.457
       ],
-      "max_health": 200,
+      "max_health": 60,
       "hide_bones": [
         "TrackR",
         "trackMovR*"
@@ -53,7 +53,7 @@
         1.239,
         1.443
       ],
-      "max_health": 200,
+      "max_health": 100,
       "armor": 5
     },
     {
@@ -70,7 +70,7 @@
         4.193
       ],
       "attached_to": "turret",
-      "max_health": 225,
+      "max_health": 100,
       "armor": 10
     },
     {
@@ -87,7 +87,7 @@
         5.72
       ],
       "attached_to": "gun",
-      "max_health": 150,
+      "max_health": 60,
       "weapons": [
         "Cannon"
       ]
@@ -106,7 +106,7 @@
         1.258
       ],
       "attached_to": "turret",
-      "max_health": 150
+      "max_health": 75
     },
     {
       "id": "fuel_tank",
@@ -121,7 +121,7 @@
         0.743,
         0.866
       ],
-      "max_health": 125
+      "max_health": 60
     }
   ]
 }
