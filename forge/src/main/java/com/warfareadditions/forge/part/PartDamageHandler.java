@@ -13,6 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -54,9 +55,19 @@ public final class PartDamageHandler {
      * @return the hull damage to apply instead
      */
     public static float onVehicleHurt(VehicleEntity vehicle, float amount) {
-        if (amount <= 0 || vehicle.isWreck() || !(vehicle.level() instanceof ServerLevel level)) return amount;
+        if (amount <= 0 || vehicle.isWreck() || !(vehicle.level() instanceof ServerLevel)) return amount;
         VehicleParts parts = PartManager.get(vehicle);
         if (parts == null) return amount;
+        // SBW's Vehicle Damage Analyzer: report which parts this hit damaged, right after SBW's own line
+        ServerPlayer analyzer = AnalyzerCompat.receiver(vehicle);
+        if (analyzer == null) return route(vehicle, parts, amount);
+        AnalyzerCompat.beforeHit(parts);
+        float hull = route(vehicle, parts, amount);
+        AnalyzerCompat.afterHit(analyzer, parts);
+        return hull;
+    }
+
+    private static float route(VehicleEntity vehicle, VehicleParts parts, float amount) {
         DamageSource source = vehicle.getLastDamageSource();
         if (source == null) return amount;
         WAConfig cfg = WAConfig.get();
