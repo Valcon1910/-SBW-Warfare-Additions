@@ -152,6 +152,16 @@ When `health <= 0` on the server: `isWreck = true` and `destroy()` (explosion, p
 at `health <= -maxHealth` (wreckage loot). Repair tools damage wrecks. **Integration:** once `isWreck()` is true our part
 system freezes and spawns nothing (SBW's wreck smoke/fire take over); when the hull dies we do nothing extra.
 
+**Airships (0.8.9.2, `Type: AirShip`, `EngineType: AirShip`: Kirov, Happiest Ghast, Air Sheep).** `destroy()` skips the
+explosion for airplanes, helicopters and airships. A wrecked airship keeps running `airShipEngine`: with health ≤ 0 its
+`liftSpeed` falls by 0.01/tick to -3 and vertical speed is damped by 0.9, so it sinks level at about 0.5 blocks/tick
+(`Gravity` is 0). In `baseTick()`, once `onGround() || isInFluidType()` and not yet `sympatheticDetonated`, SBW crashes
+or explodes the passengers, fires `vehicleExplosion(DestroyInfo)` (queued one tick) and ejects them; the wreck then
+stays until `health <= -maxHealth`. **Integration:** `AirshipCrashHandler` runs from `travel()` RETURN for wrecks.
+It adds mid-air blasts and a deterministic nose-down dive (both sides), fires SBW's death explosion itself for wall hits,
+cancels `onHurt` while the sequence runs, and removes the wreck after the impact (`generateWreckageLoot()` + `discard()`).
+`VehicleType.AIRSHIP` is matched by name since we compile against 0.8.9-final.
+
 ### 2.8 Effects and repair
 
 - Particles: `superbwarfare:fire_star` (sparks), `superbwarfare:white_star`, `superbwarfare:rising_smoke`, plus the

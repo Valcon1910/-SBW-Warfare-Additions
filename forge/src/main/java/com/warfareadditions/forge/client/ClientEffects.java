@@ -1,5 +1,6 @@
 package com.warfareadditions.forge.client;
 
+import com.atsuishio.superbwarfare.client.particle.CustomCloudOption;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.warfareadditions.core.WAConstants;
 import com.warfareadditions.core.config.WAClientConfig;
@@ -101,6 +102,14 @@ public final class ClientEffects {
             case SMOKE_COLUMN -> level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, x, y, z, jitter(0.01), 0.07, jitter(0.01));
             case SPARK -> level.addParticle(spark(), x, y, z, jitter(0.25), RANDOM.nextDouble() * 0.25, jitter(0.25));
             case FLAME -> level.addParticle(ParticleTypes.FLAME, x, y, z, vx + jitter(0.03), vy + 0.04, vz + jitter(0.03));
+            case WRECK_FIRE -> {
+                // The same two clouds SBW spawns on a vehicle below 10 % health: a red core and an orange flame
+                float r = (float) (RANDOM.nextDouble() * 2 - 1);
+                level.addAlwaysVisibleParticle(new CustomCloudOption(1.0f, 0.1f, 0.0f, (int) (240 + 40 * r), 2.5f + 0.5f * r, -0.07f, true, true),
+                        true, x, y, z, vx + jitter(0.01), vy + 0.01, vz + jitter(0.01));
+                level.addAlwaysVisibleParticle(new CustomCloudOption(1.0f, 0.35f, 0.0f, (int) (80 + 40 * r), 1.5f + 0.5f * r, -0.07f, false, true),
+                        true, x, y, z, vx + jitter(0.01), vy + 0.01, vz + jitter(0.01));
+            }
             case EMBER -> level.addParticle(ParticleTypes.LAVA, x, y, z, 0, 0, 0);
             case OIL_DRIP -> level.addParticle(ParticleTypes.SQUID_INK, x, y, z, 0, -0.12, 0);
         }
