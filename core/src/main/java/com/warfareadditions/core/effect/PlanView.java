@@ -1,10 +1,11 @@
 package com.warfareadditions.core.effect;
 
 import com.warfareadditions.core.math.Obb;
+import com.warfareadditions.core.part.PartState;
 
 /**
- * Geometry for the HUD damage display, which draws the vehicle from straight above with the hull fixed "forward up"
- * ({@link PlanRaster}). Works in the <b>hull frame</b>: the ground plane relative to the vehicle's origin, rotated so the hull
+ * Geometry for the HUD damage display, which draws the vehicle's own model from straight above with the hull fixed
+ * "forward up". Works in the <b>hull frame</b>: the ground plane relative to the vehicle's origin, rotated so the hull
  * faces +z (its left is +x), the same frame SBW renders the model in before applying the vehicle's yaw.
  * <p>
  * Boxes are turned into ground footprints (convex polygons) in that frame, and every footprint grows the vehicle
@@ -16,6 +17,9 @@ public final class PlanView {
     public static final int MAX_POINTS = 8;
     /** Breathing room around the vehicle, as a fraction of its size (the model sticks out of its boxes a little). */
     public static final float MARGIN = 0.08f;
+
+    private static final int TINT_ALPHA = 0x90;
+    private static final int DESTROYED_TINT = 0xFF000000;
 
     private final float[] px = new float[MAX_POINTS], pz = new float[MAX_POINTS];
     private final float[] hx = new float[8], hz = new float[8];
@@ -148,5 +152,18 @@ public final class PlanView {
 
     private static float cross(float ax, float az, float bx, float bz, float cx, float cz) {
         return (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
+    }
+
+    /**
+     * Colour a part is tinted with over the model: nothing while healthy, then yellow, orange, red as it is damaged,
+     * blinking orange while burning, solid black once destroyed (even while it burns).
+     *
+     * @return ARGB, or 0 for no tint
+     */
+    public static int tint(float fraction, PartState state, boolean burning, boolean blinkOn) {
+        if (state == PartState.DESTROYED || fraction <= 0f) return DESTROYED_TINT;
+        if (burning && blinkOn) return (TINT_ALPHA << 24) | (HudColors.ORANGE & 0xFFFFFF);
+        if (state == PartState.HEALTHY) return 0;
+        return (TINT_ALPHA << 24) | (HudColors.forFraction(fraction, state) & 0xFFFFFF);
     }
 }
