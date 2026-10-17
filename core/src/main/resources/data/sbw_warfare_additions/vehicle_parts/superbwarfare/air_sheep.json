@@ -1,0 +1,36 @@
+{
+  "_comment": "Hand-made component definition for superbwarfare:air_sheep (SBW 0.8.9.2). Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length; +x is the vehicle's left.",
+  "vehicle": "superbwarfare:air_sheep",
+  "parts": [
+    {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        2.625,
+        0.031
+      ],
+      "size": [
+        3.375,
+        5.25,
+        3.812
+      ],
+      "max_health": 25
+    },
+    {
+      "id": "balloon",
+      "type": "GAS_CELL",
+      "center": [
+        0,
+        3.688,
+        0.031
+      ],
+      "size": [
+        3.375,
+        3.125,
+        3.812
+      ],
+      "max_health": 15
+    }
+  ]
+}
