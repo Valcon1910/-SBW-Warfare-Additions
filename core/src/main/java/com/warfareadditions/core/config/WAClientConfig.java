@@ -24,6 +24,12 @@ public interface WAClientConfig {
 
     int hudOffsetY();
 
+    /** Height in GUI pixels of the damage display in the part panel. */
+    int displaySize();
+
+    /** Size in GUI pixels of the damage display in SBW's land vehicle gunner view (where SBW's tank icon was). */
+    int gunnerDisplaySize();
+
     boolean debugRender();
 
     boolean cameraShake();
@@ -50,6 +56,8 @@ public interface WAClientConfig {
         public static final int MAX_PARTICLES = 12;
         public static final int HUD_X = 6;
         public static final int HUD_Y = 80;
+        public static final int DISPLAY_SIZE = 144;
+        public static final int GUNNER_DISPLAY_SIZE = 64;
 
         private Defaults() {
         }
@@ -61,6 +69,8 @@ public interface WAClientConfig {
         @Override public HudAnchor hudAnchor() { return HudAnchor.TOP_RIGHT; }
         @Override public int hudOffsetX() { return HUD_X; }
         @Override public int hudOffsetY() { return HUD_Y; }
+        @Override public int displaySize() { return DISPLAY_SIZE; }
+        @Override public int gunnerDisplaySize() { return GUNNER_DISPLAY_SIZE; }
         @Override public boolean debugRender() { return false; }
         @Override public boolean cameraShake() { return true; }
     }
