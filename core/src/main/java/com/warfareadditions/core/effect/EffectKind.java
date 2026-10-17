@@ -12,6 +12,8 @@ public enum EffectKind {
     SPARK,
     /** Flames of a burning part. */
     FLAME,
+    /** SBW's low-health fire clouds (red core plus orange flame) on a destroyed part. */
+    WRECK_FIRE,
     /** Lava-style embers thrown up by a fire. */
     EMBER,
     /** Dark oil drips from a leaking fuel tank. */

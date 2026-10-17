@@ -92,10 +92,10 @@ SBW removes on death, gets a small puff. Tuned in the `airship_crash` config sec
 | Effect | When |
 |---|---|
 | Sparks + metallic clank | a part is hit |
-| Light / heavy smoke | the part is DAMAGED / CRITICAL |
+| Light / heavy smoke | the part is DAMAGED / CRITICAL (never on tracks) |
 | Fire, embers, crackle | the part is burning |
 | Debris burst + break sound | the part is destroyed (track snap, rotor spin-down, …) |
-| SBW fire sparks + smoke | while any part is destroyed (SBW's own damaged-part effect) |
+| SBW wreck fire + smoke | while any part except a track is destroyed (the fire SBW shows on a dying vehicle) |
 | Track / wheel removed from the model | while the part is destroyed (`hide_bones`) |
 
 Effects are driven by the synced part state, so every player in range sees them. They are distance-culled
