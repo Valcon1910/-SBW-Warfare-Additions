@@ -1,0 +1,152 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev'
+}
+
+evaluationDependsOn(':core')
+
+base {
+    archivesName = "${mod_id}-neoforge-${neo_minecraft_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    // Google's Maven Central mirror first: identical artifacts, avoids Maven Central's HTTP 429 rate limits.
+    maven { name = 'MavenCentralMirror'; url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+    mavenCentral()
+}
+
+// GameTests (dev only, never in the release jar): ./gradlew :neoforge:runGameTestServer
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+configurations {
+    gametestCompileOnly.extendsFrom compileOnly
+}
+
+def sbwFinal = "maven.modrinth:superb-warfare:${sbw_final_neoforge}"
+def sbw0892 = "maven.modrinth:superb-warfare:${sbw_0892_neoforge}"
+def useSbw0892 = project.property('sbw_runtime') == '0892'
+
+neoForge {
+    version = neoforge_version
+
+    validateAccessTransformers = true
+
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+            // Run directory is per loader module (neoforge/run) so it never collides with forge/run.
+            gameDirectory = project.file('run')
+        }
+        client {
+            client()
+            ideName = 'NeoForge Client (1.21.1)'
+            // ./gradlew :<loader>:runClient -PquickPlay=MyWorld  jumps straight into a singleplayer world
+            if (project.hasProperty('quickPlay')) {
+                programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlay').toString())
+            }
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            ideName = 'NeoForge Server (1.21.1)'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            ideName = 'NeoForge GameTests (1.21.1)'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
+        }
+    }
+}
+
+neoForge.addModdingDependenciesTo(sourceSets.gametest)
+
+dependencies {
+    // Core logic, visible to the IDE. Its sources are compiled into this jar (see compileJava below).
+    compileOnly project(':core')
+
+    // Superb Warfare: compiled against 0.8.9-final; the dev runtime is chosen by -Psbw_runtime=final|0892
+    compileOnly sbwFinal
+    if (useSbw0892) {
+        runtimeOnly sbw0892
+    } else {
+        runtimeOnly sbwFinal
+    }
+
+    // SBW is Kotlin; its public signatures reference the Kotlin stdlib.
+    compileOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlin_stdlib_version}"
+
+    // GeckoLib: needed to compile the 0.8.9-final renderer mixin
+    compileOnly "maven.modrinth:geckolib:${geckolib_neoforge}"
+
+    // SBW runtime dependencies (0.8.9.2 bundles GeckoLib and Curios itself)
+    runtimeOnly "maven.modrinth:kotlin-for-forge:${kff_neoforge}"
+    if (!useSbw0892) {
+        runtimeOnly "maven.modrinth:geckolib:${geckolib_neoforge}"
+        runtimeOnly "maven.modrinth:curios:${curios_neoforge}"
+    }
+}
+
+// Compile and package the shared core into this mod (same approach as the MultiLoader template).
+tasks.named('compileJava', JavaCompile) {
+    source(project(':core').sourceSets.main.allJava)
+}
+tasks.named('processResources', ProcessResources) {
+    from(project(':core').sourceSets.main.resources)
+}
+
+tasks.named('jar', Jar) {
+    from(rootProject.file('LICENSE')) { rename { "LICENSE_${mod_id}" } }
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version_range: neo_minecraft_version_range,
+            neoforge_version_range : neoforge_version_range,
+            sbw_version_range      : sbw_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+// Lets you type server console commands when running `./gradlew :<loader>:runServer` from a terminal
+tasks.withType(JavaExec).matching { it.name == 'runServer' }.configureEach {
+    standardInput = System.in
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = false
+    }
+}

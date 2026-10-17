@@ -1,0 +1,41 @@
+{
+  "_comment": "Default component definition for superbwarfare:bl_132. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "vehicle": "superbwarfare:bl_132",
+  "parts": [
+    {
+      "id": "turret_ring",
+      "type": "TURRET_RING",
+      "center": [
+        0,
+        1.109,
+        0
+      ],
+      "size": [
+        4.2,
+        1.775,
+        4.2
+      ],
+      "attached_to": "turret",
+      "max_health": 180
+    },
+    {
+      "id": "main_gun",
+      "type": "MAIN_GUN",
+      "center": [
+        -1.247,
+        -0.544,
+        4.125
+      ],
+      "size": [
+        0.45,
+        0.45,
+        6.0
+      ],
+      "attached_to": "gun",
+      "max_health": 120,
+      "weapons": [
+        "Main"
+      ]
+    }
+  ]
+}
