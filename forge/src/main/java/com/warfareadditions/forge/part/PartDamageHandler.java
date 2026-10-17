@@ -2,10 +2,12 @@ package com.warfareadditions.forge.part;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.tools.OBB;
+import com.atsuishio.superbwarfare.tools.ParticleTool;
 import com.warfareadditions.core.WAConstants;
 import com.warfareadditions.core.config.WAConfig;
 import com.warfareadditions.core.damage.DamageModel;
 import com.warfareadditions.core.definition.PartDefinition;
+import com.warfareadditions.core.effect.PartExplosion;
 import com.warfareadditions.core.math.Obb;
 import com.warfareadditions.core.part.PartType;
 import com.warfareadditions.core.part.VehicleParts;
@@ -24,8 +26,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaterniond;
-import org.joml.Vector3d;
 
 import java.util.List;
 import java.util.Optional;
@@ -43,7 +43,6 @@ public final class PartDamageHandler {
     // Scratch objects: the server thread is single-threaded
     private static final DamageModel.SegmentHit HIT = new DamageModel.SegmentHit();
     private static final Obb HULL = new Obb();
-    private static final Vector3d AXIS = new Vector3d();
     private static final double[] EXPLOSION = new double[4];
     private static final double[] POINT = new double[3];
 
@@ -149,7 +148,7 @@ public final class PartDamageHandler {
         double best = -1;
         if (obbs != null && !obbs.isEmpty()) {
             for (OBB o : obbs) {
-                toObb(o, HULL);
+                PartGeometry.toObb(o, HULL);
                 double t = HULL.clip(from.x, from.y, from.z, to.x, to.y, to.z);
                 if (t >= 0 && (best < 0 || t < best)) best = t;
             }
@@ -204,7 +203,7 @@ public final class PartDamageHandler {
         if (obbs == null || obbs.isEmpty()) return false;
         for (OBB o : obbs) {
             if (!"BODY".equals(o.part.name())) continue;
-            toObb(o, HULL);
+            PartGeometry.toObb(o, HULL);
             if (HULL.contains(cx, cy, cz)) continue;
             double t = HULL.clip(cx, cy, cz, target[0], target[1], target[2]);
             if (t >= 0 && t < 0.999) return true;
@@ -212,31 +211,12 @@ public final class PartDamageHandler {
         return false;
     }
 
-    /** Copies SBW's world-space OBB (half-extents + quaternion) into our box. */
-    private static void toObb(OBB o, Obb out) {
-        Vector3d c = o.center;
-        Vector3d e = o.extents();
-        Quaterniond q = o.rotation();
-        out.cx = c.x;
-        out.cy = c.y;
-        out.cz = c.z;
-        out.hx = e.x;
-        out.hy = e.y;
-        out.hz = e.z;
-        for (int k = 0; k < 3; k++) {
-            AXIS.set(k == 0 ? 1 : 0, k == 1 ? 1 : 0, k == 2 ? 1 : 0);
-            q.transform(AXIS);
-            out.ax[k * 3] = AXIS.x;
-            out.ax[k * 3 + 1] = AXIS.y;
-            out.ax[k * 3 + 2] = AXIS.z;
-        }
-    }
-
-    /** Side effects of a state change on the server (ammo rack detonation). */
+    /** Side effects of a state change on the server: a small explosion, ammo rack detonation. */
     public static void onChange(VehicleEntity vehicle, VehicleParts parts, VehicleParts.Change change) {
         if (change == null || !change.becameDestroyed()) return;
         PartDefinition def = parts.part(change.index());
         WAConfig cfg = WAConfig.get();
+        explode(vehicle, parts.obb(change.index()), def.type());
         if (def.type() == PartType.AMMO_RACK && cfg.ammoRackDetonationChance() > 0
                 && vehicle.getRandom().nextDouble() < cfg.ammoRackDetonationChance()
                 && vehicle.level() instanceof ServerLevel level) {
@@ -252,6 +232,27 @@ public final class PartDamageHandler {
             } finally {
                 rt.reentrant = false;
             }
+        }
+    }
+
+    /**
+     * The part's own small explosion (SBW's explosion particles, sound and shake; no block or entity damage), sized by
+     * {@link PartExplosion}.
+     */
+    private static void explode(VehicleEntity vehicle, Obb box, PartType type) {
+        int tier = PartExplosion.tier(type, box);
+        if (tier == PartExplosion.NONE || !(vehicle.level() instanceof ServerLevel level)) return;
+        Vec3 pos = new Vec3(box.cx, box.cy + box.hy * 0.5, box.cz);
+        try {
+            switch (tier) {
+                case PartExplosion.MINI -> ParticleTool.spawnMiniExplosionParticles(level, pos);
+                case PartExplosion.SMALL -> ParticleTool.spawnSmallExplosionParticles(level, pos);
+                default -> ParticleTool.spawnMediumExplosionParticles(level, pos);
+            }
+        } catch (LinkageError e) {
+            // An SBW version without these helpers: a vanilla puff instead
+            level.sendParticles(ParticleTypes.EXPLOSION, pos.x, pos.y, pos.z, tier, 0.2, 0.2, 0.2, 0);
+            level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 0.8f * tier, 1.4f);
         }
     }
 

@@ -64,6 +64,18 @@ public final class Obb {
         return this;
     }
 
+    /** Makes this box a copy of {@code other}. */
+    public Obb copy(Obb other) {
+        cx = other.cx;
+        cy = other.cy;
+        cz = other.cz;
+        hx = other.hx;
+        hy = other.hy;
+        hz = other.hz;
+        System.arraycopy(other.ax, 0, ax, 0, 9);
+        return this;
+    }
+
     public double half(int k) {
         return k == 0 ? hx : (k == 1 ? hy : hz);
     }

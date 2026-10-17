@@ -7,14 +7,19 @@
   Air Sheep.
 - Airship damage: new `GAS_CELL` (lost cells make the airship sink) and `LIFT_FAN` (climb rate) part types. Sided
   propellers turn the vehicle when one side is weaker, and control surfaces on airships also limit turning.
-- Damage display: every vehicle's own model seen from straight above, hull forward up, with damaged parts tinted
-  yellow, orange or red (dark when destroyed, blinking orange while burning). It replaces SBW's generic tank icon.
+- Damage display: every vehicle seen from straight above in thin green lines, its outline traced from all its
+  hitboxes so it follows the vehicle's shape, hull forward up, with every part outlined and damaged parts filled
+  yellow, orange or red (black when destroyed, blinking orange while burning). It replaces SBW's generic tank icon.
   Its zoom is fixed per vehicle, so it stays steady while the vehicle or turret turns. Size set by
   `hud.damage_display_size` and `hud.gunner_damage_display_size`.
 - Airship crash sequence (SBW 0.8.9.2): an airship destroyed in the air blows up, dives nose first trailing fire and
   smoke, explodes on impact and is removed. Configurable in the new `airship_crash` server config section.
-- Tank Track item: hold right-click on a vehicle for 5 s to replace a destroyed track. Destroyed tracks can no longer
-  be fixed by the Repair Tool or the Field Repair Kit.
+- Destroyed tracks are fitted with SBW's own Track item: stand next to the vehicle and hold right-click on the broken
+  track for 5 s. Destroyed tracks can no longer be fixed by the Repair Tool or the Field Repair Kit.
+- Destroyed parts go off in a small explosion (SBW's own), sized by part type and size. Tracks, wheels, gas cells,
+  control surfaces and the body don't explode.
+- Bare road wheels throw tiny sparks while a vehicle with a destroyed track moves.
+- Wrecks burn on every hitbox, with flames on top of each box.
 
 ### Changed
 - Vehicle health is now made of its parts. A new `BODY` part catches every hit that misses the other parts, and
@@ -22,7 +27,11 @@
 - Part health lowered a lot; tracks, for example, go from 0.40 to 0.12 of the vehicle's max health.
 - SBW's own vehicle damage display shows our part health.
 - Every destroyed part except tracks burns with the fire and smoke SBW shows on a dying vehicle. Tracks never smoke
-  or spark at any damage level; destroyed tracks just disappear.
+  at any damage level; destroyed tracks just disappear.
+- All fire is SBW's own fire, sized and timed to the part that burns (also the airship crash trail).
+- Main guns of tanks, IFVs and the speedboat are one hitbox covering the top of SBW's turret box and the whole
+  barrel (the barrel alone was outside SBW's hitboxes and could not be hit); the turret ring is the turret's base.
+- Kirov propellers and lift fans cover their engine pods and have 300 HP each.
 - Destroyed propellers and main rotors stop turning.
 - A destroyed turret ring also freezes gunner gun mounts.
 - The Tom-6 no longer has engine or propeller parts.
