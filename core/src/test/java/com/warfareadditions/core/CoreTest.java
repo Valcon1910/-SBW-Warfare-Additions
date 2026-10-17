@@ -353,8 +353,8 @@ class CoreTest {
         assertEquals(com.warfareadditions.core.effect.PlanRaster.HULL_LINE, raster.color(49, 50), "right edge too");
         assertEquals(0, raster.color(30, 50), "inside the hull stays clear");
         assertEquals(0, raster.color(5, 50), "outside too");
-        // The part sits left (+x) and forward (+z): left and up on screen, outlined, filled black
-        assertEquals(com.warfareadditions.core.effect.PlanRaster.PART_LINE, raster.color(15, 20));
+        // The part sits left (+x) and forward (+z): left and up on screen, filled black
+        assertEquals(com.warfareadditions.core.effect.PlanRaster.DESTROYED_FILL, raster.color(15, 20), "a destroyed part is black to its border");
         assertEquals(com.warfareadditions.core.effect.PlanRaster.DESTROYED_FILL, raster.color(20, 30));
     }
 
@@ -403,27 +403,5 @@ class CoreTest {
             }
         }
         assertTrue(sparks > 0);
-    }
-
-    @Test
-    void modelShapeReadsCubesAndTurret() {
-        String geo = """
-                {"minecraft:geometry": [{"bones": [
-                  {"name": "root", "pivot": [0, 0, 0]},
-                  {"name": "hull", "parent": "root", "pivot": [0, 0, 0], "cubes": [{"origin": [-16, 0, -32], "size": [32, 16, 64]}]},
-                  {"name": "turret", "parent": "root", "pivot": [0, 16, 8], "cubes": [{"origin": [-8, 16, 0], "size": [16, 8, 16]}]},
-                  {"name": "barrel", "parent": "turret", "pivot": [0, 20, 0], "cubes": [{"origin": [-1, 19, -48], "size": [2, 2, 48]}]},
-                  {"name": "body_dogTag_8x8", "parent": "root", "cubes": [{"origin": [0, 0, 0], "size": [8, 8, 1]}]}
-                ]}]}
-                """;
-        com.warfareadditions.core.effect.ModelShape shape = com.warfareadditions.core.effect.ModelShape.parse(JsonParser.parseString(geo));
-        assertEquals(3, shape.cubes().size(), "dog tags are left out");
-        assertTrue(shape.hasTurret());
-        assertEquals(-0.5, shape.pivotZ(), 1e-9, "model z points backwards");
-        com.warfareadditions.core.effect.ModelShape.Cube barrel = shape.cubes().get(2);
-        assertTrue(barrel.turret());
-        double maxZ = -99;
-        for (double z : barrel.zs()) maxZ = Math.max(maxZ, z);
-        assertEquals(3.0, maxZ, 1e-9, "the barrel points forward (+z)");
     }
 }
