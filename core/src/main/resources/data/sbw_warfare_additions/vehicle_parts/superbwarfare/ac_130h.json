@@ -1,0 +1,248 @@
+{
+  "_comment": "Hand-made component definition for superbwarfare:ac_130h (SBW 0.8.9.2). Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length; +x is the vehicle's left.",
+  "vehicle": "superbwarfare:ac_130h",
+  "parts": [
+    {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        8.719,
+        -3.969
+      ],
+      "size": [
+        56.125,
+        15.438,
+        44.438
+      ],
+      "max_health": 500
+    },
+    {
+      "id": "engine_left_inner",
+      "type": "ENGINE",
+      "center": [
+        7.188,
+        5.25,
+        1.5
+      ],
+      "size": [
+        2.0,
+        2.25,
+        7.25
+      ],
+      "max_health": 100,
+      "side": "left"
+    },
+    {
+      "id": "engine_left_outer",
+      "type": "ENGINE",
+      "center": [
+        14.5,
+        5.438,
+        1.5
+      ],
+      "size": [
+        2.0,
+        2.25,
+        7.25
+      ],
+      "max_health": 100,
+      "side": "left"
+    },
+    {
+      "id": "engine_right_inner",
+      "type": "ENGINE",
+      "center": [
+        -7.188,
+        5.25,
+        1.5
+      ],
+      "size": [
+        2.0,
+        2.25,
+        7.25
+      ],
+      "max_health": 100,
+      "side": "right"
+    },
+    {
+      "id": "engine_right_outer",
+      "type": "ENGINE",
+      "center": [
+        -14.5,
+        5.438,
+        1.5
+      ],
+      "size": [
+        2.0,
+        2.25,
+        7.25
+      ],
+      "max_health": 100,
+      "side": "right"
+    },
+    {
+      "id": "fuel_tank_left",
+      "type": "FUEL_TANK",
+      "center": [
+        10.85,
+        6.0,
+        -1.1
+      ],
+      "size": [
+        4.6,
+        1.2,
+        5.0
+      ],
+      "max_health": 120,
+      "side": "left"
+    },
+    {
+      "id": "fuel_tank_right",
+      "type": "FUEL_TANK",
+      "center": [
+        -10.85,
+        6.0,
+        -1.1
+      ],
+      "size": [
+        4.6,
+        1.2,
+        5.0
+      ],
+      "max_health": 120,
+      "side": "right"
+    },
+    {
+      "id": "aileron_left",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        22.0,
+        6.0,
+        -3.6
+      ],
+      "size": [
+        11.0,
+        0.8,
+        2.0
+      ],
+      "max_health": 60,
+      "side": "left"
+    },
+    {
+      "id": "aileron_right",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        -22.0,
+        6.0,
+        -3.6
+      ],
+      "size": [
+        11.0,
+        0.8,
+        2.0
+      ],
+      "max_health": 60,
+      "side": "right"
+    },
+    {
+      "id": "elevator",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        0,
+        6.156,
+        -21.5
+      ],
+      "size": [
+        22.5,
+        0.6,
+        3.0
+      ],
+      "max_health": 80
+    },
+    {
+      "id": "rudder",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        0,
+        11.5,
+        -22.5
+      ],
+      "size": [
+        0.75,
+        9.9,
+        3.0
+      ],
+      "max_health": 60
+    },
+    {
+      "id": "gun_m61",
+      "type": "MAIN_GUN",
+      "center": [
+        2.6,
+        2.52,
+        8.406
+      ],
+      "size": [
+        1.2,
+        0.8,
+        2.0
+      ],
+      "max_health": 100,
+      "weapons": [
+        "M61"
+      ]
+    },
+    {
+      "id": "gun_bofors",
+      "type": "MAIN_GUN",
+      "center": [
+        2.7,
+        2.458,
+        -3.344
+      ],
+      "size": [
+        1.4,
+        1.0,
+        1.6
+      ],
+      "max_health": 100,
+      "weapons": [
+        "Bofors"
+      ]
+    },
+    {
+      "id": "gun_howitzer",
+      "type": "MAIN_GUN",
+      "center": [
+        2.4,
+        3.017,
+        -6.702
+      ],
+      "size": [
+        1.8,
+        1.4,
+        2.0
+      ],
+      "max_health": 100,
+      "weapons": [
+        "M102"
+      ]
+    },
+    {
+      "id": "ammo_rack",
+      "type": "AMMO_RACK",
+      "center": [
+        0,
+        3.2,
+        -1.5
+      ],
+      "size": [
+        3.5,
+        2.0,
+        6.0
+      ],
+      "max_health": 150
+    }
+  ]
+}

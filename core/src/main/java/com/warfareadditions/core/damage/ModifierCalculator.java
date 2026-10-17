@@ -21,6 +21,7 @@ public final class ModifierCalculator {
     private static final float[] CONTROL = {1f, 0.8f, 0.6f, 0.3f};
     private static final float[] TURRET = {1f, 0.6f, 0.35f, 0f};
     private static final float[] SPREAD = {0f, 1.5f, 4f, 0f};
+    private static final float[] GAS_CELL = {1f, 0.85f, 0.6f, 0f};
 
     /** Strength of the steering pull from uneven traction, degrees per (block/tick) of forward speed. */
     public static final float PULL_STRENGTH = 6f;
@@ -28,6 +29,8 @@ public final class ModifierCalculator {
     public static final float DAMPING_PER_LOSS = 0.08f;
     /** Traction kept on a vehicle with exactly one dead track (weak pivot), when not immobilizing. */
     public static final float SINGLE_TRACK_PIVOT = 0.15f;
+    /** Yaw pull from uneven left/right propellers, degrees per (block/tick) of forward speed. */
+    public static final float PROP_PULL_STRENGTH = 4f;
 
     private ModifierCalculator() {
     }
@@ -40,6 +43,8 @@ public final class ModifierCalculator {
         boolean engineCritical = false;
         float propSum = 0f;
         int props = 0;
+        float propLeftSum = 0f, propRightSum = 0f;
+        int propsLeft = 0, propsRight = 0;
 
         float trackLeft = 1f, trackRight = 1f;
         boolean anyTrackLeft = false, anyTrackRight = false;
@@ -49,6 +54,9 @@ public final class ModifierCalculator {
 
         float controlSum = 0f;
         int controls = 0;
+
+        float gasSum = 0f, fanSum = 0f;
+        int gasCells = 0, fans = 0;
 
         for (int i = 0; i < parts.size(); i++) {
             if (!parts.enabled(i)) continue;
@@ -65,6 +73,14 @@ public final class ModifierCalculator {
                     propSum += PROPELLER[s];
                     props++;
                     if (st == PartState.DESTROYED) out.propellerDestroyed = true;
+                    PartSide side = def.effectiveSide();
+                    if (side == PartSide.LEFT) {
+                        propLeftSum += PROPELLER[s];
+                        propsLeft++;
+                    } else if (side == PartSide.RIGHT) {
+                        propRightSum += PROPELLER[s];
+                        propsRight++;
+                    }
                 }
                 case TRACK_LEFT -> {
                     anyTrackLeft = true;
@@ -114,6 +130,14 @@ public final class ModifierCalculator {
                         out.spreadWeapons.addAll(def.weapons());
                     }
                 }
+                case GAS_CELL -> {
+                    gasSum += GAS_CELL[s];
+                    gasCells++;
+                }
+                case LIFT_FAN -> {
+                    fanSum += ROTOR_LIFT[s];
+                    fans++;
+                }
                 case FUEL_TANK, AMMO_RACK -> {
                     // No function loss of their own; fire/detonation is handled by the fire logic.
                 }
@@ -135,6 +159,20 @@ public final class ModifierCalculator {
             if (engineCritical && !out.propulsionDead) {
                 out.sputter = sputterTick(gameTime, seed);
             }
+        }
+
+        // --- sided propellers: the stronger side pushes the nose toward the weaker one
+        if (propsLeft > 0 || propsRight > 0) {
+            float l = propsLeft > 0 ? propLeftSum / propsLeft : 1f;
+            float r = propsRight > 0 ? propRightSum / propsRight : 1f;
+            out.airYawPull = (r - l) * -PROP_PULL_STRENGTH;
+        }
+
+        // --- airships
+        if (gasCells > 0 || fans > 0) {
+            out.airship = true;
+            if (gasCells > 0) out.buoyancy = gasSum / gasCells;
+            if (fans > 0) out.fanLift = fanSum / fans;
         }
 
         // --- tracks
