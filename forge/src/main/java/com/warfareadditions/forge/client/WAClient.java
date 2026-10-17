@@ -92,6 +92,7 @@ public final class WAClient {
     }
 
     private static void loggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        PlanRenderer.clearShapes();
         DefinitionRegistry.client().clear();
         DebugRenderer.toggled = false;
     }
