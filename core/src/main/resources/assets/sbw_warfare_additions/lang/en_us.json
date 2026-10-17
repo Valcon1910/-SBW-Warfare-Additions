@@ -18,6 +18,13 @@
   "message.sbw_warfare_additions.debug_on": "Part hitboxes: shown",
   "message.sbw_warfare_additions.debug_off": "Part hitboxes: hidden",
 
+  "analyzer.sbw_warfare_additions.header": "Components hit:",
+  "analyzer.sbw_warfare_additions.part": "%1$s -%2$s, %3$s/%4$s left (%5$s)",
+  "analyzer.sbw_warfare_additions.state.healthy": "Healthy",
+  "analyzer.sbw_warfare_additions.state.damaged": "Damaged",
+  "analyzer.sbw_warfare_additions.state.critical": "Critical",
+  "analyzer.sbw_warfare_additions.state.destroyed": "Destroyed",
+
   "commands.sbw_warfare_additions.not_vehicle": "That is not a Superb Warfare vehicle",
   "commands.sbw_warfare_additions.no_parts": "This vehicle has no part definition",
   "commands.sbw_warfare_additions.unknown_part": "Unknown part id",
