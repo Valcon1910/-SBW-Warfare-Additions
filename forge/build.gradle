@@ -97,9 +97,11 @@ tasks.named('jar', Jar) {
                 'Specification-Title'     : mod_id,
                 'Specification-Vendor'    : mod_authors,
                 'Specification-Version'   : '1',
-                'Implementation-Title'    : project.name,
+                'Implementation-Title'    : mod_name,
                 'Implementation-Version'  : "${mod_version}-forge-mc${forge_minecraft_version}",
-                'Implementation-Vendor'   : mod_authors
+                'Implementation-Vendor'   : mod_authors,
+                // Forge 1.20.1 loads mixin configs from the manifest (like the reference addon)
+                'MixinConfigs'            : "${mod_id}.mixins.json"
         ])
     }
 }

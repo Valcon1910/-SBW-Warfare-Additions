@@ -25,8 +25,9 @@ import java.util.UUID;
 /**
  * All hooks into SBW's {@code com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity}. Every target is an
  * SBW-defined method (no vanilla names), so {@code remap = false} works without a refmap on both loaders. Each was
- * verified to exist with the same descriptor in SBW 0.8.9-final and 0.8.9.2, except the {@code vehicleShoot(String...)}
- * overloads, which differ per version and are {@code require = 0}.
+ * verified to exist with the same descriptor in SBW 0.8.9-final and 0.8.9.2. The version-specific
+ * {@code vehicleShoot(LivingEntity, String...)} overloads live in {@link VehicleShootFinalMixin} and
+ * {@link VehicleShoot0892Mixin}, which {@link WAMixinPlugin} applies only to the SBW version that has them.
  */
 @Mixin(value = VehicleEntity.class, remap = false)
 public abstract class VehicleEntityMixin implements PartHolder {
@@ -144,27 +145,6 @@ public abstract class VehicleEntityMixin implements PartHolder {
     private void wa$shootSeat(LivingEntity living, UUID uuid, Vec3 target, CallbackInfo ci) {
         VehicleEntity self = wa$self();
         if (WeaponHandler.blockShot(self, living, WeaponHandler.weaponOf(self, living))) ci.cancel();
-    }
-
-    /** 0.8.9-final: vehicleShoot(LivingEntity, String). */
-    @Inject(method = "vehicleShoot(Lnet/minecraft/world/entity/LivingEntity;Ljava/lang/String;)V",
-            at = @At("HEAD"), cancellable = true, require = 0)
-    private void wa$shootNamed(LivingEntity living, String weapon, CallbackInfo ci) {
-        if (WeaponHandler.blockShot(wa$self(), living, weapon)) ci.cancel();
-    }
-
-    /** 0.8.9.2: vehicleShoot(LivingEntity, String, Vec3). */
-    @Inject(method = "vehicleShoot(Lnet/minecraft/world/entity/LivingEntity;Ljava/lang/String;Lnet/minecraft/world/phys/Vec3;)V",
-            at = @At("HEAD"), cancellable = true, require = 0)
-    private void wa$shootNamedAt(LivingEntity living, String weapon, Vec3 target, CallbackInfo ci) {
-        if (WeaponHandler.blockShot(wa$self(), living, weapon)) ci.cancel();
-    }
-
-    /** 0.8.9.2: vehicleShoot(LivingEntity, String, UUID, Vec3). */
-    @Inject(method = "vehicleShoot(Lnet/minecraft/world/entity/LivingEntity;Ljava/lang/String;Ljava/util/UUID;Lnet/minecraft/world/phys/Vec3;)V",
-            at = @At("HEAD"), cancellable = true, require = 0)
-    private void wa$shootNamedTarget(LivingEntity living, String weapon, UUID uuid, Vec3 target, CallbackInfo ci) {
-        if (WeaponHandler.blockShot(wa$self(), living, weapon)) ci.cancel();
     }
 
     @Inject(method = "getShootVec(Lnet/minecraft/world/entity/Entity;F)Lnet/minecraft/world/phys/Vec3;",
