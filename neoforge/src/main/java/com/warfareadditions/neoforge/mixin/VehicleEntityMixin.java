@@ -140,6 +140,23 @@ public abstract class VehicleEntityMixin implements PartHolder {
         return WeaponHandler.turretLock(wa$self(), value);
     }
 
+    // Gunner gun mounts (gunYRot / gunXRot, VehicleWeaponUtils) sit on the turret: they jam with it
+    @ModifyVariable(method = "setGunYRot(F)V", at = @At("HEAD"), argsOnly = true, require = 1)
+    private float wa$gunYaw(float value) {
+        return WeaponHandler.turretRotation(wa$self(), wa$self().getGunYRot(), value);
+    }
+
+    @ModifyVariable(method = "setGunXRot(F)V", at = @At("HEAD"), argsOnly = true, require = 1)
+    private float wa$gunPitch(float value) {
+        return WeaponHandler.turretRotation(wa$self(), wa$self().getGunXRot(), value);
+    }
+
+    // Propeller / rotor spin (renderers draw propellerRot): a destroyed propeller or main rotor never turns
+    @ModifyVariable(method = "setPropellerRot(F)V", at = @At("HEAD"), argsOnly = true, require = 1)
+    private float wa$propeller(float value) {
+        return MovementHandler.propellerRotation(wa$self(), wa$self().getPropellerRot(), value);
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
     // Main gun: VehicleEntity.canShoot(LivingEntity) gates HUD/AI; vehicleShoot(...) is the server fire entry point
     // (VehicleFireMessage). getShootVec(...) gives the shot direction (spread when the gun is damaged).

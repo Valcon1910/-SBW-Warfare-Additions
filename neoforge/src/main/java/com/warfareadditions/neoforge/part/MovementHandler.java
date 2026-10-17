@@ -22,6 +22,12 @@ public final class MovementHandler {
     private MovementHandler() {
     }
 
+    /** Propeller/rotor spin written through SBW's propellerRot setter: frozen once a propeller or main rotor is destroyed. */
+    public static float propellerRotation(VehicleEntity vehicle, float oldValue, float newValue) {
+        Modifiers m = PartManager.modifiers(vehicle);
+        return m != null && (m.propellerDestroyed || m.mainRotorDestroyed) ? oldValue : newValue;
+    }
+
     public static void beforeTravel(VehicleEntity vehicle) {
         PartRuntime rt = PartManager.runtime(vehicle);
         VehicleParts parts = PartManager.get(vehicle);

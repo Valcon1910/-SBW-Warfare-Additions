@@ -40,6 +40,8 @@ public final class Modifiers {
     public float tailYawDrift;
     public boolean tailRotorDestroyed;
     public boolean mainRotorDestroyed;
+    /** A propeller is destroyed: the vehicle's propeller spin is frozen. */
+    public boolean propellerDestroyed;
 
     // --- aircraft / boats
     public float controlAuthority = 1f;
@@ -93,6 +95,7 @@ public final class Modifiers {
         tailYawDrift = 0f;
         tailRotorDestroyed = false;
         mainRotorDestroyed = false;
+        propellerDestroyed = false;
         controlAuthority = 1f;
         turretTraverse = 1f;
         turretJammed = false;

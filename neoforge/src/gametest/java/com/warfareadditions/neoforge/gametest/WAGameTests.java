@@ -258,6 +258,23 @@ public final class WAGameTests {
     }
 
     @GameTest(template = ARENA, timeoutTicks = 100)
+    public static void destroyedRotorStopsTurning(GameTestHelper helper) {
+        VehicleEntity heli = hoveringHeli(helper);
+        VehicleParts parts = parts(helper, heli);
+        helper.runAfterDelay(5, () -> destroy(heli, parts, "main_rotor"));
+        float[] frozen = new float[1];
+        helper.runAfterDelay(7, () -> frozen[0] = heli.getPropellerRot());
+        for (int t = 7; t < 30; t++) {
+            // Keep the throttle up: the rotor must stay still anyway
+            helper.runAfterDelay(t, () -> heli.setForwardInputDown(true));
+        }
+        helper.runAfterDelay(30, () -> {
+            if (heli.getPropellerRot() != frozen[0]) helper.fail("destroyed rotor still turning: " + frozen[0] + " -> " + heli.getPropellerRot());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
     public static void tailRotorDestroyedSpins(GameTestHelper helper) {
         VehicleEntity heli = hoveringHeli(helper);
         VehicleParts parts = parts(helper, heli);
