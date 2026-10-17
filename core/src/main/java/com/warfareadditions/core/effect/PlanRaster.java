@@ -5,7 +5,7 @@ import com.warfareadditions.core.part.PartState;
 /**
  * Pixel image of the damage display: the vehicle drawn in thin green lines, its outline traced from every hitbox seen
  * from above (so it follows the vehicle's shape), each part outlined inside it and filled by its state (yellow,
- * orange, red, black when destroyed, blinking orange while burning). Footprints come from {@link PlanView} in the hull
+ * orange, red, blinking orange while burning, always fully black when destroyed). Footprints come from {@link PlanView} in the hull
  * frame; this class maps them to pixels, rasterizes them and composes the colours. The loader draws the result in
  * horizontal runs. Reused between frames.
  */
@@ -119,7 +119,7 @@ public final class PlanRaster {
                     color = HULL_LINE;
                 } else if (id >= 0) {
                     if (outlineParts) color = isEdge(x, y, 0) ? PART_LINE : fills[id];
-                    else if (hull[i] || top[i]) color = fills[id];
+                    else if (hull[i] || top[i] || fills[id] == DESTROYED_FILL) color = fills[id];
                 }
                 out[i] = color;
             }
@@ -132,12 +132,12 @@ public final class PlanRaster {
     }
 
     /**
-     * Fill colour of a part: nothing while healthy, then yellow, orange, red as it is damaged, black when destroyed,
-     * blinking orange while burning.
+     * Fill colour of a part: nothing while healthy, then yellow, orange, red as it is damaged, blinking orange while
+     * burning, solid black once destroyed (even while it burns).
      */
     public static int fill(float fraction, PartState state, boolean burning, boolean blinkOn) {
-        if (burning && blinkOn) return (TINT_ALPHA << 24) | (HudColors.ORANGE & 0xFFFFFF);
         if (state == PartState.DESTROYED || fraction <= 0f) return DESTROYED_FILL;
+        if (burning && blinkOn) return (TINT_ALPHA << 24) | (HudColors.ORANGE & 0xFFFFFF);
         if (state == PartState.HEALTHY) return 0;
         return (TINT_ALPHA << 24) | (HudColors.forFraction(fraction, state) & 0xFFFFFF);
     }

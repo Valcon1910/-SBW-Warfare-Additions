@@ -47,7 +47,7 @@ public final class WeaponHandler {
      * @return true if the shot must be cancelled; the shooter is told why (at most once a second)
      */
     public static boolean blockShot(VehicleEntity vehicle, LivingEntity living, String weapon) {
-        if (!disabled(vehicle, weapon)) return false;
+        if (!disabled(vehicle, weapon) && !Barrels.allBroken(vehicle, weapon)) return false;
         if (living instanceof Player player && !vehicle.level().isClientSide()) {
             PartRuntime rt = PartManager.runtime(vehicle);
             long now = vehicle.level().getGameTime();
@@ -76,5 +76,63 @@ public final class WeaponHandler {
         Vec3 perpendicular = offset.subtract(unit.scale(offset.dot(unit)));
         if (perpendicular.lengthSqr() < 1.0e-9) return direction;
         return unit.add(perpendicular.normalize().scale(spread)).normalize().scale(len);
+    }
+
+    /**
+     * Destroyed barrels of a multi-barrel weapon (part weapon entries {@code "Name#i"}): SBW fires from shoot position
+     * {@code fireIndex % positions}, so the index is moved past broken barrels before the shot and the other barrels
+     * keep firing. Reflection because only SBW 0.8.9.2 has these fields; anything missing turns it off.
+     */
+    private static final class Barrels {
+        private static boolean ready, broken;
+        private static java.lang.reflect.Method getGunData, get, getPositions, getBound, intGet, intAdd;
+        private static java.lang.reflect.Field fireIndex;
+        private static Object shootPosProp;
+
+        static boolean allBroken(VehicleEntity vehicle, String weapon) {
+            if (weapon == null || PartManager.peek(vehicle) == null) return false;
+            Modifiers m = PartManager.modifiers(vehicle);
+            if (m == null || m.disabledBarrels.isEmpty()) return false;
+            if (!init()) return false;
+            try {
+                Object data = getGunData.invoke(vehicle, weapon);
+                if (data == null) return false;
+                Object pos = get.invoke(data, shootPosProp);
+                if (pos == null || (Boolean) getBound.invoke(pos)) return false;
+                int n = ((java.util.List<?>) getPositions.invoke(pos)).size();
+                if (n < 2) return m.barrelDisabled(weapon, 0);
+                Object index = fireIndex.get(data);
+                for (int k = 0; k < n; k++) {
+                    int i = Math.floorMod((Integer) intGet.invoke(index), n);
+                    if (!m.barrelDisabled(weapon, i)) return false;
+                    intAdd.invoke(index, 1);
+                }
+                return true;
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                broken = true;
+                return false;
+            }
+        }
+
+        private static boolean init() {
+            if (ready || broken) return ready;
+            try {
+                getGunData = VehicleEntity.class.getMethod("getGunData", String.class);
+                Class<?> data = Class.forName("com.atsuishio.superbwarfare.data.gun.GunData");
+                Class<?> prop = Class.forName("com.atsuishio.superbwarfare.data.gun.GunProp");
+                Class<?> pos = Class.forName("com.atsuishio.superbwarfare.data.gun.ShootPos");
+                shootPosProp = prop.getField("SHOOT_POS").get(null);
+                get = data.getMethod("get", prop);
+                getPositions = pos.getMethod("getPositions");
+                getBound = pos.getMethod("getBoundUpWithAmmoAmount");
+                fireIndex = data.getField("fireIndex");
+                intGet = fireIndex.getType().getMethod("get");
+                intAdd = fireIndex.getType().getMethod("add", int.class);
+                ready = true;
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                broken = true;
+            }
+            return ready;
+        }
     }
 }

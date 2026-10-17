@@ -188,6 +188,19 @@ class CoreTest {
         assertEquals(0, com.warfareadditions.core.effect.PlanRaster.fill(1f, com.warfareadditions.core.part.PartState.HEALTHY, false, true),
                 "healthy parts are not tinted");
         assertTrue(com.warfareadditions.core.effect.PlanRaster.fill(0f, com.warfareadditions.core.part.PartState.DESTROYED, false, true) != 0);
+        assertEquals(com.warfareadditions.core.effect.PlanRaster.DESTROYED_FILL,
+                com.warfareadditions.core.effect.PlanRaster.fill(0f, com.warfareadditions.core.part.PartState.DESTROYED, true, true),
+                "destroyed parts stay solid black while burning");
+    }
+
+    @Test
+    void oneBarrelOfAWeapon() {
+        Modifiers m = new Modifiers();
+        m.disabledBarrels.add("Cannon#1");
+        assertEquals("Cannon", Modifiers.weaponName("Cannon#1"));
+        assertTrue(m.barrelDisabled("Cannon", 1));
+        assertFalse(m.barrelDisabled("Cannon", 0));
+        assertFalse(m.weaponDisabled("Cannon"), "the other barrel still fires");
     }
 
     static final String AIRSHIP = """
