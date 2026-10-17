@@ -64,6 +64,16 @@ public final class AirshipCrashHandler {
                 if (t % 2 == 0) trail(vehicle, level, t, true);
                 if (vehicle.onGround() || vehicle.isInWater() || vehicle.isInLava() || vehicle.horizontalCollision
                         || t >= AirshipCrash.MAX_FALL_TICKS) {
+                    if (cfg.airshipCrashRemoveOnImpact()) {
+                        // Destroy the airship first, then let the explosions go off where it hit
+                        rt.crashRemoved = true;
+                        vehicle.generateWreckageLoot();
+                        vehicle.discard();
+                        impact(vehicle);
+                        for (int i = 0; i < AirshipCrash.IMPACT_BLASTS; i++) blast(vehicle, 100 + i, cfg);
+                        trail(vehicle, level, t, false);
+                        return;
+                    }
                     impact(vehicle);
                     rt.impactTick = t;
                 }
