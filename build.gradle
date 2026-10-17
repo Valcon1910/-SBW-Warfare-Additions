@@ -12,14 +12,20 @@ subprojects {
         options.encoding = 'UTF-8'
     }
 
-    // Dev game runs (runClient, runServer, runGameTestServer) always use the module's toolchain JDK
-    // (21 for NeoForge, 17 for Forge), even if IntelliJ or JAVA_HOME points at a newer Java like 26.
-    // Gradle downloads that JDK itself if it is missing (foojay resolver in settings.gradle).
+    // Dev game runs always use the module's toolchain JDK (21 for NeoForge, 17 for Forge), even if IntelliJ
+    // or JAVA_HOME points at a newer Java like 26. Gradle tasks (runClient, ...) already default to the toolchain;
+    // IntelliJ's own run configs pass the project SDK as `executable`, so swap that for the toolchain's java.
+    // Gradle downloads the JDK itself if it is missing (foojay resolver in settings.gradle).
     plugins.withType(JavaPlugin).configureEach {
         def toolchains = extensions.getByType(JavaToolchainService)
         def javaExt = extensions.getByType(JavaPluginExtension)
-        tasks.withType(JavaExec).configureEach {
-            javaLauncher = toolchains.launcherFor(javaExt.toolchain)
+        tasks.withType(JavaExec).configureEach { task ->
+            def launcher = toolchains.launcherFor(javaExt.toolchain)
+            task.doFirst {
+                if (task.executable != null) {
+                    task.executable = launcher.get().executablePath.asFile.absolutePath
+                }
+            }
         }
     }
 }
