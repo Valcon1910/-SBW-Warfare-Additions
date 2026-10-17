@@ -19,7 +19,7 @@ public final class PartRuntime {
     public long modifiersTime = Long.MIN_VALUE;
 
     /** Snapshot taken at travel() HEAD. */
-    public float preXRot, preRoll;
+    public float preXRot, preYRot, preRoll;
     /** Throttle envelope after propulsion died (spin-down / coast), NaN while propulsion works. */
     public float deadPower = Float.NaN;
 
@@ -31,6 +31,8 @@ public final class PartRuntime {
 
     /** Client: model bones hidden because their part is destroyed (empty = none). */
     public java.util.Set<String> hiddenBones = java.util.Set.of();
+    /** Client: bone name prefixes hidden (from {@code hide_bones} entries ending in {@code *}). */
+    public String[] hiddenPrefixes = new String[0];
 
     /** Client: game time of the last fire crackle sound. */
     public long lastFireSound = Long.MIN_VALUE;

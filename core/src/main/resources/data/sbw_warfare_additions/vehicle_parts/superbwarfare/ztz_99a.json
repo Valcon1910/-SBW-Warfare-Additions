@@ -17,7 +17,8 @@
       ],
       "max_health": 200,
       "hide_bones": [
-        "TrackL"
+        "TrackL",
+        "trackMovL*"
       ]
     },
     {
@@ -35,7 +36,8 @@
       ],
       "max_health": 200,
       "hide_bones": [
-        "TrackR"
+        "TrackR",
+        "trackMovR*"
       ]
     },
     {

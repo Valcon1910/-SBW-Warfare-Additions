@@ -41,6 +41,10 @@ legacyForge {
         client {
             client()
             ideName = 'Forge Client (1.20.1)'
+            // ./gradlew :<loader>:runClient -PquickPlay=MyWorld  jumps straight into a singleplayer world
+            if (project.hasProperty('quickPlay')) {
+                programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlay').toString())
+            }
         }
         server {
             server()
