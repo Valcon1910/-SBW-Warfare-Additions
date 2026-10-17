@@ -137,29 +137,48 @@ class CoreTest {
     }
 
     @Test
-    void planViewProjectsAndFits() {
+    void planViewFootprintsInHullFrame() {
         com.warfareadditions.core.effect.PlanView plan = new com.warfareadditions.core.effect.PlanView();
-        plan.begin(0, 0, 0); // yaw 0: facing +z
-        // A long hull (z) and a box at its front (+z) on the vehicle's left (+x)
-        plan.addBox(new com.warfareadditions.core.math.Obb().setAxisAligned(0, 1, 0, 1, 1, 3), 0xFF00FF00);
-        plan.addBox(new com.warfareadditions.core.math.Obb().setAxisAligned(0.5, 1, 2.5, 0.5, 0.5, 0.5), 0xFFFF0000);
-        assertEquals(2, plan.size());
-        assertEquals(4, plan.count(0), "a box seen from above is a rectangle");
-        plan.fit(10, 20, 40, 60);
-        float minY = Float.MAX_VALUE, minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE;
-        for (int k = 0; k < plan.count(0); k++) {
-            assertTrue(plan.x(0, k) >= 10 - 1e-3 && plan.x(0, k) <= 50 + 1e-3);
-            assertTrue(plan.y(0, k) >= 20 - 1e-3 && plan.y(0, k) <= 80 + 1e-3);
-            minY = Math.min(minY, plan.y(0, k));
-            minX = Math.min(minX, plan.x(0, k));
-            maxX = Math.max(maxX, plan.x(0, k));
+        com.warfareadditions.core.effect.PlanView.Extents ext = new com.warfareadditions.core.effect.PlanView.Extents();
+        // Vehicle at (10, 20) facing east (yaw -90): its forward is +x in the world
+        plan.begin(10, 20, -90);
+        // A box 3 blocks ahead of the origin, 1 to the vehicle's left (north, -z)
+        assertEquals(4, plan.footprint(new com.warfareadditions.core.math.Obb().setAxisAligned(13, 1, 19, 0.5, 0.5, 0.5), ext),
+                "a box seen from above is a rectangle");
+        float cx = 0, cz = 0;
+        for (int i = 0; i < plan.count(); i++) {
+            cx += plan.x(i) / plan.count();
+            cz += plan.z(i) / plan.count();
         }
-        float cy = 0, cx = 0;
-        for (int k = 0; k < 4; k++) {
-            cy += plan.y(1, k) / 4;
-            cx += plan.x(1, k) / 4;
-        }
-        assertTrue(cy < minY + 15, "front part is drawn at the top");
-        assertTrue(cx < (minX + maxX) / 2, "left part is drawn on the left");
+        assertEquals(3, cz, 1e-4, "forward is +z in the hull frame");
+        assertEquals(1, cx, 1e-4, "left is +x in the hull frame");
+        assertEquals(0.5f, ext.minX, 1e-4);
+        assertEquals(3.5f, ext.maxZ, 1e-4);
+
+        // The same box seen while turned 45 degrees keeps its place in the hull frame, and the zoom is unchanged
+        float scale = ext.hullScale(100, 100);
+        plan.begin(10, 20, -45);
+        com.warfareadditions.core.math.Obb turned = new com.warfareadditions.core.math.Obb().setAxisAligned(0, 1, 0, 0.5, 0.5, 0.5);
+        double fx = -Math.sin(Math.toRadians(-45)), fz = Math.cos(Math.toRadians(-45)); // forward
+        double lx = fz, lz = -fx; // left
+        turned.cx = 10 + 3 * fx + lx;
+        turned.cz = 20 + 3 * fz + lz;
+        turned.ax[0] = lx; turned.ax[2] = lz; turned.ax[6] = fx; turned.ax[8] = fz;
+        assertEquals(4, plan.footprint(turned, ext));
+        assertEquals(scale, ext.hullScale(100, 100), 1e-3, "zoom stays put while turning");
+
+        // A rotated box gives a slanted footprint, not a snapped rectangle
+        plan.begin(0, 0, 0);
+        com.warfareadditions.core.math.Obb slanted = new com.warfareadditions.core.math.Obb().setAxisAligned(0, 0, 0, 2, 0.5, 0.25);
+        double c = Math.cos(Math.toRadians(30)), s = Math.sin(Math.toRadians(30));
+        slanted.ax[0] = c; slanted.ax[2] = s; slanted.ax[6] = -s; slanted.ax[8] = c;
+        assertEquals(4, plan.footprint(slanted, null));
+        float minX = Float.MAX_VALUE;
+        for (int i = 0; i < 4; i++) minX = Math.min(minX, plan.x(i));
+        assertEquals(-(2 * c + 0.25 * s), minX, 1e-4);
+
+        assertEquals(0, com.warfareadditions.core.effect.PlanView.tint(1f, com.warfareadditions.core.part.PartState.HEALTHY, false, true),
+                "healthy parts are not tinted");
+        assertTrue(com.warfareadditions.core.effect.PlanView.tint(0f, com.warfareadditions.core.part.PartState.DESTROYED, false, true) != 0);
     }
 }
