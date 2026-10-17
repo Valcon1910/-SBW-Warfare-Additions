@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:annihilator",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        2.1,
+        0
+      ],
+      "size": [
+        13.0,
+        4.2,
+        13.0
+      ],
+      "max_health": 600
+    },
+    {
       "id": "turret_ring",
       "type": "TURRET_RING",
       "center": [
@@ -16,7 +31,7 @@
         3.975
       ],
       "attached_to": "turret",
-      "max_health": 540
+      "max_health": 240
     },
     {
       "id": "main_gun",
@@ -32,7 +47,7 @@
         12.6
       ],
       "attached_to": "gun",
-      "max_health": 360,
+      "max_health": 144,
       "weapons": [
         "Main"
       ]

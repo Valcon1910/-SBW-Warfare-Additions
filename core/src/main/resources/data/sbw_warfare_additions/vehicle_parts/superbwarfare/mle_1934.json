@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:mle_1934",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        1.4,
+        0
+      ],
+      "size": [
+        4.5,
+        2.8,
+        4.5
+      ],
+      "max_health": 175
+    },
+    {
       "id": "turret_ring",
       "type": "TURRET_RING",
       "center": [
@@ -16,7 +31,7 @@
         2.7
       ],
       "attached_to": "turret",
-      "max_health": 158
+      "max_health": 70
     },
     {
       "id": "main_gun",
@@ -32,7 +47,7 @@
         5.225
       ],
       "attached_to": "gun",
-      "max_health": 105,
+      "max_health": 42,
       "weapons": [
         "Main"
       ]

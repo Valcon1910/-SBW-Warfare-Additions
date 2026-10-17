@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:waveforce_tower",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        1.65,
+        0
+      ],
+      "size": [
+        1.75,
+        3.3,
+        1.75
+      ],
+      "max_health": 200
+    },
+    {
       "id": "turret_ring",
       "type": "TURRET_RING",
       "center": [
@@ -16,7 +31,7 @@
         1.05
       ],
       "attached_to": "turret",
-      "max_health": 180
+      "max_health": 80
     },
     {
       "id": "main_gun",
@@ -32,7 +47,7 @@
         2.442
       ],
       "attached_to": "gun",
-      "max_health": 120,
+      "max_health": 48,
       "weapons": [
         "Main"
       ]

@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:hpj_11",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        1.2,
+        0
+      ],
+      "size": [
+        2.8,
+        2.4,
+        2.8
+      ],
+      "max_health": 175
+    },
+    {
       "id": "turret_ring",
       "type": "TURRET_RING",
       "center": [
@@ -16,7 +31,7 @@
         1.68
       ],
       "attached_to": "turret",
-      "max_health": 158
+      "max_health": 70
     },
     {
       "id": "main_gun",
@@ -32,7 +47,7 @@
         2.062
       ],
       "attached_to": "gun",
-      "max_health": 105,
+      "max_health": 42,
       "weapons": [
         "Main"
       ]

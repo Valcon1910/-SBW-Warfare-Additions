@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:ju_87",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        1.469,
+        -0.343
+      ],
+      "size": [
+        12.876,
+        3.938,
+        9.813
+      ],
+      "max_health": 125
+    },
+    {
       "id": "engine",
       "type": "ENGINE",
       "center": [
@@ -15,7 +30,7 @@
         1.1,
         1.6
       ],
-      "max_health": 100
+      "max_health": 50
     },
     {
       "id": "propeller",
@@ -30,7 +45,7 @@
         3.2,
         0.4
       ],
-      "max_health": 50
+      "max_health": 25
     },
     {
       "id": "control_surfaces",
@@ -45,7 +60,7 @@
         2.0,
         1.4
       ],
-      "max_health": 75
+      "max_health": 30
     },
     {
       "id": "fuel_tank",
@@ -60,7 +75,7 @@
         0.4,
         1.4
       ],
-      "max_health": 62
+      "max_health": 30
     }
   ]
 }

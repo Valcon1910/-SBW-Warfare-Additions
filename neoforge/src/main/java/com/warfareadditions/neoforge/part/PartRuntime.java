@@ -37,6 +37,9 @@ public final class PartRuntime {
     /** Client: game time of the last fire crackle sound. */
     public long lastFireSound = Long.MIN_VALUE;
 
+    /** Reused buffer for SBW's built-in part slots (see BuiltinPartMirror). */
+    public final float[] builtinFractions = new float[com.warfareadditions.core.part.BuiltinPartMirror.SLOTS];
+
     /** Reused transform matrices (column-major) keyed by SBW transform name. */
     public final Map<String, double[]> matrices = new HashMap<>(4);
 }

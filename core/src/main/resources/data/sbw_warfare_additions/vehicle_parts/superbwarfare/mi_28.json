@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:mi_28",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        1.804,
+        -2.297
+      ],
+      "size": [
+        5.156,
+        2.11,
+        13.5
+      ],
+      "max_health": 175
+    },
+    {
       "id": "engine",
       "type": "ENGINE",
       "center": [
@@ -15,7 +30,7 @@
         1.218,
         0.938
       ],
-      "max_health": 140
+      "max_health": 70
     },
     {
       "id": "main_rotor",
@@ -30,7 +45,7 @@
         0.3,
         8.0
       ],
-      "max_health": 122
+      "max_health": 63
     },
     {
       "id": "tail_rotor",
@@ -45,7 +60,7 @@
         1.097,
         2.132
       ],
-      "max_health": 70
+      "max_health": 35
     },
     {
       "id": "main_gun",
@@ -61,7 +76,7 @@
         1.808
       ],
       "attached_to": "gun",
-      "max_health": 105,
+      "max_health": 42,
       "weapons": [
         "Cannon"
       ]
@@ -79,7 +94,7 @@
         0.5,
         1.0
       ],
-      "max_health": 88
+      "max_health": 42
     }
   ]
 }

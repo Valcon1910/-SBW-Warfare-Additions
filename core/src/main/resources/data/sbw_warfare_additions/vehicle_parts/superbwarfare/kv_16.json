@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:kv_16",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        0.702,
+        -0.109
+      ],
+      "size": [
+        1.688,
+        0.959,
+        1.562
+      ],
+      "max_health": 50
+    },
+    {
       "id": "engine",
       "type": "ENGINE",
       "center": [
@@ -15,7 +30,7 @@
         0.5,
         0.5
       ],
-      "max_health": 40
+      "max_health": 20
     },
     {
       "id": "propeller",
@@ -30,7 +45,7 @@
         1.0,
         0.2
       ],
-      "max_health": 20
+      "max_health": 10
     },
     {
       "id": "control_surfaces",
@@ -45,7 +60,7 @@
         0.7,
         0.4
       ],
-      "max_health": 30
+      "max_health": 12
     }
   ]
 }

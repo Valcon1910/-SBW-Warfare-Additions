@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:tow",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        0.675,
+        0
+      ],
+      "size": [
+        0.5,
+        1.35,
+        0.5
+      ],
+      "max_health": 30
+    },
+    {
       "id": "turret_ring",
       "type": "TURRET_RING",
       "center": [
@@ -16,7 +31,7 @@
         0.3
       ],
       "attached_to": "turret",
-      "max_health": 27
+      "max_health": 12
     },
     {
       "id": "main_gun",
@@ -32,7 +47,7 @@
         0.8
       ],
       "attached_to": "gun",
-      "max_health": 18,
+      "max_health": 7,
       "weapons": [
         "Missile"
       ]
