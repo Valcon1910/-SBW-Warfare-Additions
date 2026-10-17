@@ -110,8 +110,9 @@ Effects are driven by the synced part state, so every player in range sees them.
 
 ### HUD
 
-**Damage display.** Every vehicle is drawn from straight above in thin green lines: its outline is traced from all of
-its hitboxes, so it has the vehicle's shape, and every part is outlined inside it. The hull always points up and the
+**Damage display.** Every vehicle is drawn from straight above in thin green lines: the outline of its own model (read from
+SBW's model file), with the turret and barrel outlined separately and turning with the turret, so you see exactly
+which vehicle it is and where the gun points. Destroyed tracks disappear from it too. The hull always points up and the
 zoom is fixed per vehicle, so the picture stays steady while you turn; only the turret turns. Healthy parts are only
 outlined; a damaged part is filled yellow, then orange and red as it loses health, black when destroyed and blinking
 orange while burning.
