@@ -1,30 +1,75 @@
 package com.warfareadditions.core.effect;
 
 import com.warfareadditions.core.math.Obb;
+import com.warfareadditions.core.part.PartState;
 
 /**
- * Top-down plan of a vehicle for the HUD damage display: every box (SBW's hull boxes, our part boxes) is projected onto
- * the ground plane in a frame where "forward" points up the screen, as an upright rectangle, then the whole drawing is
- * fitted into a screen rectangle on whole pixels. Reused between frames; nothing is allocated while drawing.
+ * Geometry for the HUD damage display, which draws the vehicle's own model from straight above with the hull fixed
+ * "forward up". Works in the <b>hull frame</b>: the ground plane relative to the vehicle's origin, rotated so the hull
+ * faces +z (its left is +x), the same frame SBW renders the model in before applying the vehicle's yaw.
+ * <p>
+ * Boxes are turned into ground footprints (convex polygons) in that frame, and every footprint grows the vehicle
+ * type's {@link Extents}. The display's zoom comes from those extents, which only ever grow, so the drawing never
+ * pulses while the vehicle or its turret turns. Reused between frames; nothing is allocated while drawing.
  */
 public final class PlanView {
-    public static final int MAX_POLYS = 128;
-    private static final int MAX_PTS = 4;
+    /** Most points a box footprint can have (the outline of 8 corners seen from above). */
+    public static final int MAX_POINTS = 8;
+    /** Breathing room around the vehicle, as a fraction of its size (the model sticks out of its boxes a little). */
+    public static final float MARGIN = 0.08f;
 
-    private final float[] xs = new float[MAX_POLYS * MAX_PTS];
-    private final float[] ys = new float[MAX_POLYS * MAX_PTS];
-    private final int[] counts = new int[MAX_POLYS];
-    private final int[] colors = new int[MAX_POLYS];
-    private int size;
+    private static final int TINT_ALPHA = 0x90;
+    private static final int DESTROYED_TINT = 0xC0200808;
 
+    private final float[] px = new float[MAX_POINTS], pz = new float[MAX_POINTS];
+    private final float[] hx = new float[8], hz = new float[8];
+    private final float[] bx = new float[17], bz = new float[17];
     private double originX, originZ, sin, cos;
-    private float minX, maxX, minY, maxY;
+    private int count;
 
+    /** Ground extents of one vehicle type in the hull frame, grown from every box seen. */
+    public static final class Extents {
+        public float minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, minZ = Float.MAX_VALUE, maxZ = -Float.MAX_VALUE;
+        /** Largest distance of any point from the vehicle's origin: the reach of a full turn. */
+        public float radius;
+
+        public boolean isEmpty() {
+            return minX > maxX;
+        }
+
+        public void include(float x, float z) {
+            minX = Math.min(minX, x);
+            maxX = Math.max(maxX, x);
+            minZ = Math.min(minZ, z);
+            maxZ = Math.max(maxZ, z);
+            radius = Math.max(radius, (float) Math.sqrt(x * x + z * z));
+        }
+
+        /** Pixels per block so the whole vehicle fits a w × h area with the hull forward up. */
+        public float hullScale(float w, float h) {
+            float spanX = Math.max(maxX - minX, 0.5f) * (1f + 2f * MARGIN);
+            float spanZ = Math.max(maxZ - minZ, 0.5f) * (1f + 2f * MARGIN);
+            return Math.min(w / spanX, h / spanZ);
+        }
+
+        /** Pixels per block so the vehicle fits a w × h area in any rotation around its origin (turret-up view). */
+        public float turnScale(float w, float h) {
+            return Math.min(w, h) / (2f * Math.max(radius, 0.25f) * (1f + MARGIN));
+        }
+
+        public float centerX() {
+            return (minX + maxX) / 2f;
+        }
+
+        public float centerZ() {
+            return (minZ + maxZ) / 2f;
+        }
+    }
 
     /**
-     * Starts a new plan.
+     * Sets the hull frame for the following {@link #footprint} calls.
      *
-     * @param yawDeg Minecraft yaw of the direction drawn as "up" (the hull, or the turret for a gunner's view)
+     * @param yawDeg Minecraft yaw of the hull (the yaw SBW renders the model with)
      */
     public void begin(double originX, double originZ, double yawDeg) {
         this.originX = originX;
@@ -32,96 +77,93 @@ public final class PlanView {
         double r = Math.toRadians(yawDeg);
         sin = Math.sin(r);
         cos = Math.cos(r);
-        size = 0;
-        minX = minY = Float.MAX_VALUE;
-        maxX = maxY = -Float.MAX_VALUE;
     }
 
     /**
-     * Adds a box's footprint in colour {@code argb} as an upright rectangle: every edge on screen is horizontal or
-     * vertical. Each box axis lying in the ground plane is snapped to the nearer screen axis (keeping its length), so a
-     * turned turret or gun shows at its real position and size without slanted edges.
+     * Computes a box's footprint in the hull frame (read with {@link #x}/{@link #z}, {@link #count} points, counter-
+     * clockwise seen from above) and grows {@code extents} with it.
+     *
+     * @return the number of points, 0 for a box with no area seen from above
      */
-    public void addBox(Obb box, int argb) {
-        if (size >= MAX_POLYS) return;
-        double dx = box.cx - originX, dz = box.cz - originZ;
-        float cxs = (float) -(dx * cos + dz * sin);
-        float cys = (float) -(-dx * sin + dz * cos);
-        float halfW = 0f, halfH = 0f;
-        for (int k = 0; k < 3; k++) {
-            double ax = box.ax[k * 3], az = box.ax[k * 3 + 2];
-            double sx = -(ax * cos + az * sin), sy = -(-ax * sin + az * cos);
-            double len = Math.sqrt(sx * sx + sy * sy);
-            if (len < 0.3) continue; // (near) vertical axis: no footprint
-            float extent = (float) (box.half(k) * len);
-            if (Math.abs(sx) >= Math.abs(sy)) halfW += extent;
-            else halfH += extent;
+    public int footprint(Obb box, Extents extents) {
+        int n = 0;
+        for (int i = 0; i < 8; i++) {
+            double sx = (i & 1) == 0 ? -1 : 1, sy = (i & 2) == 0 ? -1 : 1, sz = (i & 4) == 0 ? -1 : 1;
+            double wx = box.cx + sx * box.hx * box.ax[0] + sy * box.hy * box.ax[3] + sz * box.hz * box.ax[6] - originX;
+            double wz = box.cz + sx * box.hx * box.ax[2] + sy * box.hy * box.ax[5] + sz * box.hz * box.ax[8] - originZ;
+            // World → hull frame: undo the yaw rotation (YP(-yaw)) SBW applies to the model
+            hx[n] = (float) (wx * cos + wz * sin);
+            hz[n] = (float) (-wx * sin + wz * cos);
+            n++;
         }
-        if (halfW <= 0f || halfH <= 0f) return;
-        int base = size * MAX_PTS;
-        // Wound like GuiGraphics.fill: top-left, bottom-left, bottom-right, top-right
-        xs[base] = cxs - halfW;
-        ys[base] = cys - halfH;
-        xs[base + 1] = cxs - halfW;
-        ys[base + 1] = cys + halfH;
-        xs[base + 2] = cxs + halfW;
-        ys[base + 2] = cys + halfH;
-        xs[base + 3] = cxs + halfW;
-        ys[base + 3] = cys - halfH;
-        minX = Math.min(minX, cxs - halfW);
-        maxX = Math.max(maxX, cxs + halfW);
-        minY = Math.min(minY, cys - halfH);
-        maxY = Math.max(maxY, cys + halfH);
-        counts[size] = 4;
-        colors[size] = argb;
-        size++;
+        count = convexHull(n);
+        if (extents != null) {
+            for (int i = 0; i < count; i++) extents.include(px[i], pz[i]);
+        }
+        return count;
     }
 
-    /** Maps the plan into the rectangle (uniform scale, centred). Call once after all boxes are added. */
-    public void fit(float x, float y, float w, float h) {
-        if (size == 0) return;
-        float spanX = Math.max(maxX - minX, 0.5f), spanY = Math.max(maxY - minY, 0.5f);
-        float s = Math.min(w / spanX, h / spanY);
-        float ox = x + w / 2f - (minX + maxX) / 2f * s;
-        float oy = y + h / 2f - (minY + maxY) / 2f * s;
-        for (int p = 0; p < size; p++) {
-            int base = p * MAX_PTS;
-            for (int k = 0; k < counts[p]; k++) {
-                // Whole pixels: crisp, straight edges
-                xs[base + k] = Math.round(ox + xs[base + k] * s);
-                ys[base + k] = Math.round(oy + ys[base + k] * s);
+    public int count() {
+        return count;
+    }
+
+    public float x(int i) {
+        return px[i];
+    }
+
+    public float z(int i) {
+        return pz[i];
+    }
+
+    /** Monotone chain over hx/hz into px/pz; returns the hull size (0 when degenerate). */
+    private int convexHull(int n) {
+        // Insertion sort by x then z: 8 points
+        for (int i = 1; i < n; i++) {
+            float x = hx[i], z = hz[i];
+            int j = i - 1;
+            while (j >= 0 && (hx[j] > x || (hx[j] == x && hz[j] > z))) {
+                hx[j + 1] = hx[j];
+                hz[j + 1] = hz[j];
+                j--;
             }
+            hx[j + 1] = x;
+            hz[j + 1] = z;
         }
-    }
-
-    public int size() {
+        int k = 0;
+        // Lower hull then upper hull (the first point is repeated at the end and dropped)
+        for (int i = 0; i < n; i++) {
+            while (k >= 2 && cross(bx[k - 2], bz[k - 2], bx[k - 1], bz[k - 1], hx[i], hz[i]) <= 1e-6f) k--;
+            bx[k] = hx[i];
+            bz[k] = hz[i];
+            k++;
+        }
+        for (int i = n - 2, lower = k + 1; i >= 0; i--) {
+            while (k >= lower && cross(bx[k - 2], bz[k - 2], bx[k - 1], bz[k - 1], hx[i], hz[i]) <= 1e-6f) k--;
+            bx[k] = hx[i];
+            bz[k] = hz[i];
+            k++;
+        }
+        int size = Math.min(k - 1, MAX_POINTS);
+        if (size < 3) return 0;
+        System.arraycopy(bx, 0, px, 0, size);
+        System.arraycopy(bz, 0, pz, 0, size);
         return size;
     }
 
-    public int count(int poly) {
-        return counts[poly];
+    private static float cross(float ax, float az, float bx, float bz, float cx, float cz) {
+        return (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
     }
 
-    public int color(int poly) {
-        return colors[poly];
-    }
-
-    public float x(int poly, int k) {
-        return xs[poly * MAX_PTS + k];
-    }
-
-    public float y(int poly, int k) {
-        return ys[poly * MAX_PTS + k];
-    }
-
-    /** SBW-style damage colour: the HUD colour fading to red as health drops; destroyed parts are dark. */
-    public static int damageColor(int hudRgb, float fraction, boolean destroyed, int alpha) {
-        if (destroyed) return (alpha << 24) | 0x3A1010;
-        float t = 1f - Math.max(0f, Math.min(1f, fraction));
-        int r = (hudRgb >> 16) & 0xFF, g = (hudRgb >> 8) & 0xFF, b = hudRgb & 0xFF;
-        r = Math.round(r + (0xFF - r) * t);
-        g = Math.round(g * (1f - t));
-        b = Math.round(b * (1f - t));
-        return (alpha << 24) | (r << 16) | (g << 8) | b;
+    /**
+     * Colour a part is tinted with over the model: nothing while healthy, then yellow, orange, red as it is damaged,
+     * dark when destroyed, blinking orange while burning.
+     *
+     * @return ARGB, or 0 for no tint
+     */
+    public static int tint(float fraction, PartState state, boolean burning, boolean blinkOn) {
+        if (burning && blinkOn) return (TINT_ALPHA << 24) | (HudColors.ORANGE & 0xFFFFFF);
+        if (state == PartState.DESTROYED || fraction <= 0f) return DESTROYED_TINT;
+        if (state == PartState.HEALTHY) return 0;
+        return (TINT_ALPHA << 24) | (HudColors.forFraction(fraction, state) & 0xFFFFFF);
     }
 }
