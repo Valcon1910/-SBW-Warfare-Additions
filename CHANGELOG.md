@@ -19,7 +19,7 @@
 - Destroyed parts go off in a small explosion (SBW's own), sized by part type and size. Tracks, wheels, gas cells,
   control surfaces and the body don't explode.
 - Bare road wheels throw tiny sparks while a vehicle with a destroyed track moves.
-- Wrecks burn on every hitbox, with flames on top of each box.
+- Wrecks burn on every hitbox, with fire and smoke all over each box.
 
 ### Changed
 - Vehicle health is now made of its parts. A new `BODY` part catches every hit that misses the other parts, and
