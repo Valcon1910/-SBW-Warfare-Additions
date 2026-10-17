@@ -99,7 +99,7 @@ SBW removes on death, gets a small puff. Tuned in the `airship_crash` config sec
 | SBW wreck fire + smoke | while any part except a track is destroyed (the fire SBW shows on a dying vehicle) |
 | Track / wheel removed from the model | while the part is destroyed (`hide_bones`) |
 | Tiny sparks under the bare road wheels | a track is destroyed and the vehicle moves on the ground |
-| SBW fire on every hitbox | the vehicle is a wreck: flames on the upper face of each of its hitboxes, never inside another one |
+| SBW fire on every hitbox | the vehicle is a wreck: fire and smoke all over each of its hitboxes |
 
 Every fire is SBW's own fire cloud, sized to the part that burns: a gun mount gets a small, short flame, an engine deck
 a large one that rises faster, and fuel and ammunition burn a little bigger.
