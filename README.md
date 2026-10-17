@@ -79,15 +79,23 @@ Fire comes from destroyed engines (and fuel tanks or ammo racks when enabled). I
 per burning part and sets entities touching the burning part alight. It lasts until the part is repaired or the vehicle
 is in water. Rain can also put it out (`rain_extinguishes`).
 
+### Airship crash (SBW 0.8.9.2)
+
+An airship (Kirov, Happiest Ghast) destroyed in the air doesn't just sink. A chain of blasts runs along its hull, it
+shudders, then pitches nose down and dives with a fire and smoke trail. On impact, SBW's own death explosion goes off
+along with a few fireballs, and the airship is removed and drops its wreckage loot. The wreck takes no damage while it
+falls, so the dive always plays out. Airships destroyed on the ground explode the normal SBW way. The Air Sheep, which
+SBW removes on death, gets a small puff. Tuned in the `airship_crash` config section.
+
 ### Effects (client side)
 
 | Effect | When |
 |---|---|
 | Sparks + metallic clank | a part is hit |
-| Light / heavy smoke | the part is DAMAGED / CRITICAL |
+| Light / heavy smoke | the part is DAMAGED / CRITICAL (never on tracks) |
 | Fire, embers, crackle | the part is burning |
 | Debris burst + break sound | the part is destroyed (track snap, rotor spin-down, …) |
-| SBW fire sparks + smoke | while any part is destroyed (SBW's own damaged-part effect) |
+| SBW wreck fire + smoke | while any part except a track is destroyed (the fire SBW shows on a dying vehicle) |
 | Track / wheel removed from the model | while the part is destroyed (`hide_bones`) |
 
 Effects are driven by the synced part state, so every player in range sees them. They are distance-culled
@@ -184,6 +192,11 @@ Synced to clients, so both sides simulate movement with the same values.
 | `repair.field_repair_destroyed` | true | |
 | `repair.repair_tool_part_fraction` | 0.05 | per SBW Repair Tool hit |
 | `repair.repaired_destroyed_min_fraction` | 0.3 | |
+| `airship_crash.airship_crash_enabled` | true | crash sequence for airships destroyed in the air |
+| `airship_crash.airship_crash_blasts` | 4 | mid-air blasts along the hull |
+| `airship_crash.airship_crash_blast_radius` / `airship_crash_blast_damage` | 6.0 / 30.0 | each mid-air blast and impact fireball; never breaks blocks |
+| `airship_crash.airship_crash_dive_angle` | 40 | nose-down angle of the dive (degrees) |
+| `airship_crash.airship_crash_remove_on_impact` | true | false: leave SBW's wreck after the impact |
 
 ### Client: `config/sbw_warfare_additions-client.toml`
 
