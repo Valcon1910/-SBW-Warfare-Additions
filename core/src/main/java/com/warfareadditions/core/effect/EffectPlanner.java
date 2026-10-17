@@ -58,14 +58,17 @@ public final class EffectPlanner {
                 }
                 case CRITICAL -> {
                     if (smokes) emit(out, budget, random, EffectKind.SMOKE_HEAVY, i, 0.45 * s, 2);
-                    emit(out, budget, random, EffectKind.SPARK, i, 0.06 * s, 2);
+                    if (!type.isTrack()) emit(out, budget, random, EffectKind.SPARK, i, 0.06 * s, 2);
                     if (type == PartType.FUEL_TANK) emit(out, budget, random, EffectKind.OIL_DRIP, i, 0.3 * s, 1);
                 }
                 case DESTROYED -> {
-                    // Every destroyed part (tracks, rotors, propellers, guns, ...) gets SBW's own damaged-part
-                    // effect: fire_star sparks plus large smoke, about one of each per tick
-                    emit(out, budget, random, EffectKind.SPARK, i, 0.9 * s, 1);
-                    emit(out, budget, random, EffectKind.SMOKE_HEAVY, i, 0.9 * s, 1);
+                    // Tracks just fall off (their bones are hidden): no smoke or fire, which wouldn't be realistic
+                    if (type.isTrack()) break;
+                    // Every other destroyed part burns like an SBW vehicle that is about to die: large and campfire
+                    // smoke plus SBW's fire clouds (no fire under water)
+                    emit(out, budget, random, EffectKind.SMOKE_HEAVY, i, 0.6 * s, 1);
+                    emit(out, budget, random, EffectKind.SMOKE_COLUMN, i, 0.35 * s, 1);
+                    if (!inWater) emit(out, budget, random, EffectKind.WRECK_FIRE, i, 0.5 * s, 1);
                 }
             }
         }

@@ -21,7 +21,8 @@
   destroying it destroys the vehicle.
 - Part health lowered a lot; tracks, for example, go from 0.40 to 0.12 of the vehicle's max health.
 - SBW's own vehicle damage display shows our part health.
-- Every destroyed part shows SBW's damaged-part fire sparks and smoke.
+- Every destroyed part except tracks burns with the fire and smoke SBW shows on a dying vehicle. Tracks never smoke
+  or spark at any damage level; destroyed tracks just disappear.
 - Destroyed propellers and main rotors stop turning.
 - A destroyed turret ring also freezes gunner gun mounts.
 - The Tom-6 no longer has engine or propeller parts.
