@@ -196,7 +196,7 @@ public final class ModifierCalculator {
             // One side's fans gone: the airship tilts toward the dead side and turns
             if (fansLeft > 0 && fansRight > 0 && !out.fansDestroyed) {
                 float l = fanLeftSum / fansLeft, r = fanRightSum / fansRight;
-                out.fanRoll = (r - l) * FAN_MAX_ROLL;
+                out.fanRoll = (l - r) * FAN_MAX_ROLL;
                 out.fanYaw = (r - l) * FAN_YAW_SPIN;
             }
         }
