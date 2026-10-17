@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:laser_tower",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        0.825,
+        0
+      ],
+      "size": [
+        0.9,
+        1.65,
+        0.9
+      ],
+      "max_health": 50
+    },
+    {
       "id": "turret_ring",
       "type": "TURRET_RING",
       "center": [
@@ -16,7 +31,7 @@
         0.54
       ],
       "attached_to": "turret",
-      "max_health": 45
+      "max_health": 20
     },
     {
       "id": "main_gun",
@@ -32,7 +47,7 @@
         0.8
       ],
       "attached_to": "gun",
-      "max_health": 30,
+      "max_health": 12,
       "weapons": [
         "Main"
       ]

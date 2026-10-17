@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:a_10a",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        2.365,
+        -0.094
+      ],
+      "size": [
+        13.2,
+        2.39,
+        11.532
+      ],
+      "max_health": 175
+    },
+    {
       "id": "engine_right",
       "type": "ENGINE",
       "center": [
@@ -15,7 +30,7 @@
         1.125,
         3.125
       ],
-      "max_health": 140
+      "max_health": 70
     },
     {
       "id": "engine_left",
@@ -30,7 +45,7 @@
         1.125,
         3.125
       ],
-      "max_health": 140
+      "max_health": 70
     },
     {
       "id": "control_surfaces",
@@ -45,7 +60,7 @@
         1.8,
         1.5
       ],
-      "max_health": 105
+      "max_health": 42
     },
     {
       "id": "main_gun",
@@ -60,7 +75,7 @@
         0.35,
         1.4
       ],
-      "max_health": 105,
+      "max_health": 42,
       "weapons": [
         "Cannon"
       ]
@@ -78,7 +93,7 @@
         0.6,
         1.6
       ],
-      "max_health": 88
+      "max_health": 42
     }
   ]
 }

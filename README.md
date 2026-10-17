@@ -35,13 +35,14 @@ The thresholds can be changed in the server config.
 
 | Part type | Damaged / critical | Destroyed |
 |---|---|---|
+| `BODY` | — | **the vehicle is destroyed**. The body takes every hit that misses the other parts |
 | `ENGINE` | power loss, sputtering (sound, slight camera shake for occupants) | power decays to zero (the vehicle coasts to a stop, aircraft lose thrust), **fire** |
 | `TRACK_LEFT` / `TRACK_RIGHT` | speed cap, pull toward the damaged side | slow crawl that veers toward the broken side; **both tracks destroyed: immobilized** (no driving, no pivoting). The track is hidden on the model |
 | `WHEEL` | speed loss, steering pull | more speed loss; all wheels on one side destroyed: immobilized. Wheel bones can be hidden |
 | `MAIN_ROTOR` | lift loss | rotor spin-down, the helicopter descends with a capped sink speed (a hard but survivable crash) |
 | `TAIL_ROTOR` | yaw drift | uncontrollable spin |
-| `PROPELLER` | thrust loss | no thrust |
-| `TURRET_RING` | slower traverse (×0.6 / ×0.35) | **turret jammed**: no traverse, no elevation |
+| `PROPELLER` | thrust loss | no thrust; the propeller stops turning |
+| `TURRET_RING` | slower traverse (×0.6 / ×0.35) | **turret jammed**: no traverse, no elevation, gunner gun mounts frozen too |
 | `MAIN_GUN` | spread | **the listed weapons can't fire**; every other weapon (coax MG, missiles, …) keeps working |
 | `CONTROL_SURFACE` | pitch/roll authority loss | very little authority |
 | `FUEL_TANK` *(off by default)* | — | fire |
@@ -51,19 +52,28 @@ The thresholds can be changed in the server config.
 
 - **Direct hits** (shells, bullets, missiles, any projectile entity): the projectile's path through the vehicle is
   traced, and the closest part along it takes the hit. The path continues `penetration_depth` blocks past the hull, so
-  internal parts such as the engine can be reached. The hull still takes SBW's normal damage, so vehicles never die
-  faster than without this mod (`hull_damage_multiplier_on_part_hit = 1.0`).
+  internal parts such as the engine can be reached. A hit that misses every part lands on the body.
 - **Explosions**: every part inside the blast radius takes damage with linear falloff. Parts behind the hull, as seen
   from the explosion centre, are shielded (×0.5 by default).
-- **Melee and generic damage** only hit the hull unless `melee_damages_parts = true`.
+- **Melee, fire and generic damage** go to the body (unless `melee_damages_parts = true` traces melee to a part).
 - Each part has a flat `armor` value subtracted from every hit.
+
+### Vehicle health
+
+The vehicle's health **is** its parts' health: total health of the essential parts (body, engine, tracks, wheels,
+turret ring, main gun, rotors, propellers) over their total max health. Shooting out parts drains the vehicle's
+health bar, and **destroying the body destroys the vehicle**. Fuel tanks, ammo racks and control surfaces don't count.
+A definition without a `BODY` part keeps SBW's normal hull health instead.
+
+SBW's own vehicle damage display (the vehicle outline in its HUD) shows our parts: turret = turret ring, left/right =
+tracks or wheels on that side, engine = engine/rotor/propeller.
 
 For vehicles with a definition, SBW's own built-in five-part health system is switched off, so damage is never counted
 twice and parts don't silently regenerate. Vehicles without a definition keep SBW's system.
 
 ### Fire
 
-Fire comes from destroyed engines (and fuel tanks or ammo racks when enabled). It damages the hull by 1 HP per second
+Fire comes from destroyed engines (and fuel tanks or ammo racks when enabled). It damages the body by 1 HP per second
 per burning part and sets entities touching the burning part alight. It lasts until the part is repaired or the vehicle
 is in water. Rain can also put it out (`rain_extinguishes`).
 
@@ -75,6 +85,7 @@ is in water. Rain can also put it out (`rain_extinguishes`).
 | Light / heavy smoke | the part is DAMAGED / CRITICAL |
 | Fire, embers, crackle | the part is burning |
 | Debris burst + break sound | the part is destroyed (track snap, rotor spin-down, …) |
+| SBW fire sparks + smoke | while any part is destroyed (SBW's own damaged-part effect) |
 | Track / wheel removed from the model | while the part is destroyed (`hide_bones`) |
 
 Effects are driven by the synced part state, so every player in range sees them. They are distance-culled
@@ -95,7 +106,7 @@ client config option `debug_render` draws every part's hitbox in the world, colo
 
 ### Repair
 
-- **SBW Repair Tool**: each hit also repairs a part, 2 % of its max health per hit. It picks the part under your
+- **SBW Repair Tool**: each hit repairs a part, 5 % of its max health per hit. It picks the part under your
   crosshair, otherwise the most urgent one (destroyed parts first).
 - **Field Repair Kit** (new item): hold right-click on a vehicle for 3 seconds. Every damaged part gets 50 % of its max
   health back. Recipe (makes 2):
@@ -159,7 +170,7 @@ Synced to clients, so both sides simulate movement with the same values.
 | `repair.repair_kit_use_ticks` | 60 | |
 | `repair.repair_kit_restore_fraction` | 0.5 | |
 | `repair.field_repair_destroyed` | true | |
-| `repair.repair_tool_part_fraction` | 0.02 | per SBW Repair Tool hit |
+| `repair.repair_tool_part_fraction` | 0.05 | per SBW Repair Tool hit |
 | `repair.repaired_destroyed_min_fraction` | 0.3 | |
 
 ### Client: `config/sbw_warfare_additions-client.toml`

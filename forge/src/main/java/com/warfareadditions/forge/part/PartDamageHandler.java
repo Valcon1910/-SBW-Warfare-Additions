@@ -77,8 +77,19 @@ public final class PartDamageHandler {
             partHit = false;
         }
 
+        int body = DamageModel.bodyIndex(parts);
+        if (body < 0) {
+            // No body part: the vehicle keeps SBW's own hull health
+            PartManager.commit(vehicle, parts);
+            return partHit ? (float) (amount * cfg.hullDamageMultiplierOnPartHit()) : amount;
+        }
+        if (!partHit) {
+            // Missed every other part (or melee, fire, generic damage): the body takes it
+            onChange(vehicle, parts, parts.damage(body, DamageModel.directPartDamage(parts.part(body), amount, cfg)));
+        }
         PartManager.commit(vehicle, parts);
-        return partHit ? (float) (amount * cfg.hullDamageMultiplierOnPartHit()) : amount;
+        // Vehicle health = the essential parts' health; SBW subtracts what we return
+        return vehicle.getHealth() - vehicle.getMaxHealth() * DamageModel.vehicleHealthFraction(parts);
     }
 
     private static boolean projectile(VehicleEntity vehicle, VehicleParts parts, Projectile projectile, float amount, WAConfig cfg) {

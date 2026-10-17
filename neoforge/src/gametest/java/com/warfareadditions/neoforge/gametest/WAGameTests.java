@@ -152,6 +152,48 @@ public final class WAGameTests {
         });
     }
 
+    @GameTest(template = ARENA, timeoutTicks = 60)
+    public static void vehicleHealthFollowsParts(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        VehicleParts parts = parts(helper, tank);
+        destroy(tank, parts, "track_left");
+        helper.runAfterDelay(2, () -> {
+            float expected = tank.getMaxHealth() * com.warfareadditions.core.damage.DamageModel.vehicleHealthFraction(parts);
+            if (tank.getHealth() >= tank.getMaxHealth() - 1f) helper.fail("destroyed track did not lower vehicle health");
+            if (Math.abs(tank.getHealth() - expected) > 0.5f) helper.fail("health " + tank.getHealth() + " != " + expected);
+            // An unrouted hit lands on the body (lava: the M1A2 is immune to melee; SBW ignores attacker-less damage)
+            int body = parts.definition().indexOf("body");
+            float before = parts.health(body);
+            Zombie attacker = helper.spawn(EntityType.ZOMBIE, START.above(4));
+            tank.hurt(tank.damageSources().source(net.minecraft.world.damagesource.DamageTypes.LAVA, attacker), 40f);
+            if (parts.health(body) >= before) helper.fail("generic damage did not reach the body");
+            destroy(tank, parts, "body");
+        });
+        helper.runAfterDelay(6, () -> {
+            if (!tank.isWreck()) helper.fail("vehicle survived a destroyed body (health " + tank.getHealth() + ")");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 60)
+    public static void sbwDamageDisplayMirrorsParts(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        VehicleParts parts = parts(helper, tank);
+        int track = parts.definition().indexOf("track_left");
+        parts.damage(track, parts.maxHealth(track) * 0.5f);
+        PartManager.commit(tank, parts);
+        destroy(tank, parts, "engine");
+        helper.runAfterDelay(3, () -> {
+            // SBW's land vehicle HUD draws these values; its *_DAMAGED flags (movement penalties) must stay off
+            float left = tank.getLeftWheelHealth() / tank.getWheelMaxHealth();
+            if (Math.abs(left - 0.5f) > 0.02f) helper.fail("left track display shows " + left + ", expected 0.5");
+            if (tank.getRightWheelHealth() < tank.getWheelMaxHealth() * 0.99f) helper.fail("right track display not full");
+            if (tank.getMainEngineHealth() > 0.01f) helper.fail("destroyed engine displays " + tank.getMainEngineHealth());
+            if (tank.getLeftWheelDamaged() || tank.getMainEngineDamaged()) helper.fail("SBW damage flags were set");
+            helper.succeed();
+        });
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
     // turret ring and main gun
     // ---------------------------------------------------------------------------------------------------------------
@@ -213,6 +255,23 @@ public final class WAGameTests {
         heli.setEngineStartOver(true);
         heli.setNoGravity(false);
         return heli;
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
+    public static void destroyedRotorStopsTurning(GameTestHelper helper) {
+        VehicleEntity heli = hoveringHeli(helper);
+        VehicleParts parts = parts(helper, heli);
+        helper.runAfterDelay(5, () -> destroy(heli, parts, "main_rotor"));
+        float[] frozen = new float[1];
+        helper.runAfterDelay(7, () -> frozen[0] = heli.getPropellerRot());
+        for (int t = 7; t < 30; t++) {
+            // Keep the throttle up: the rotor must stay still anyway
+            helper.runAfterDelay(t, () -> heli.setForwardInputDown(true));
+        }
+        helper.runAfterDelay(30, () -> {
+            if (heli.getPropellerRot() != frozen[0]) helper.fail("destroyed rotor still turning: " + frozen[0] + " -> " + heli.getPropellerRot());
+            helper.succeed();
+        });
     }
 
     @GameTest(template = ARENA, timeoutTicks = 100)

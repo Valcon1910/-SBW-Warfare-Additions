@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:lav_25",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        1.562,
+        0.069
+      ],
+      "size": [
+        3.125,
+        1.75,
+        7.638
+      ],
+      "max_health": 150
+    },
+    {
       "id": "wheel_left_0",
       "type": "WHEEL",
       "center": [
@@ -15,7 +30,7 @@
         1.25,
         1.25
       ],
-      "max_health": 54,
+      "max_health": 24,
       "side": "left",
       "axle": 0,
       "hide_bones": [
@@ -35,7 +50,7 @@
         1.25,
         1.25
       ],
-      "max_health": 54,
+      "max_health": 24,
       "side": "left",
       "axle": 1,
       "hide_bones": [
@@ -55,7 +70,7 @@
         1.25,
         1.25
       ],
-      "max_health": 54,
+      "max_health": 24,
       "side": "left",
       "axle": 2,
       "hide_bones": [
@@ -75,7 +90,7 @@
         1.25,
         1.25
       ],
-      "max_health": 54,
+      "max_health": 24,
       "side": "left",
       "axle": 3,
       "hide_bones": [
@@ -95,7 +110,7 @@
         1.25,
         1.25
       ],
-      "max_health": 54,
+      "max_health": 24,
       "side": "right",
       "axle": 0,
       "hide_bones": [
@@ -115,7 +130,7 @@
         1.25,
         1.25
       ],
-      "max_health": 54,
+      "max_health": 24,
       "side": "right",
       "axle": 1,
       "hide_bones": [
@@ -135,7 +150,7 @@
         1.25,
         1.25
       ],
-      "max_health": 54,
+      "max_health": 24,
       "side": "right",
       "axle": 2,
       "hide_bones": [
@@ -155,7 +170,7 @@
         1.25,
         1.25
       ],
-      "max_health": 54,
+      "max_health": 24,
       "side": "right",
       "axle": 3,
       "hide_bones": [
@@ -175,7 +190,7 @@
         0.75,
         1.75
       ],
-      "max_health": 120
+      "max_health": 60
     },
     {
       "id": "turret_ring",
@@ -191,7 +206,7 @@
         2.75
       ],
       "attached_to": "turret",
-      "max_health": 135
+      "max_health": 60
     },
     {
       "id": "main_gun",
@@ -207,7 +222,7 @@
         2.102
       ],
       "attached_to": "gun",
-      "max_health": 90,
+      "max_health": 36,
       "weapons": [
         "Cannon"
       ]
@@ -225,7 +240,7 @@
         0.5,
         1.0
       ],
-      "max_health": 75
+      "max_health": 36
     }
   ]
 }

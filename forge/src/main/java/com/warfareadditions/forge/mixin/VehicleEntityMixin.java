@@ -1,6 +1,8 @@
 package com.warfareadditions.forge.mixin;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.warfareadditions.core.damage.DamageModel;
+import com.warfareadditions.core.part.BuiltinPartMirror;
 import com.warfareadditions.core.part.VehicleParts;
 import com.warfareadditions.forge.part.MovementHandler;
 import com.warfareadditions.forge.part.PartDamageHandler;
@@ -73,7 +75,9 @@ public abstract class VehicleEntityMixin implements PartHolder {
     }
 
     // ---------------------------------------------------------------------------------------------------------------
-    // VehicleEntity.handlePartHealth(): SBW's built-in 5-part system (regenerating). Disabled for vehicles we define.
+    // VehicleEntity.handlePartHealth(): SBW's built-in 5-part system (regenerating). Replaced for vehicles we define:
+    // its health values mirror our parts so SBW's own vehicle damage display shows them, while its *_DAMAGED flags
+    // (the only thing SBW's movement code reads) stay off, so penalties are never applied twice.
     // ---------------------------------------------------------------------------------------------------------------
 
     @Inject(method = "handlePartHealth()V", at = @At("HEAD"), cancellable = true, require = 1)
@@ -81,16 +85,24 @@ public abstract class VehicleEntityMixin implements PartHolder {
         VehicleEntity self = wa$self();
         VehicleParts parts = PartManager.peek(self);
         if (parts == null || !parts.definition().replaceBuiltinParts()) return;
-        self.setTurretHealth(self.getTurretMaxHealth());
-        self.setLeftWheelHealth(self.getWheelMaxHealth());
-        self.setRightWheelHealth(self.getWheelMaxHealth());
-        self.setMainEngineHealth(self.getEngineMaxHealth());
-        self.setSubEngineHealth(self.getEngineMaxHealth());
+        float[] f = PartManager.runtime(self).builtinFractions;
+        BuiltinPartMirror.compute(parts, f);
+        self.setTurretHealth(self.getTurretMaxHealth() * f[BuiltinPartMirror.TURRET]);
+        self.setLeftWheelHealth(self.getWheelMaxHealth() * f[BuiltinPartMirror.LEFT_WHEEL]);
+        self.setRightWheelHealth(self.getWheelMaxHealth() * f[BuiltinPartMirror.RIGHT_WHEEL]);
+        self.setMainEngineHealth(self.getEngineMaxHealth() * f[BuiltinPartMirror.MAIN_ENGINE]);
+        self.setSubEngineHealth(self.getEngineMaxHealth() * f[BuiltinPartMirror.SUB_ENGINE]);
         self.setTurretDamaged(false);
         self.setLeftWheelDamaged(false);
         self.setRightWheelDamaged(false);
         self.setMainEngineDamaged(false);
         self.setSubEngineDamaged(false);
+        // Vehicle health follows the parts (definitions with a body part); also catches SBW's own hull heals
+        float fraction = DamageModel.vehicleHealthFraction(parts);
+        if (!Float.isNaN(fraction) && !self.isWreck() && !self.level().isClientSide()) {
+            float target = self.getMaxHealth() * fraction;
+            if (Math.abs(self.getHealth() - target) > 0.01f) self.setHealth(target);
+        }
         ci.cancel();
     }
 
@@ -126,6 +138,23 @@ public abstract class VehicleEntityMixin implements PartHolder {
     @ModifyVariable(method = "setTurretYRotLock(F)V", at = @At("HEAD"), argsOnly = true, require = 1)
     private float wa$turretLock(float value) {
         return WeaponHandler.turretLock(wa$self(), value);
+    }
+
+    // Gunner gun mounts (gunYRot / gunXRot, VehicleWeaponUtils) sit on the turret: they jam with it
+    @ModifyVariable(method = "setGunYRot(F)V", at = @At("HEAD"), argsOnly = true, require = 1)
+    private float wa$gunYaw(float value) {
+        return WeaponHandler.turretRotation(wa$self(), wa$self().getGunYRot(), value);
+    }
+
+    @ModifyVariable(method = "setGunXRot(F)V", at = @At("HEAD"), argsOnly = true, require = 1)
+    private float wa$gunPitch(float value) {
+        return WeaponHandler.turretRotation(wa$self(), wa$self().getGunXRot(), value);
+    }
+
+    // Propeller / rotor spin (renderers draw propellerRot): a destroyed propeller or main rotor never turns
+    @ModifyVariable(method = "setPropellerRot(F)V", at = @At("HEAD"), argsOnly = true, require = 1)
+    private float wa$propeller(float value) {
+        return MovementHandler.propellerRotation(wa$self(), wa$self().getPropellerRot(), value);
     }
 
     // ---------------------------------------------------------------------------------------------------------------

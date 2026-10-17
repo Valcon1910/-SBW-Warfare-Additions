@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:bmp_2",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        1.35,
+        0.337
+      ],
+      "size": [
+        3.938,
+        1.576,
+        8.213
+      ],
+      "max_health": 150
+    },
+    {
       "id": "track_left",
       "type": "TRACK_LEFT",
       "center": [
@@ -15,7 +30,7 @@
         1.406,
         6.244
       ],
-      "max_health": 120,
+      "max_health": 36,
       "hide_bones": [
         "TrackL",
         "trackMovL*"
@@ -34,7 +49,7 @@
         1.406,
         6.244
       ],
-      "max_health": 120,
+      "max_health": 36,
       "hide_bones": [
         "TrackR",
         "trackMovR*"
@@ -53,7 +68,7 @@
         0.676,
         2.026
       ],
-      "max_health": 120
+      "max_health": 60
     },
     {
       "id": "turret_ring",
@@ -69,7 +84,7 @@
         2.7
       ],
       "attached_to": "turret",
-      "max_health": 135
+      "max_health": 60
     },
     {
       "id": "main_gun",
@@ -85,7 +100,7 @@
         2.304
       ],
       "attached_to": "gun",
-      "max_health": 90,
+      "max_health": 36,
       "weapons": [
         "Cannon"
       ]
@@ -104,7 +119,7 @@
         0.81
       ],
       "attached_to": "turret",
-      "max_health": 90
+      "max_health": 45
     },
     {
       "id": "fuel_tank",
@@ -119,7 +134,7 @@
         0.406,
         1.216
       ],
-      "max_health": 75
+      "max_health": 36
     }
   ]
 }
