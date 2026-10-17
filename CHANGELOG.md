@@ -11,6 +11,8 @@
   yellow, orange or red (dark when destroyed, blinking orange while burning). It replaces SBW's generic tank icon.
   Its zoom is fixed per vehicle, so it stays steady while the vehicle or turret turns. Size set by
   `hud.damage_display_size` and `hud.gunner_damage_display_size`.
+- Airship crash sequence (SBW 0.8.9.2): an airship destroyed in the air blows up, dives nose first trailing fire and
+  smoke, explodes on impact and is removed. Configurable in the new `airship_crash` server config section.
 - Tank Track item: hold right-click on a vehicle for 5 s to replace a destroyed track. Destroyed tracks can no longer
   be fixed by the Repair Tool or the Field Repair Kit.
 
