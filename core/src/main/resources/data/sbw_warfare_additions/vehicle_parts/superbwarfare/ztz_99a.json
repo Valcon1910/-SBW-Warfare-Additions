@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:ztz_99a",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        1.438,
+        -0.062
+      ],
+      "size": [
+        4.5,
+        1.627,
+        8.75
+      ],
+      "max_health": 250
+    },
+    {
       "id": "track_left",
       "type": "TRACK_LEFT",
       "center": [

@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:bl_132",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        2.219,
+        0
+      ],
+      "size": [
+        7.0,
+        4.438,
+        7.0
+      ],
+      "max_health": 200
+    },
+    {
       "id": "turret_ring",
       "type": "TURRET_RING",
       "center": [

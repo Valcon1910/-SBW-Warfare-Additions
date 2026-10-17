@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:hpj_11",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        1.2,
+        0
+      ],
+      "size": [
+        2.8,
+        2.4,
+        2.8
+      ],
+      "max_health": 175
+    },
+    {
       "id": "turret_ring",
       "type": "TURRET_RING",
       "center": [

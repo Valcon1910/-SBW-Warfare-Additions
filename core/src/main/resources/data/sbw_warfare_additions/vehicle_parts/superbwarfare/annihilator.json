@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:annihilator",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        2.1,
+        0
+      ],
+      "size": [
+        13.0,
+        4.2,
+        13.0
+      ],
+      "max_health": 600
+    },
+    {
       "id": "turret_ring",
       "type": "TURRET_RING",
       "center": [

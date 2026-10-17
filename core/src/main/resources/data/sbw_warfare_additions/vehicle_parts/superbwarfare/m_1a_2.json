@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:m_1a_2",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        1.25,
+        -0.405
+      ],
+      "size": [
+        4.5,
+        1.626,
+        9.441
+      ],
+      "max_health": 250
+    },
+    {
       "id": "track_left",
       "type": "TRACK_LEFT",
       "center": [

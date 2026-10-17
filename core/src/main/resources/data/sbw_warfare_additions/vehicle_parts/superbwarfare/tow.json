@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:tow",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        0.675,
+        0
+      ],
+      "size": [
+        0.5,
+        1.35,
+        0.5
+      ],
+      "max_health": 30
+    },
+    {
       "id": "turret_ring",
       "type": "TURRET_RING",
       "center": [

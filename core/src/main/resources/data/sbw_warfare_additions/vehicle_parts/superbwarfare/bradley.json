@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:bradley",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        1.375,
+        0.281
+      ],
+      "size": [
+        3.126,
+        1.75,
+        7.688
+      ],
+      "max_health": 150
+    },
+    {
       "id": "track_left",
       "type": "TRACK_LEFT",
       "center": [

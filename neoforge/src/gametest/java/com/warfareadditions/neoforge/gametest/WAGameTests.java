@@ -153,6 +153,29 @@ public final class WAGameTests {
     }
 
     @GameTest(template = ARENA, timeoutTicks = 60)
+    public static void vehicleHealthFollowsParts(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        VehicleParts parts = parts(helper, tank);
+        destroy(tank, parts, "track_left");
+        helper.runAfterDelay(2, () -> {
+            float expected = tank.getMaxHealth() * com.warfareadditions.core.damage.DamageModel.vehicleHealthFraction(parts);
+            if (tank.getHealth() >= tank.getMaxHealth() - 1f) helper.fail("destroyed track did not lower vehicle health");
+            if (Math.abs(tank.getHealth() - expected) > 0.5f) helper.fail("health " + tank.getHealth() + " != " + expected);
+            // An unrouted hit lands on the body (lava: the M1A2 is immune to melee; SBW ignores attacker-less damage)
+            int body = parts.definition().indexOf("body");
+            float before = parts.health(body);
+            Zombie attacker = helper.spawn(EntityType.ZOMBIE, START.above(4));
+            tank.hurt(tank.damageSources().source(net.minecraft.world.damagesource.DamageTypes.LAVA, attacker), 40f);
+            if (parts.health(body) >= before) helper.fail("generic damage did not reach the body");
+            destroy(tank, parts, "body");
+        });
+        helper.runAfterDelay(6, () -> {
+            if (!tank.isWreck()) helper.fail("vehicle survived a destroyed body (health " + tank.getHealth() + ")");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 60)
     public static void sbwDamageDisplayMirrorsParts(GameTestHelper helper) {
         VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
         VehicleParts parts = parts(helper, tank);

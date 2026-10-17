@@ -3,34 +3,19 @@
   "vehicle": "superbwarfare:tom_6",
   "parts": [
     {
-      "id": "engine",
-      "type": "ENGINE",
+      "id": "body",
+      "type": "BODY",
       "center": [
         0,
-        0.5,
-        0.3
+        1.0,
+        0
       ],
       "size": [
-        0.6,
-        0.5,
-        0.6
+        2.0,
+        2.0,
+        2.0
       ],
-      "max_health": 8
-    },
-    {
-      "id": "propeller",
-      "type": "PROPELLER",
-      "center": [
-        0,
-        0.5,
-        0.75
-      ],
-      "size": [
-        0.9,
-        0.9,
-        0.15
-      ],
-      "max_health": 4
+      "max_health": 20
     }
   ]
 }

@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:lav_150",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        1.531,
+        -0.25
+      ],
+      "size": [
+        2.625,
+        1.812,
+        6.625
+      ],
+      "max_health": 135
+    },
+    {
       "id": "wheel_left_0",
       "type": "WHEEL",
       "center": [

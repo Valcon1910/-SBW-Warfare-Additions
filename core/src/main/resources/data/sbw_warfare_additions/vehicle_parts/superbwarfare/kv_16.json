@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:kv_16",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        0.702,
+        -0.109
+      ],
+      "size": [
+        1.688,
+        0.959,
+        1.562
+      ],
+      "max_health": 50
+    },
+    {
       "id": "engine",
       "type": "ENGINE",
       "center": [
