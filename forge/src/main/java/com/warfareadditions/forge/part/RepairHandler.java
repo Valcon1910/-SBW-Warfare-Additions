@@ -29,8 +29,7 @@ public final class RepairHandler {
             PartManager.updateObbs(vehicle, parts, 1f);
             double best = 1.5 * 1.5;
             for (int i = 0; i < parts.size(); i++) {
-                if (!parts.enabled(i) || parts.health(i) >= parts.maxHealth(i)) continue;
-                if (parts.health(i) <= 0 && !allowDestroyed) continue;
+                if (!parts.fieldRepairable(i, allowDestroyed)) continue;
                 double d = parts.obb(i).distanceSq(hitPos.x, hitPos.y, hitPos.z);
                 if (d < best) {
                     best = d;
@@ -59,9 +58,8 @@ public final class RepairHandler {
         WAConfig cfg = WAConfig.get();
         int repaired = 0;
         for (int i = 0; i < parts.size(); i++) {
-            if (!parts.enabled(i) || parts.health(i) >= parts.maxHealth(i)) continue;
+            if (!parts.fieldRepairable(i, cfg.fieldRepairDestroyed())) continue;
             boolean destroyed = parts.health(i) <= 0;
-            if (destroyed && !cfg.fieldRepairDestroyed()) continue;
             if (parts.repair(i, (float) (parts.maxHealth(i) * cfg.repairKitRestoreFraction()))) {
                 repaired++;
                 if (destroyed) playRepaired(vehicle, parts, i);
@@ -69,6 +67,42 @@ public final class RepairHandler {
         }
         PartManager.commit(vehicle, parts);
         return repaired;
+    }
+
+    /**
+     * The destroyed track a Tank Track item would replace: the one closest to where the player looks, or -1.
+     */
+    public static int destroyedTrack(VehicleEntity vehicle, Vec3 eye, Vec3 look) {
+        VehicleParts parts = PartManager.get(vehicle);
+        if (parts == null || vehicle.isWreck()) return -1;
+        PartManager.updateObbs(vehicle, parts, 1f);
+        int best = -1;
+        double bestD = Double.MAX_VALUE;
+        for (int i = 0; i < parts.size(); i++) {
+            if (!parts.enabled(i) || !parts.part(i).type().needsReplacement() || parts.health(i) > 0) continue;
+            Obb box = parts.obb(i);
+            // Distance from the box centre to the look ray
+            double dx = box.cx - eye.x, dy = box.cy - eye.y, dz = box.cz - eye.z;
+            double t = Math.max(0, dx * look.x + dy * look.y + dz * look.z);
+            double ex = dx - look.x * t, ey = dy - look.y * t, ez = dz - look.z * t;
+            double d = ex * ex + ey * ey + ez * ez;
+            if (d < bestD) {
+                bestD = d;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    /** Tank Track item: fits a new track in place of a destroyed one (full health). */
+    public static boolean replaceTrack(VehicleEntity vehicle, Vec3 eye, Vec3 look) {
+        int track = destroyedTrack(vehicle, eye, look);
+        if (track < 0) return false;
+        VehicleParts parts = PartManager.get(vehicle);
+        parts.repairFully(track);
+        playRepaired(vehicle, parts, track);
+        PartManager.commit(vehicle, parts);
+        return true;
     }
 
     /** Command repair: one part (index >= 0) or all parts, always to full. */
