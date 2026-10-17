@@ -55,6 +55,12 @@ public final class Modifiers {
     public float buoyancy = 1f;
     /** Mean lift fan condition: caps the climb rate together with {@link #buoyancy}. */
     public float fanLift = 1f;
+    /** Every lift fan destroyed: the airship goes down in the crash sequence. */
+    public boolean fansDestroyed;
+    /** Target roll (degrees) from uneven left/right lift fans; positive when the left side is weaker. */
+    public float fanRoll;
+    /** Yaw turn (degrees per tick) from uneven left/right lift fans. */
+    public float fanYaw;
 
     // --- turret / weapons
     public float turretTraverse = 1f;
@@ -71,7 +77,7 @@ public final class Modifiers {
     public boolean anyEffect() {
         return powerDamping < 1f || propulsionDead || sputter || immobilized || powerCap < 1f || steering < 1f
                 || yawPull != 0f || lift < 1f || tailYawDrift != 0f || controlAuthority < 1f || airYawPull != 0f
-                || buoyancy < 1f || fanLift < 1f
+                || buoyancy < 1f || fanLift < 1f || fansDestroyed || fanRoll != 0f
                 || turretTraverse < 1f || gunSpread > 0f || !disabledWeapons.isEmpty() || allWeaponsDisabled;
     }
 
@@ -112,6 +118,9 @@ public final class Modifiers {
         airship = false;
         buoyancy = 1f;
         fanLift = 1f;
+        fansDestroyed = false;
+        fanRoll = 0f;
+        fanYaw = 0f;
         turretTraverse = 1f;
         turretJammed = false;
         gunSpread = 0f;
