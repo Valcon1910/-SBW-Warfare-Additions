@@ -1,5 +1,7 @@
 {
   "item.sbw_warfare_additions.field_repair_kit": "Field Repair Kit",
+  "item.sbw_warfare_additions.tank_track": "Tank Track",
+  "item.sbw_warfare_additions.tank_track.tooltip": "Hold right-click on a vehicle for 5 s to replace a destroyed track",
   "item.sbw_warfare_additions.field_repair_kit.tooltip": "Hold right-click on a damaged vehicle to repair its components",
 
   "hud.sbw_warfare_additions.title": "Components",
@@ -11,6 +13,8 @@
   "message.sbw_warfare_additions.repair_kit_disabled": "Field Repair Kits are disabled on this server",
   "message.sbw_warfare_additions.repair_kit_no_target": "No damaged vehicle components in reach",
   "message.sbw_warfare_additions.repair_kit_done": "Repaired %s components",
+  "message.sbw_warfare_additions.track_no_target": "No destroyed track in reach",
+  "message.sbw_warfare_additions.track_replaced": "Track replaced",
   "message.sbw_warfare_additions.debug_on": "Part hitboxes: shown",
   "message.sbw_warfare_additions.debug_off": "Part hitboxes: hidden",
 

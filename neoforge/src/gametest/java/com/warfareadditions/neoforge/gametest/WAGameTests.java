@@ -175,6 +175,25 @@ public final class WAGameTests {
         });
     }
 
+    @GameTest(template = ARENA, timeoutTicks = 40)
+    public static void destroyedTrackNeedsTankTrack(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        VehicleParts parts = parts(helper, tank);
+        int track = parts.definition().indexOf("track_left");
+        int engine = parts.definition().indexOf("engine");
+        destroy(tank, parts, "track_left");
+        parts.damage(engine, parts.maxHealth(engine) * 0.5f);
+        PartManager.commit(tank, parts);
+        com.warfareadditions.neoforge.part.RepairHandler.repairKit(tank);
+        if (parts.health(track) > 0) helper.fail("field repair kit revived a destroyed track");
+        if (parts.health(engine) <= parts.maxHealth(engine) * 0.5f) helper.fail("kit did not repair the engine");
+        // Tank Track item, looking at the tank from its left side
+        Vec3 eye = tank.position().add(6, 1.5, 0);
+        boolean replaced = com.warfareadditions.neoforge.part.RepairHandler.replaceTrack(tank, eye, tank.position().subtract(eye).normalize());
+        if (!replaced || parts.health(track) < parts.maxHealth(track)) helper.fail("tank track did not replace the destroyed track");
+        helper.succeed();
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 60)
     public static void sbwDamageDisplayMirrorsParts(GameTestHelper helper) {
         VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
