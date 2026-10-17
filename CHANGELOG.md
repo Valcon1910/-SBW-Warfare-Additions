@@ -3,6 +3,10 @@
 ## Unreleased
 
 ### Added
+- Parts for the vehicles new in Superb Warfare 0.8.9.2: Kirov airship, AC-130H, J-16, FH-77BW, Happiest Ghast and
+  Air Sheep.
+- Airship damage: new `GAS_CELL` (lost cells make the airship sink) and `LIFT_FAN` (climb rate) part types. Sided
+  propellers turn the vehicle when one side is weaker, and control surfaces on airships also limit turning.
 - Damage display: a top-down plan of every vehicle, built from its own geometry and coloured by part health. It
   replaces SBW's generic tank icon.
 - Tank Track item: hold right-click on a vehicle for 5 s to replace a destroyed track. Destroyed tracks can no longer
