@@ -1,0 +1,64 @@
+package com.warfareadditions.core.definition;
+
+import com.warfareadditions.core.math.Mat3;
+import com.warfareadditions.core.part.Attachment;
+import com.warfareadditions.core.part.PartSide;
+import com.warfareadditions.core.part.PartType;
+
+import java.util.List;
+
+/**
+ * One component hitbox of a vehicle.
+ *
+ * @param id         unique id within the vehicle, used for NBT, commands and the HUD
+ * @param type       functional type
+ * @param side       left/right for wheels (tracks imply their side)
+ * @param axle       axle index for wheels (0 = front), informational and used for HUD ordering
+ * @param center     box centre in the local space of {@link #transform()}
+ * @param size       full edge lengths (x, y, z). Note: SBW's own {@code OBB.Size} are half-extents
+ * @param rotation   extra local rotation in degrees (x = pitch, y = yaw, z = roll), applied Y-X-Z
+ * @param attachment hull / turret / gun
+ * @param transform  SBW transform key actually used (defaults to the attachment's key)
+ * @param maxHealth  base max health before config multipliers
+ * @param armor      flat damage reduction per hit
+ * @param weapons    SBW weapon names (keys of the vehicle JSON {@code Weapons}) disabled when this part is destroyed;
+ *                   only meaningful for {@link PartType#MAIN_GUN}
+ * @param hideBones  model bone names hidden while the part is destroyed (e.g. {@code TrackL})
+ * @param effects    effect overrides
+ */
+public record PartDefinition(
+        String id,
+        PartType type,
+        PartSide side,
+        int axle,
+        double[] center,
+        double[] size,
+        double[] rotation,
+        Attachment attachment,
+        String transform,
+        float maxHealth,
+        float armor,
+        List<String> weapons,
+        List<String> hideBones,
+        EffectOverrides effects,
+        Mat3 localRotation
+) {
+    public double halfX() {
+        return size[0] * 0.5;
+    }
+
+    public double halfY() {
+        return size[1] * 0.5;
+    }
+
+    public double halfZ() {
+        return size[2] * 0.5;
+    }
+
+    /** The effective side: tracks imply their side. */
+    public PartSide effectiveSide() {
+        if (type == PartType.TRACK_LEFT) return PartSide.LEFT;
+        if (type == PartType.TRACK_RIGHT) return PartSide.RIGHT;
+        return side;
+    }
+}

@@ -1,0 +1,196 @@
+package com.warfareadditions.core.damage;
+
+import com.warfareadditions.core.config.WAConfig;
+import com.warfareadditions.core.definition.PartDefinition;
+import com.warfareadditions.core.part.PartSide;
+import com.warfareadditions.core.part.PartState;
+import com.warfareadditions.core.part.VehicleParts;
+
+/**
+ * Maps part states to {@link Modifiers}. Deterministic (same input → same output on client and server), so the
+ * driving client and the server simulate the same movement.
+ */
+public final class ModifierCalculator {
+    // Output tables indexed by PartState ordinal: HEALTHY, DAMAGED, CRITICAL, DESTROYED
+    private static final float[] ENGINE = {1f, 0.8f, 0.55f, 0f};
+    private static final float[] PROPELLER = {1f, 0.8f, 0.55f, 0f};
+    private static final float[] TRACK = {1f, 0.8f, 0.6f, 0f};
+    private static final float[] WHEEL = {1f, 0.85f, 0.7f, 0.35f};
+    private static final float[] ROTOR_LIFT = {1f, 0.85f, 0.65f, 0f};
+    private static final float[] TAIL_DRIFT = {0f, 0.4f, 1.2f, 8f};
+    private static final float[] CONTROL = {1f, 0.8f, 0.6f, 0.3f};
+    private static final float[] TURRET = {1f, 0.6f, 0.35f, 0f};
+    private static final float[] SPREAD = {0f, 1.5f, 4f, 0f};
+
+    /** Strength of the steering pull from uneven traction, degrees per (block/tick) of forward speed. */
+    public static final float PULL_STRENGTH = 6f;
+    /** Throttle damping per unit of missing engine output (0.08 → one dead engine of two ≈ SBW's 0.96). */
+    public static final float DAMPING_PER_LOSS = 0.08f;
+    /** Traction kept on a vehicle with exactly one dead track (weak pivot), when not immobilizing. */
+    public static final float SINGLE_TRACK_PIVOT = 0.15f;
+
+    private ModifierCalculator() {
+    }
+
+    public static void compute(VehicleParts parts, long gameTime, int seed, WAConfig cfg, Modifiers out) {
+        out.reset();
+
+        float engineSum = 0f;
+        int engines = 0;
+        boolean engineCritical = false;
+        float propSum = 0f;
+        int props = 0;
+
+        float trackLeft = 1f, trackRight = 1f;
+        boolean anyTrackLeft = false, anyTrackRight = false;
+
+        float wheelLeftSum = 0f, wheelRightSum = 0f;
+        int wheelsLeft = 0, wheelsRight = 0, deadLeft = 0, deadRight = 0;
+
+        float controlSum = 0f;
+        int controls = 0;
+
+        for (int i = 0; i < parts.size(); i++) {
+            if (!parts.enabled(i)) continue;
+            PartDefinition def = parts.part(i);
+            PartState st = parts.state(i);
+            int s = st.ordinal();
+            switch (def.type()) {
+                case ENGINE -> {
+                    engineSum += ENGINE[s];
+                    engines++;
+                    if (st == PartState.CRITICAL) engineCritical = true;
+                }
+                case PROPELLER -> {
+                    propSum += PROPELLER[s];
+                    props++;
+                }
+                case TRACK_LEFT -> {
+                    anyTrackLeft = true;
+                    trackLeft = Math.min(trackLeft, TRACK[s]);
+                }
+                case TRACK_RIGHT -> {
+                    anyTrackRight = true;
+                    trackRight = Math.min(trackRight, TRACK[s]);
+                }
+                case WHEEL -> {
+                    PartSide side = def.effectiveSide();
+                    if (side == PartSide.RIGHT) {
+                        wheelRightSum += WHEEL[s];
+                        wheelsRight++;
+                        if (st == PartState.DESTROYED) deadRight++;
+                    } else {
+                        // Unsided wheels count as left so they still affect speed
+                        wheelLeftSum += WHEEL[s];
+                        wheelsLeft++;
+                        if (st == PartState.DESTROYED) deadLeft++;
+                    }
+                }
+                case MAIN_ROTOR -> {
+                    out.hasMainRotor = true;
+                    out.lift = Math.min(out.lift, ROTOR_LIFT[s]);
+                    if (st == PartState.DESTROYED) out.mainRotorDestroyed = true;
+                }
+                case TAIL_ROTOR -> {
+                    out.hasTailRotor = true;
+                    out.tailYawDrift = Math.max(out.tailYawDrift, TAIL_DRIFT[s]);
+                    if (st == PartState.DESTROYED) out.tailRotorDestroyed = true;
+                }
+                case CONTROL_SURFACE -> {
+                    controlSum += CONTROL[s];
+                    controls++;
+                }
+                case TURRET_RING -> {
+                    out.turretTraverse = Math.min(out.turretTraverse, TURRET[s]);
+                    if (st == PartState.DESTROYED) out.turretJammed = true;
+                }
+                case MAIN_GUN -> {
+                    if (st == PartState.DESTROYED) {
+                        if (def.weapons().isEmpty()) out.allWeaponsDisabled = true;
+                        else out.disabledWeapons.addAll(def.weapons());
+                    } else if (SPREAD[s] > 0f) {
+                        out.gunSpread = Math.max(out.gunSpread, SPREAD[s]);
+                        out.spreadWeapons.addAll(def.weapons());
+                    }
+                }
+                case FUEL_TANK, AMMO_RACK -> {
+                    // No function loss of their own; fire/detonation is handled by the fire logic.
+                }
+            }
+        }
+
+        // --- propulsion
+        if (engines > 0 || props > 0) {
+            out.hasEngine = engines > 0;
+            float e = engines > 0 ? engineSum / engines : 1f;
+            float p = props > 0 ? propSum / props : 1f;
+            float total = e * p;
+            out.engineOutput = total;
+            if (total <= 0f) {
+                out.propulsionDead = true;
+            } else if (total < 1f) {
+                out.powerDamping = 1f - (1f - total) * DAMPING_PER_LOSS;
+            }
+            if (engineCritical && !out.propulsionDead) {
+                out.sputter = sputterTick(gameTime, seed);
+            }
+        }
+
+        // --- tracks
+        if (anyTrackLeft || anyTrackRight) {
+            out.hasTracks = true;
+            float l = anyTrackLeft ? trackLeft : 1f;
+            float r = anyTrackRight ? trackRight : 1f;
+            out.tractionLeft = l;
+            out.tractionRight = r;
+            if (l <= 0f && r <= 0f) {
+                out.immobilized = true;
+            } else if (l <= 0f || r <= 0f) {
+                if (cfg.singleTrackImmobilizes()) {
+                    out.immobilized = true;
+                } else {
+                    out.powerCap = SINGLE_TRACK_PIVOT;
+                    out.steering = 0.3f;
+                    out.yawPull = (r - l) * -PULL_STRENGTH;
+                }
+            } else {
+                float mean = (l + r) * 0.5f;
+                out.powerCap = Math.min(out.powerCap, mean);
+                out.yawPull = (r - l) * -PULL_STRENGTH;
+                out.steering = Math.min(l, r) < 1f ? 0.5f + 0.5f * Math.min(l, r) : 1f;
+            }
+        }
+
+        // --- wheels
+        if (wheelsLeft + wheelsRight > 0) {
+            out.hasWheels = true;
+            boolean leftAllDead = wheelsLeft > 0 && deadLeft == wheelsLeft;
+            boolean rightAllDead = wheelsRight > 0 && deadRight == wheelsRight;
+            float l = wheelsLeft > 0 ? wheelLeftSum / wheelsLeft : 1f;
+            float r = wheelsRight > 0 ? wheelRightSum / wheelsRight : 1f;
+            out.tractionLeft = Math.min(out.tractionLeft, l);
+            out.tractionRight = Math.min(out.tractionRight, r);
+            if (leftAllDead || rightAllDead) {
+                out.immobilized = true;
+            } else {
+                out.powerCap = Math.min(out.powerCap, (l + r) * 0.5f);
+                out.yawPull += (r - l) * -PULL_STRENGTH;
+            }
+        }
+
+        if (out.immobilized) {
+            out.powerCap = 0f;
+            out.steering = 0f;
+            out.yawPull = 0f;
+        }
+
+        if (controls > 0) out.controlAuthority = controlSum / controls;
+        if (out.turretJammed) out.turretTraverse = 0f;
+    }
+
+    /** Short deterministic misfire bursts: 3 ticks out of every 40, phase-shifted per vehicle. */
+    public static boolean sputterTick(long gameTime, int seed) {
+        long phase = Math.floorMod(gameTime + (long) seed * 7919L, 40L);
+        return phase < 3;
+    }
+}

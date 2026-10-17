@@ -1,0 +1,36 @@
+{
+  "_comment": "Default component definition for superbwarfare:tiny_speedboat. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "vehicle": "superbwarfare:tiny_speedboat",
+  "parts": [
+    {
+      "id": "engine",
+      "type": "ENGINE",
+      "center": [
+        0,
+        0.45,
+        -1.15
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.4
+      ],
+      "max_health": 32
+    },
+    {
+      "id": "propeller",
+      "type": "PROPELLER",
+      "center": [
+        0,
+        0.05,
+        -1.4
+      ],
+      "size": [
+        0.4,
+        0.4,
+        0.3
+      ],
+      "max_health": 16
+    }
+  ]
+}

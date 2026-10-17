@@ -1,0 +1,123 @@
+package com.warfareadditions.forge.client;
+
+import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.warfareadditions.core.WAConstants;
+import com.warfareadditions.forge.WarfareAdditionsForge;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+/**
+ * Hides bones on SBW 0.8.9.2's SimpleBedrockModel instances ({@code getBoneIndexes()} → {@code BoneState.name()},
+ * {@code getBone(int)}, {@code BoneState.visible}), the same calls the reference addon uses. Reflective so this mod
+ * compiles against 0.8.9-final; members are resolved once and cached. Render thread only.
+ */
+public final class BedrockBoneHider {
+    /** Per model instance: bone name → index cache and the bones we hid last time (to restore them). */
+    private static final Map<Object, InstanceState> STATES = new WeakHashMap<>();
+
+    private static Method getBoneIndexes;
+    private static Method boneName;
+    private static Method boneChildren;
+    private static Method getBone;
+    private static Field visible;
+    private static boolean broken;
+
+    private static final class InstanceState {
+        Map<String, Integer> indices;
+        /** Bone name → indices of that bone and all its descendants. */
+        final Map<String, int[]> subtrees = new HashMap<>();
+        int[] hidden = new int[8];
+        int hiddenCount;
+    }
+
+    private BedrockBoneHider() {
+    }
+
+    public static void apply(VehicleEntity vehicle, Object instance) {
+        if (broken || instance == null) return;
+        boolean wanted = BoneHider.any(vehicle);
+        InstanceState state = STATES.get(instance);
+        if (state == null) {
+            if (!wanted) return;
+            state = new InstanceState();
+            STATES.put(instance, state);
+        }
+        try {
+            resolve(instance);
+            if (state.indices == null) state.indices = indexBones(instance);
+            // Model instances can be shared between vehicles: undo what we hid for the previous one first
+            for (int k = 0; k < state.hiddenCount; k++) {
+                setVisible(instance, state.hidden[k], true);
+            }
+            state.hiddenCount = 0;
+            if (!wanted) return;
+            for (Map.Entry<String, Integer> e : state.indices.entrySet()) {
+                if (!BoneHider.isHidden(vehicle, e.getKey())) continue;
+                int[] subtree = state.subtrees.get(e.getKey());
+                if (subtree == null) {
+                    subtree = subtree(instance, e.getValue());
+                    state.subtrees.put(e.getKey(), subtree);
+                }
+                // SimpleBedrockModel checks each bone's own flag, so hide the whole subtree
+                for (int index : subtree) {
+                    Object bone = getBone.invoke(instance, index);
+                    if (bone == null || !visible.getBoolean(bone)) continue;
+                    visible.setBoolean(bone, false);
+                    if (state.hiddenCount == state.hidden.length) {
+                        state.hidden = java.util.Arrays.copyOf(state.hidden, state.hidden.length * 2);
+                    }
+                    state.hidden[state.hiddenCount++] = index;
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            broken = true;
+            WarfareAdditionsForge.LOGGER.warn("[{}] Cannot hide model bones on this SBW version ({}); destroyed tracks stay visible",
+                    WAConstants.MOD_NAME, e.toString());
+        }
+    }
+
+    private static void resolve(Object instance) throws ReflectiveOperationException {
+        if (getBone != null) return;
+        Class<?> c = instance.getClass();
+        getBoneIndexes = c.getMethod("getBoneIndexes");
+        getBone = c.getMethod("getBone", int.class);
+        Class<?> boneClass = getBone.getReturnType();
+        boneName = boneClass.getMethod("name");
+        boneChildren = boneClass.getMethod("children");
+        visible = boneClass.getField("visible");
+    }
+
+    private static int[] subtree(Object instance, int root) throws ReflectiveOperationException {
+        java.util.ArrayList<Integer> out = new java.util.ArrayList<>();
+        java.util.ArrayDeque<Integer> todo = new java.util.ArrayDeque<>();
+        todo.push(root);
+        while (!todo.isEmpty()) {
+            int index = todo.pop();
+            out.add(index);
+            Object bone = getBone.invoke(instance, index);
+            if (bone == null) continue;
+            int[] children = (int[]) boneChildren.invoke(bone);
+            if (children != null) for (int c : children) todo.push(c);
+        }
+        return out.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /** Bone name → index for one model instance (bone order is fixed per baked model). */
+    private static Map<String, Integer> indexBones(Object instance) throws ReflectiveOperationException {
+        Map<String, Integer> map = new HashMap<>();
+        Object[] bones = (Object[]) getBoneIndexes.invoke(instance);
+        for (int i = 0; i < bones.length; i++) {
+            if (bones[i] != null) map.putIfAbsent((String) boneName.invoke(bones[i]), i);
+        }
+        return map;
+    }
+
+    private static void setVisible(Object instance, int index, boolean value) throws ReflectiveOperationException {
+        Object bone = getBone.invoke(instance, index);
+        if (bone != null) visible.setBoolean(bone, value);
+    }
+}

@@ -1,0 +1,33 @@
+// Loader-independent logic: part definitions, OBB math, damage model, state machine, config model.
+// Pure Java 17 with no Minecraft dependency. The loader modules compile these sources into their own jar.
+plugins {
+    id 'java-library'
+}
+
+base {
+    archivesName = "${mod_id}-core"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+repositories {
+    // Google's Maven Central mirror first: identical artifacts, avoids Maven Central's HTTP 429 rate limits.
+    maven { name = 'MavenCentralMirror'; url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+    mavenCentral()
+}
+
+dependencies {
+    // Gson ships with Minecraft on both loaders, so it is compile-only here.
+    compileOnly "com.google.code.gson:gson:${gson_version}"
+
+    testImplementation "com.google.code.gson:gson:${gson_version}"
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}

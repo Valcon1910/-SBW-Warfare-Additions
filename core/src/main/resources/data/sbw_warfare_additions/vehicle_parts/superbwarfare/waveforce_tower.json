@@ -1,0 +1,41 @@
+{
+  "_comment": "Default component definition for superbwarfare:waveforce_tower. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "vehicle": "superbwarfare:waveforce_tower",
+  "parts": [
+    {
+      "id": "turret_ring",
+      "type": "TURRET_RING",
+      "center": [
+        0,
+        0.825,
+        0
+      ],
+      "size": [
+        1.05,
+        1.32,
+        1.05
+      ],
+      "attached_to": "turret",
+      "max_health": 180
+    },
+    {
+      "id": "main_gun",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        0.473,
+        1.679
+      ],
+      "size": [
+        0.3,
+        0.3,
+        2.442
+      ],
+      "attached_to": "gun",
+      "max_health": 120,
+      "weapons": [
+        "Main"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+package com.warfareadditions.core.part;
+
+import java.util.Locale;
+
+/**
+ * Functional component types. Each type decides which vehicle function it degrades and which effects it shows.
+ */
+public enum PartType {
+    ENGINE(true, true, true),
+    TRACK_LEFT(false, false, true),
+    TRACK_RIGHT(false, false, true),
+    WHEEL(false, false, true),
+    MAIN_ROTOR(true, false, true),
+    TAIL_ROTOR(true, false, true),
+    PROPELLER(true, false, true),
+    TURRET_RING(true, false, true),
+    MAIN_GUN(false, false, true),
+    CONTROL_SURFACE(false, false, true),
+    FUEL_TANK(true, true, false),
+    AMMO_RACK(true, true, false);
+
+    private final boolean smokes;
+    private final boolean burnsWhenDestroyed;
+    private final boolean enabledByDefault;
+
+    PartType(boolean smokes, boolean burnsWhenDestroyed, boolean enabledByDefault) {
+        this.smokes = smokes;
+        this.burnsWhenDestroyed = burnsWhenDestroyed;
+        this.enabledByDefault = enabledByDefault;
+    }
+
+    /** Whether DAMAGED/CRITICAL states emit smoke (engines, rotors, propellers, turret ring, tanks; not tracks). */
+    public boolean smokes() {
+        return smokes;
+    }
+
+    /** Whether the DESTROYED state starts a sustained fire. */
+    public boolean burnsWhenDestroyed() {
+        return burnsWhenDestroyed;
+    }
+
+    public boolean enabledByDefault() {
+        return enabledByDefault;
+    }
+
+    public boolean isTrack() {
+        return this == TRACK_LEFT || this == TRACK_RIGHT;
+    }
+
+    public boolean isLocomotion() {
+        return isTrack() || this == WHEEL;
+    }
+
+    public boolean isRotorOrPropeller() {
+        return this == MAIN_ROTOR || this == TAIL_ROTOR || this == PROPELLER;
+    }
+
+    public String key() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Parses a type name. Accepts the enum name in any case plus the aliases {@code WHEEL_LEFT}/{@code WHEEL_RIGHT}
+     * (wheel side is then implied) and {@code TURRET}/{@code GUN}.
+     */
+    public static PartType parse(String raw) {
+        String s = raw.trim().toUpperCase(Locale.ROOT).replace('-', '_').replace(' ', '_');
+        if (s.startsWith("WHEEL")) return WHEEL;
+        return switch (s) {
+            case "TURRET" -> TURRET_RING;
+            case "GUN", "CANNON" -> MAIN_GUN;
+            case "ROTOR" -> MAIN_ROTOR;
+            case "FUEL" -> FUEL_TANK;
+            case "AMMO" -> AMMO_RACK;
+            default -> valueOf(s);
+        };
+    }
+}
