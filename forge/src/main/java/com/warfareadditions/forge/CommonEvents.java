@@ -6,6 +6,7 @@ import com.warfareadditions.core.part.VehicleParts;
 import com.warfareadditions.forge.command.WACommands;
 import com.warfareadditions.forge.data.PartDefinitionLoader;
 import com.warfareadditions.forge.network.WANetwork;
+import com.warfareadditions.forge.part.AirshipCrashHandler;
 import com.warfareadditions.forge.part.ExplosionTracker;
 import com.warfareadditions.forge.part.FireHandler;
 import com.warfareadditions.forge.part.PartManager;
@@ -15,6 +16,7 @@ import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
@@ -36,6 +38,7 @@ final class CommonEvents {
         bus.addListener(CommonEvents::startTracking);
         bus.addListener(CommonEvents::serverTick);
         bus.addListener(CommonEvents::explosion);
+        bus.addListener(CommonEvents::leaveLevel);
         bus.addListener(CommonEvents::commands);
         bus.addListener(CommonEvents::serverStopped);
     }
@@ -82,6 +85,10 @@ final class CommonEvents {
         } catch (RuntimeException | IllegalAccessException e) {
             return 4f;
         }
+    }
+
+    private static void leaveLevel(EntityLeaveLevelEvent event) {
+        if (event.getEntity() instanceof VehicleEntity vehicle) AirshipCrashHandler.onRemoved(vehicle);
     }
 
     private static void commands(RegisterCommandsEvent event) {

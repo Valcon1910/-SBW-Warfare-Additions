@@ -6,6 +6,7 @@ import com.warfareadditions.core.damage.ModifierCalculator;
 import com.warfareadditions.core.damage.Modifiers;
 import com.warfareadditions.core.definition.DefinitionParser;
 import com.warfareadditions.core.definition.VehicleDefinition;
+import com.warfareadditions.core.effect.AirshipCrash;
 import com.warfareadditions.core.math.Obb;
 import com.warfareadditions.core.part.PartState;
 import com.warfareadditions.core.part.PartType;
@@ -161,5 +162,33 @@ class CoreTest {
         }
         assertTrue(cy < minY + 15, "front part is drawn at the top");
         assertTrue(cx < (minX + maxX) / 2, "left part is drawn on the left");
+    }
+
+    @Test
+    void airshipCrashTimeline() {
+        int blasts = 0;
+        for (int t = 0; t < 200; t++) if (AirshipCrash.isBlastTick(t, 4)) blasts++;
+        assertEquals(4, blasts);
+        assertFalse(AirshipCrash.isBlastTick(1, 4));
+
+        float pitch = 0f, roll = 0f;
+        float maxRoll = 0f;
+        for (int t = 0; t < 400; t++) {
+            float before = pitch;
+            pitch = AirshipCrash.nextPitch(t, pitch, 40f);
+            roll = AirshipCrash.nextRoll(t, roll, -1);
+            if (t < AirshipCrash.HANG_TICKS) assertEquals(before, pitch, "the nose holds during the hang");
+            maxRoll = Math.max(maxRoll, Math.abs(roll));
+        }
+        assertEquals(40f, pitch, 1e-4, "the dive settles at the configured angle");
+        assertEquals(-AirshipCrash.MAX_ROLL, roll, 1e-4, "it rolls toward its side");
+        assertTrue(maxRoll <= AirshipCrash.MAX_ROLL + 1e-4);
+
+        assertEquals(0f, AirshipCrash.diveProgress(0));
+        assertEquals(1f, AirshipCrash.diveProgress(AirshipCrash.HANG_TICKS + AirshipCrash.DIVE_RAMP_TICKS));
+        assertTrue(AirshipCrash.downAccel(500) > AirshipCrash.downAccel(0));
+        assertEquals(AirshipCrash.side(42), AirshipCrash.side(42));
+        assertEquals(-1, AirshipCrash.spreadIndex(3, 0));
+        for (int n = 0; n < 50; n++) assertTrue(AirshipCrash.spreadIndex(n, 5) < 5);
     }
 }

@@ -5,6 +5,7 @@ import com.warfareadditions.core.WAConstants;
 import com.warfareadditions.core.part.PartState;
 import com.warfareadditions.core.part.VehicleParts;
 import com.warfareadditions.neoforge.part.PartManager;
+import com.warfareadditions.neoforge.part.PartRuntime;
 import com.warfareadditions.neoforge.part.WeaponHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -316,6 +317,33 @@ public final class WAGameTests {
             if (heli.getY() > y - 0.5) helper.fail("helicopter without main rotor did not descend: " + (heli.getY() - y));
             if (heli.getDeltaMovement().y < -0.6) helper.fail("descent not limited: " + heli.getDeltaMovement().y);
             helper.succeed();
+        });
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // airship crash (SBW 0.8.9.2 only; its own batch because the death explosions are big)
+    // ---------------------------------------------------------------------------------------------------------------
+
+    @GameTest(template = ARENA, timeoutTicks = 600, batch = "airship_crash")
+    public static void airshipDestroyedInAirDivesAndIsRemoved(GameTestHelper helper) {
+        if (EntityType.byString("superbwarfare:happiest_ghast").isEmpty()) {
+            helper.succeed(); // SBW 0.8.9-final has no airships
+            return;
+        }
+        VehicleEntity ship = spawnVehicle(helper, "superbwarfare:happiest_ghast", START.above(30));
+        float[] maxPitch = new float[1];
+        boolean[] started = new boolean[1];
+        helper.runAfterDelay(2, () -> ship.setHealth(0f));
+        helper.onEachTick(() -> {
+            if (ship.isRemoved()) return;
+            PartRuntime rt = PartManager.runtime(ship);
+            if (rt.crashTick >= 0) started[0] = true;
+            if (rt.impactTick < 0) maxPitch[0] = Math.max(maxPitch[0], ship.getXRot());
+        });
+        helper.succeedWhen(() -> {
+            if (!ship.isRemoved()) helper.fail("airship wreck still there");
+            if (!started[0]) helper.fail("crash sequence never started");
+            if (maxPitch[0] < 10f) helper.fail("airship did not dive nose first: max pitch " + maxPitch[0]);
         });
     }
 }

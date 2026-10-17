@@ -47,7 +47,10 @@ public final class MovementHandler {
     }
 
     public static void afterTravel(VehicleEntity vehicle) {
-        if (vehicle.isWreck()) return;
+        if (vehicle.isWreck()) {
+            AirshipCrashHandler.tick(vehicle);
+            return;
+        }
         Modifiers m = PartManager.modifiers(vehicle);
         if (m == null || !m.anyEffect()) {
             PartManager.runtime(vehicle).deadPower = Float.NaN;
