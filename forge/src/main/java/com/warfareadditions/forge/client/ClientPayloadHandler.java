@@ -12,11 +12,14 @@ import com.warfareadditions.forge.network.DefinitionsMessage;
 import com.warfareadditions.forge.network.PartStateMessage;
 import com.warfareadditions.forge.network.WANetwork;
 import com.warfareadditions.forge.part.PartManager;
+import com.warfareadditions.forge.part.PartRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -68,12 +71,18 @@ public final class ClientPayloadHandler {
 
     private static void updateHiddenBones(VehicleEntity vehicle, VehicleParts parts) {
         if (!parts.definition().hidesBones()) return;
-        Set<String> hidden = null;
+        Set<String> hidden = new HashSet<>();
+        List<String> prefixes = new ArrayList<>();
         for (int i = 0; i < parts.size(); i++) {
-            if (parts.state(i) != PartState.DESTROYED || parts.part(i).hideBones().isEmpty()) continue;
-            if (hidden == null) hidden = new HashSet<>();
-            hidden.addAll(parts.part(i).hideBones());
+            if (parts.state(i) != PartState.DESTROYED) continue;
+            for (String bone : parts.part(i).hideBones()) {
+                // "trackMovL*" hides every bone whose name starts with "trackMovL"
+                if (bone.endsWith("*")) prefixes.add(bone.substring(0, bone.length() - 1));
+                else hidden.add(bone);
+            }
         }
-        PartManager.runtime(vehicle).hiddenBones = hidden == null ? Set.of() : hidden;
+        PartRuntime rt = PartManager.runtime(vehicle);
+        rt.hiddenBones = hidden.isEmpty() ? Set.of() : hidden;
+        rt.hiddenPrefixes = prefixes.toArray(new String[0]);
     }
 }

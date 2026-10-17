@@ -34,7 +34,7 @@ public final class ClientConfig implements WAClientConfig {
         b.pop();
         b.push("hud");
         hud = b.comment("Show the part status panel while driving or gunning").define("hud_enabled", true);
-        anchor = b.comment("Screen corner the panel is anchored to").defineEnum("hud_anchor", HudAnchor.TOP_LEFT);
+        anchor = b.comment("Screen corner the panel is anchored to").defineEnum("hud_anchor", HudAnchor.TOP_RIGHT);
         hudX = b.defineInRange("hud_offset_x", Defaults.HUD_X, -4000, 4000);
         hudY = b.defineInRange("hud_offset_y", Defaults.HUD_Y, -4000, 4000);
         b.pop();

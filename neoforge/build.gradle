@@ -24,6 +24,17 @@ repositories {
     mavenCentral()
 }
 
+// GameTests (dev only, never in the release jar): ./gradlew :neoforge:runGameTestServer
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+configurations {
+    gametestCompileOnly.extendsFrom compileOnly
+}
+
 def sbwFinal = "maven.modrinth:superb-warfare:${sbw_final_neoforge}"
 def sbw0892 = "maven.modrinth:superb-warfare:${sbw_0892_neoforge}"
 def useSbw0892 = project.property('sbw_runtime') == '0892'
@@ -43,20 +54,32 @@ neoForge {
         client {
             client()
             ideName = 'NeoForge Client (1.21.1)'
+            // ./gradlew :<loader>:runClient -PquickPlay=MyWorld  jumps straight into a singleplayer world
+            if (project.hasProperty('quickPlay')) {
+                programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlay').toString())
+            }
         }
         server {
             server()
             programArgument '--nogui'
             ideName = 'NeoForge Server (1.21.1)'
         }
+        gameTestServer {
+            type = 'gameTestServer'
+            ideName = 'NeoForge GameTests (1.21.1)'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
     }
 
     mods {
         "${mod_id}" {
             sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
         }
     }
 }
+
+neoForge.addModdingDependenciesTo(sourceSets.gametest)
 
 dependencies {
     // Core logic, visible to the IDE. Its sources are compiled into this jar (see compileJava below).
