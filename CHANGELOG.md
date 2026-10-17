@@ -7,8 +7,10 @@
   Air Sheep.
 - Airship damage: new `GAS_CELL` (lost cells make the airship sink) and `LIFT_FAN` (climb rate) part types. Sided
   propellers turn the vehicle when one side is weaker, and control surfaces on airships also limit turning.
-- Damage display: a top-down plan of every vehicle, built from its own geometry and coloured by part health. It
-  replaces SBW's generic tank icon.
+- Damage display: every vehicle's own model seen from straight above, hull forward up, with damaged parts tinted
+  yellow, orange or red (dark when destroyed, blinking orange while burning). It replaces SBW's generic tank icon.
+  Its zoom is fixed per vehicle, so it stays steady while the vehicle or turret turns. Size set by
+  `hud.damage_display_size` and `hud.gunner_damage_display_size`.
 - Tank Track item: hold right-click on a vehicle for 5 s to replace a destroyed track. Destroyed tracks can no longer
   be fixed by the Repair Tool or the Field Repair Kit.
 

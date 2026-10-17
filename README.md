@@ -96,12 +96,12 @@ Effects are driven by the synced part state, so every player in range sees them.
 
 ### HUD
 
-**Damage display.** Every vehicle gets a top-down plan drawn from its own geometry. SBW's hitboxes for the hull,
-turret, tracks/wheels and engines give the shape; our parts add the guns, rotors and propellers. Each piece is coloured
-like SBW's HUD: the vehicle's HUD colour fading to red as health drops, dark when destroyed, blinking orange while
-burning. Every edge is straight and pixel-aligned. The plan is shown in the part panel, and in SBW's land vehicle
-gunner view it replaces SBW's generic tank icon (same place, turret direction up). Vehicles without a part definition
-get a plan too, coloured by SBW's built-in part health.
+**Damage display.** Every vehicle is shown as its own model seen from straight above, drawn by SBW's renderer, so it
+looks exactly like the vehicle (destroyed tracks are missing here too). The hull always points up and the zoom is fixed
+per vehicle, so the picture stays steady while you turn; only the turret turns. Healthy parts are not marked; a damaged
+part is tinted yellow, then orange and red as it loses health, dark when destroyed and blinking orange while burning.
+The display is shown in the part panel, and in SBW's land vehicle gunner view it replaces SBW's generic tank icon (same
+place, turret direction up). Vehicles without a part definition get one too, tinted by SBW's built-in part health.
 
 While driving or gunning, a compact panel lists every part with a health bar coloured by state. Destroyed parts are
 greyed out; burning parts blink orange and are marked `!`. It is anchored to the top-right corner by default, clear of SBW's own HUD. Corner and
@@ -198,6 +198,8 @@ On NeoForge this can also be edited in-game via *Mods → [SBW] Warfare Addition
 | `hud.hud_enabled` | true | |
 | `hud.hud_anchor` | `TOP_RIGHT` | `TOP_LEFT`, `TOP_RIGHT`, `BOTTOM_LEFT`, `BOTTOM_RIGHT` |
 | `hud.hud_offset_x` / `hud_offset_y` | 6 / 80 | pixels from the anchor corner |
+| `hud.damage_display_size` | 144 | height of the damage display in the panel, in pixels; 0 hides it |
+| `hud.gunner_damage_display_size` | 64 | size of the damage display in SBW's gunner view; 0 hides it |
 | `debug.debug_render` | false | also toggled by the keybind |
 
 ---

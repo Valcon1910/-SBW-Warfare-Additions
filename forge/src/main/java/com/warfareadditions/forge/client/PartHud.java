@@ -21,8 +21,9 @@ import java.util.Locale;
 public final class PartHud {
     private static final int ROW = 10;
     private static final int BAR_W = 34;
-    private static final int PANEL_W = 128;
-    private static final int PLAN_H = 72;
+    private static final int MIN_PANEL_W = 128;
+    /** Centre of SBW's tank icon in its land vehicle gunner view, from the bottom middle of the screen. */
+    private static final int GUNNER_ICON_X = 112, GUNNER_ICON_Y = 56;
 
     private PartHud() {
     }
@@ -38,22 +39,29 @@ public final class PartHud {
         // SBW's land vehicle gunner view: our plan replaces its generic tank icon, in the same place, turret up
         boolean gunnerView = mc.options.getCameraType().isFirstPerson() && "@Land".equals(vehicle.computed().getHudType())
                 && vehicle.getSeatIndex(mc.player) == vehicle.computed().getTurretControllerIndex();
-        if (gunnerView) PlanRenderer.render(g, vehicle, sw / 2f + 96, sh - 72, 32, 32, true);
+        int gs = cfg.gunnerDisplaySize();
+        if (gunnerView && gs > 0) {
+            int gx = sw / 2 + GUNNER_ICON_X - gs / 2, gy = sh - GUNNER_ICON_Y - gs / 2;
+            // Backdrop: covers SBW's own icon underneath
+            g.fill(gx, gy, gx + gs, gy + gs, 0x88000000);
+            PlanRenderer.render(g, vehicle, gx, gy, gs, gs, true, partialTick);
+        }
         // The panel shows the plan only when the gunner view isn't already showing it
-        int planH = gunnerView ? 0 : PLAN_H;
+        int planH = gunnerView ? 0 : cfg.displaySize();
+        int panelW = Math.max(MIN_PANEL_W, planH + 12);
 
         int rows = 0;
         if (parts != null) for (int i = 0; i < parts.size(); i++) if (parts.enabled(i)) rows++;
         if (planH == 0 && rows == 0) return;
-        int height = 14 + planH + rows * ROW + 2;
+        int height = 14 + (planH > 0 ? planH + 4 : 0) + rows * ROW + 2;
 
         int x = cfg.hudOffsetX();
         int y = cfg.hudOffsetY();
         switch (cfg.hudAnchor()) {
-            case TOP_RIGHT -> x = sw - PANEL_W - x;
+            case TOP_RIGHT -> x = sw - panelW - x;
             case BOTTOM_LEFT -> y = sh - height - y;
             case BOTTOM_RIGHT -> {
-                x = sw - PANEL_W - x;
+                x = sw - panelW - x;
                 y = sh - height - y;
             }
             default -> {
@@ -61,13 +69,15 @@ public final class PartHud {
         }
 
         Font font = mc.font;
-        g.fill(x, y, x + PANEL_W, y + height, 0x88000000);
-        g.fill(x, y, x + PANEL_W, y + 1, 0xCC66FF99);
+        g.fill(x, y, x + panelW, y + height, 0x88000000);
+        g.fill(x, y, x + panelW, y + 1, 0xCC66FF99);
         g.drawString(font, Component.translatable("hud." + WAConstants.MOD_ID + ".title"), x + 4, y + 3, 0xFFE0E0E0, false);
-        // Damage display: the vehicle's own shape seen from above, forward up
-        if (planH > 0) PlanRenderer.render(g, vehicle, x + 6, y + 15, PANEL_W - 12, planH - 4, false);
+        // Damage display: the vehicle's own model seen from above, forward up
+        if (planH > 0) {
+            PlanRenderer.render(g, vehicle, x + 6, y + 15, panelW - 12, planH, false, partialTick);
+            y += planH + 4;
+        }
         if (parts == null) return;
-        y += planH;
 
         int row = 0;
         for (int i = 0; i < parts.size(); i++) {
@@ -80,7 +90,7 @@ public final class PartHud {
             int textColor = state == PartState.DESTROYED ? HudColors.DESTROYED_TEXT : 0xFFFFFFFF;
 
             // Health bar
-            int bx = x + PANEL_W - BAR_W - 4;
+            int bx = x + panelW - BAR_W - 4;
             g.fill(bx, ry + 1, bx + BAR_W, ry + 7, 0xFF303030);
             int filled = Math.round(BAR_W * Math.max(0f, Math.min(1f, frac)));
             g.fill(bx, ry + 1, bx + Math.max(filled, state == PartState.DESTROYED ? BAR_W : 0), ry + 7, color);
@@ -92,7 +102,7 @@ public final class PartHud {
                 label = label + " !";
                 if ((mc.level.getGameTime() / 8) % 2 == 0) textColor = HudColors.ORANGE;
             }
-            g.drawString(font, font.plainSubstrByWidth(label, PANEL_W - BAR_W - 18), x + 11, ry, textColor, false);
+            g.drawString(font, font.plainSubstrByWidth(label, panelW - BAR_W - 18), x + 11, ry, textColor, false);
         }
     }
 
