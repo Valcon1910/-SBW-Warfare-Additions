@@ -188,12 +188,20 @@ public final class VehicleParts {
     }
 
     /** Picks the part a repair should work on: destroyed first, then the lowest health fraction. -1 if none. */
+    /**
+     * Whether a repair tool or kit may work on part {@code i}: it is damaged, and if destroyed, destroyed parts may be
+     * field-repaired and the part isn't one that needs a replacement (tracks).
+     */
+    public boolean fieldRepairable(int i, boolean allowDestroyed) {
+        if (!enabled[i] || health[i] >= maxHealth[i]) return false;
+        return health[i] > 0 || (allowDestroyed && !definition.part(i).type().needsReplacement());
+    }
+
     public int mostUrgentRepair(boolean allowDestroyed) {
         int best = -1;
         float bestFrac = 2f;
         for (int i = 0; i < health.length; i++) {
-            if (!enabled[i] || health[i] >= maxHealth[i]) continue;
-            if (health[i] <= 0 && !allowDestroyed) continue;
+            if (!fieldRepairable(i, allowDestroyed)) continue;
             float f = health[i] <= 0 ? -1f : fraction(i);
             if (f < bestFrac) {
                 bestFrac = f;

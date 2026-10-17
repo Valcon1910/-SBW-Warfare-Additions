@@ -94,6 +94,13 @@ Effects are driven by the synced part state, so every player in range sees them.
 
 ### HUD
 
+**Damage display.** Every vehicle gets a top-down plan drawn from its own geometry. SBW's hitboxes for the hull,
+turret, tracks/wheels and engines give the shape; our parts add the guns, rotors and propellers. Each piece is coloured
+like SBW's HUD: the vehicle's HUD colour fading to red as health drops, dark when destroyed, blinking orange while
+burning. Every edge is straight and pixel-aligned. The plan is shown in the part panel, and in SBW's land vehicle
+gunner view it replaces SBW's generic tank icon (same place, turret direction up). Vehicles without a part definition
+get a plan too, coloured by SBW's built-in part health.
+
 While driving or gunning, a compact panel lists every part with a health bar coloured by state. Destroyed parts are
 greyed out; burning parts blink orange and are marked `!`. It is anchored to the top-right corner by default, clear of SBW's own HUD. Corner and
 offset can be changed in the client config.
@@ -108,6 +115,9 @@ client config option `debug_render` draws every part's hitbox in the world, colo
 
 - **SBW Repair Tool**: each hit repairs a part, 5 % of its max health per hit. It picks the part under your
   crosshair, otherwise the most urgent one (destroyed parts first).
+- **Tank Track** (new item): a destroyed track can only be fixed by fitting a new one. Hold right-click on the vehicle
+  for 5 seconds, looking at the broken track; it comes back at full health. Recipe: 6 iron ingots around a row of 3
+  chains (`III` / `CCC` / `III`). Damaged (not destroyed) tracks are repaired with the SBW Repair Tool or the kit.
 - **Field Repair Kit** (new item): hold right-click on a vehicle for 3 seconds. Every damaged part gets 50 % of its max
   health back. Recipe (makes 2):
 
