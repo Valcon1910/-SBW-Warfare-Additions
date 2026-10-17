@@ -22,6 +22,7 @@ public final class PartHud {
     private static final int ROW = 10;
     private static final int BAR_W = 34;
     private static final int PANEL_W = 128;
+    private static final int PLAN_H = 72;
 
     private PartHud() {
     }
@@ -32,16 +33,22 @@ public final class PartHud {
         if (!cfg.hudEnabled() || mc.player == null || mc.options.hideGui) return;
         if (!(mc.player.getRootVehicle() instanceof VehicleEntity vehicle) || vehicle.isWreck()) return;
         VehicleParts parts = PartManager.peek(vehicle);
-        if (parts == null) return;
+        int sw = g.guiWidth(), sh = g.guiHeight();
+
+        // SBW's land vehicle gunner view: our plan replaces its generic tank icon, in the same place, turret up
+        boolean gunnerView = mc.options.getCameraType().isFirstPerson() && "@Land".equals(vehicle.computed().getHudType())
+                && vehicle.getSeatIndex(mc.player) == vehicle.computed().getTurretControllerIndex();
+        if (gunnerView) PlanRenderer.render(g, vehicle, sw / 2f + 96, sh - 72, 32, 32, true);
+        // The panel shows the plan only when the gunner view isn't already showing it
+        int planH = gunnerView ? 0 : PLAN_H;
 
         int rows = 0;
-        for (int i = 0; i < parts.size(); i++) if (parts.enabled(i)) rows++;
-        if (rows == 0) return;
-        int height = 14 + rows * ROW;
+        if (parts != null) for (int i = 0; i < parts.size(); i++) if (parts.enabled(i)) rows++;
+        if (planH == 0 && rows == 0) return;
+        int height = 14 + planH + rows * ROW + 2;
 
         int x = cfg.hudOffsetX();
         int y = cfg.hudOffsetY();
-        int sw = g.guiWidth(), sh = g.guiHeight();
         switch (cfg.hudAnchor()) {
             case TOP_RIGHT -> x = sw - PANEL_W - x;
             case BOTTOM_LEFT -> y = sh - height - y;
@@ -57,6 +64,10 @@ public final class PartHud {
         g.fill(x, y, x + PANEL_W, y + height, 0x88000000);
         g.fill(x, y, x + PANEL_W, y + 1, 0xCC66FF99);
         g.drawString(font, Component.translatable("hud." + WAConstants.MOD_ID + ".title"), x + 4, y + 3, 0xFFE0E0E0, false);
+        // Damage display: the vehicle's own shape seen from above, forward up
+        if (planH > 0) PlanRenderer.render(g, vehicle, x + 6, y + 15, PANEL_W - 12, planH - 4, false);
+        if (parts == null) return;
+        y += planH;
 
         int row = 0;
         for (int i = 0; i < parts.size(); i++) {
