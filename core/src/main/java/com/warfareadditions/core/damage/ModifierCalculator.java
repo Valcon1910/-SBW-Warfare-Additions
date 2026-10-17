@@ -13,7 +13,7 @@ import com.warfareadditions.core.part.VehicleParts;
 public final class ModifierCalculator {
     // Output tables indexed by PartState ordinal: HEALTHY, DAMAGED, CRITICAL, DESTROYED
     private static final float[] ENGINE = {1f, 0.8f, 0.55f, 0f};
-    private static final float[] PROPELLER = {1f, 0.8f, 0.55f, 0f};
+    private static final float[] PROPELLER = {1f, 0.75f, 0.5f, 0f};
     private static final float[] TRACK = {1f, 0.8f, 0.6f, 0f};
     private static final float[] WHEEL = {1f, 0.85f, 0.7f, 0.35f};
     private static final float[] ROTOR_LIFT = {1f, 0.85f, 0.65f, 0f};
@@ -22,11 +22,11 @@ public final class ModifierCalculator {
     private static final float[] TURRET = {1f, 0.6f, 0.35f, 0f};
     private static final float[] SPREAD = {0f, 1.5f, 4f, 0f};
     private static final float[] GAS_CELL = {1f, 0.85f, 0.6f, 0f};
-    private static final float[] FAN_LIFT = {1f, 0.6f, 0.3f, 0f};
+    private static final float[] FAN_LIFT = {1f, 0.75f, 0.5f, 0f};
     /** Roll (degrees) toward the weaker side with one of two lift fans gone (1.5x while climbing). */
-    public static final float FAN_MAX_ROLL = 12f;
+    public static final float FAN_MAX_ROLL = 4f;
     /** Yaw (degrees per tick) the airship turns with one of two lift fans gone. */
-    public static final float FAN_YAW_SPIN = 0.6f;
+    public static final float FAN_YAW_SPIN = 0.2f;
 
     /** Strength of the steering pull from uneven traction, degrees per (block/tick) of forward speed. */
     public static final float PULL_STRENGTH = 6f;
