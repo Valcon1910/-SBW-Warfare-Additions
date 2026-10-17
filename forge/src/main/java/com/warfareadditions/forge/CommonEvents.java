@@ -10,6 +10,7 @@ import com.warfareadditions.forge.part.AirshipCrashHandler;
 import com.warfareadditions.forge.part.ExplosionTracker;
 import com.warfareadditions.forge.part.FireHandler;
 import com.warfareadditions.forge.part.PartManager;
+import com.warfareadditions.forge.part.TrackFittingHandler;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Explosion;
 import net.minecraftforge.event.AddReloadListenerEvent;
@@ -40,6 +41,7 @@ final class CommonEvents {
         bus.addListener(CommonEvents::explosion);
         bus.addListener(CommonEvents::leaveLevel);
         bus.addListener(CommonEvents::commands);
+        bus.addListener(TrackFittingHandler::onInteract);
         bus.addListener(CommonEvents::serverStopped);
     }
 
@@ -98,6 +100,7 @@ final class CommonEvents {
     private static void serverStopped(ServerStoppedEvent event) {
         PartManager.clearServerState();
         ExplosionTracker.clear();
+        TrackFittingHandler.clear();
         DefinitionRegistry.server().clear();
     }
 }
