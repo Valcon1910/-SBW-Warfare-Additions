@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+- Damage display: a top-down plan of every vehicle, built from its own geometry and coloured by part health. It
+  replaces SBW's generic tank icon.
+- Tank Track item: hold right-click on a vehicle for 5 s to replace a destroyed track. Destroyed tracks can no longer
+  be fixed by the Repair Tool or the Field Repair Kit.
+
 ### Changed
 - Vehicle health is now made of its parts. A new `BODY` part catches every hit that misses the other parts, and
   destroying it destroys the vehicle.
