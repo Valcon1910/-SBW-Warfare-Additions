@@ -75,7 +75,7 @@
         7.0,
         1.6
       ],
-      "max_health": 240,
+      "max_health": 200,
       "hide_bones": [
         "move_prop1"
       ]
@@ -93,7 +93,7 @@
         7.0,
         1.6
       ],
-      "max_health": 240,
+      "max_health": 200,
       "side": "left",
       "hide_bones": [
         "move_prop2"
@@ -112,7 +112,7 @@
         7.0,
         1.6
       ],
-      "max_health": 240,
+      "max_health": 200,
       "side": "right",
       "hide_bones": [
         "move_prop3"
