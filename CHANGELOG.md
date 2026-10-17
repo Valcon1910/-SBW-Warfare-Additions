@@ -3,6 +3,10 @@
 ## Unreleased
 
 ### Added
+- Parts for the vehicles new in Superb Warfare 0.8.9.2: Kirov airship, AC-130H, J-16, FH-77BW, Happiest Ghast and
+  Air Sheep.
+- Airship damage: new `GAS_CELL` (lost cells make the airship sink) and `LIFT_FAN` (climb rate) part types. Sided
+  propellers turn the vehicle when one side is weaker, and control surfaces on airships also limit turning.
 - Damage display: every vehicle's own model seen from straight above, hull forward up, with damaged parts tinted
   yellow, orange or red (dark when destroyed, blinking orange while burning). It replaces SBW's generic tank icon.
   Its zoom is fixed per vehicle, so it stays steady while the vehicle or turret turns. Size set by

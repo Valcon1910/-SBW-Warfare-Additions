@@ -45,6 +45,16 @@ public final class Modifiers {
 
     // --- aircraft / boats
     public float controlAuthority = 1f;
+    /** Yaw pull in the air from uneven sided propellers, degrees per block/tick of forward speed (+ = right). */
+    public float airYawPull;
+
+    // --- airships
+    /** The vehicle has gas cells or lift fans: airship lift rules apply. */
+    public boolean airship;
+    /** Mean gas cell condition (0 = every cell destroyed). Below 1 the airship sinks. */
+    public float buoyancy = 1f;
+    /** Mean lift fan condition: caps the climb rate together with {@link #buoyancy}. */
+    public float fanLift = 1f;
 
     // --- turret / weapons
     public float turretTraverse = 1f;
@@ -60,7 +70,8 @@ public final class Modifiers {
 
     public boolean anyEffect() {
         return powerDamping < 1f || propulsionDead || sputter || immobilized || powerCap < 1f || steering < 1f
-                || yawPull != 0f || lift < 1f || tailYawDrift != 0f || controlAuthority < 1f
+                || yawPull != 0f || lift < 1f || tailYawDrift != 0f || controlAuthority < 1f || airYawPull != 0f
+                || buoyancy < 1f || fanLift < 1f
                 || turretTraverse < 1f || gunSpread > 0f || !disabledWeapons.isEmpty() || allWeaponsDisabled;
     }
 
@@ -97,6 +108,10 @@ public final class Modifiers {
         mainRotorDestroyed = false;
         propellerDestroyed = false;
         controlAuthority = 1f;
+        airYawPull = 0f;
+        airship = false;
+        buoyancy = 1f;
+        fanLift = 1f;
         turretTraverse = 1f;
         turretJammed = false;
         gunSpread = 0f;
