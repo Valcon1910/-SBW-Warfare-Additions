@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:laser_tower",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        0.825,
+        0
+      ],
+      "size": [
+        0.9,
+        1.65,
+        0.9
+      ],
+      "max_health": 50
+    },
+    {
       "id": "turret_ring",
       "type": "TURRET_RING",
       "center": [

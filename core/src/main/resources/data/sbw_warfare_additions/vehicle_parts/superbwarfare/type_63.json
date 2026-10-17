@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:type_63",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        0.75,
+        0
+      ],
+      "size": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "max_health": 50
+    },
+    {
       "id": "turret_ring",
       "type": "TURRET_RING",
       "center": [

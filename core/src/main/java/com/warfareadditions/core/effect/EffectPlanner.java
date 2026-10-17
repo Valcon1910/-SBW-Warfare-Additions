@@ -62,13 +62,10 @@ public final class EffectPlanner {
                     if (type == PartType.FUEL_TANK) emit(out, budget, random, EffectKind.OIL_DRIP, i, 0.3 * s, 1);
                 }
                 case DESTROYED -> {
-                    if (smokes) {
-                        emit(out, budget, random, EffectKind.SMOKE_HEAVY, i, 0.3 * s, 1);
-                    }
-                    if (type == PartType.TURRET_RING || type == PartType.MAIN_GUN) {
-                        emit(out, budget, random, EffectKind.SPARK, i, 0.04 * s, 2);
-                        emit(out, budget, random, EffectKind.SMOKE_LIGHT, i, 0.08 * s, 1);
-                    }
+                    // Every destroyed part (tracks, rotors, propellers, guns, ...) gets SBW's own damaged-part
+                    // effect: fire_star sparks plus large smoke, about one of each per tick
+                    emit(out, budget, random, EffectKind.SPARK, i, 0.9 * s, 1);
+                    emit(out, budget, random, EffectKind.SMOKE_HEAVY, i, 0.9 * s, 1);
                 }
             }
         }

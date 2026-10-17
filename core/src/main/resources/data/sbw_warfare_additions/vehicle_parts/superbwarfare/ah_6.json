@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:ah_6",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        -0.023,
+        1.688,
+        -1.64
+      ],
+      "size": [
+        1.64,
+        2.345,
+        7.031
+      ],
+      "max_health": 125
+    },
+    {
       "id": "engine",
       "type": "ENGINE",
       "center": [

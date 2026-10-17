@@ -1,6 +1,7 @@
 package com.warfareadditions.neoforge.mixin;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.warfareadditions.core.damage.DamageModel;
 import com.warfareadditions.core.part.BuiltinPartMirror;
 import com.warfareadditions.core.part.VehicleParts;
 import com.warfareadditions.neoforge.part.MovementHandler;
@@ -96,6 +97,12 @@ public abstract class VehicleEntityMixin implements PartHolder {
         self.setRightWheelDamaged(false);
         self.setMainEngineDamaged(false);
         self.setSubEngineDamaged(false);
+        // Vehicle health follows the parts (definitions with a body part); also catches SBW's own hull heals
+        float fraction = DamageModel.vehicleHealthFraction(parts);
+        if (!Float.isNaN(fraction) && !self.isWreck() && !self.level().isClientSide()) {
+            float target = self.getMaxHealth() * fraction;
+            if (Math.abs(self.getHealth() - target) > 0.01f) self.setHealth(target);
+        }
         ci.cancel();
     }
 

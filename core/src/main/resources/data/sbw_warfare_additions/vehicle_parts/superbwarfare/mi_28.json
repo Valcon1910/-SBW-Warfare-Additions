@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:mi_28",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        1.804,
+        -2.297
+      ],
+      "size": [
+        5.156,
+        2.11,
+        13.5
+      ],
+      "max_health": 175
+    },
+    {
       "id": "engine",
       "type": "ENGINE",
       "center": [

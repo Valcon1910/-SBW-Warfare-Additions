@@ -2,6 +2,7 @@ package com.warfareadditions.neoforge.part;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.warfareadditions.core.config.WAConfig;
+import com.warfareadditions.core.damage.DamageModel;
 import com.warfareadditions.core.math.Obb;
 import com.warfareadditions.core.part.VehicleParts;
 import net.minecraft.world.entity.Entity;
@@ -52,7 +53,12 @@ public final class FireHandler {
                 }
             }
             float damage = (float) (cfg.fireHullDamagePerSecond() * burning);
-            if (damage > 0) {
+            int body = DamageModel.bodyIndex(parts);
+            if (damage > 0 && body >= 0) {
+                // Vehicle health is made of the parts: fire eats the body
+                parts.damage(body, damage);
+                PartManager.commit(vehicle, parts);
+            } else if (damage > 0) {
                 PartRuntime rt = PartManager.runtime(vehicle);
                 rt.reentrant = true;
                 try {

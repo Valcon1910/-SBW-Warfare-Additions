@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:yx_100",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        1.758,
+        0.352
+      ],
+      "size": [
+        5.938,
+        1.796,
+        11.641
+      ],
+      "max_health": 400
+    },
+    {
       "id": "track_left",
       "type": "TRACK_LEFT",
       "center": [
