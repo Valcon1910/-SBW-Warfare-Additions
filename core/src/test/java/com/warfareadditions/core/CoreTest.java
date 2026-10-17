@@ -12,6 +12,7 @@ import com.warfareadditions.core.effect.AirshipCrash;
 import com.warfareadditions.core.math.Obb;
 import com.warfareadditions.core.part.PartState;
 import com.warfareadditions.core.part.PartType;
+import com.warfareadditions.core.part.TrackFitting;
 import com.warfareadditions.core.part.VehicleParts;
 import org.junit.jupiter.api.Test;
 
@@ -303,5 +304,23 @@ class CoreTest {
         assertEquals(AirshipCrash.side(42), AirshipCrash.side(42));
         assertEquals(-1, AirshipCrash.spreadIndex(3, 0));
         for (int n = 0; n < 50; n++) assertTrue(AirshipCrash.spreadIndex(n, 5) < 5);
+    }
+
+    @Test
+    void trackFittingNeedsFiveSecondsOfHolding() {
+        TrackFitting fitting = new TrackFitting();
+        java.util.UUID player = java.util.UUID.randomUUID();
+        // Right-click held on an entity repeats every 4 ticks
+        int held = 0;
+        for (long t = 0; t <= 96; t += 4) held = fitting.advance(player, 7, 1, t);
+        assertEquals(96, held);
+        assertEquals(TrackFitting.FIT_TICKS, fitting.advance(player, 7, 1, 100), "done after 5 s");
+        assertEquals(0, fitting.advance(player, 7, 1, 104), "a new session starts after fitting");
+        // Letting go, or switching track or vehicle, starts over
+        fitting.advance(player, 7, 1, 120);
+        assertEquals(0, fitting.advance(player, 7, 1, 140));
+        assertEquals(0, fitting.advance(player, 7, 2, 144));
+        assertEquals(0, fitting.advance(player, 8, 2, 148));
+        assertEquals(4, fitting.advance(player, 8, 2, 152));
     }
 }
