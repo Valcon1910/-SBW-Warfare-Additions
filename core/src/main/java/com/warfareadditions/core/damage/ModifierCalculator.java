@@ -23,10 +23,8 @@ public final class ModifierCalculator {
     private static final float[] SPREAD = {0f, 1.5f, 4f, 0f};
     private static final float[] GAS_CELL = {1f, 0.85f, 0.6f, 0f};
     private static final float[] FAN_LIFT = {1f, 0.6f, 0.3f, 0f};
-    /** Extra lift factor while any lift fan is destroyed: one dead fan of two leaves a quarter of the climb. */
-    public static final float FAN_LOSS_LIFT = 0.5f;
-    /** Roll (degrees) toward the weaker side with one of two lift fans gone. */
-    public static final float FAN_MAX_ROLL = 20f;
+    /** Roll (degrees) toward the weaker side with one of two lift fans gone (doubled while climbing). */
+    public static final float FAN_MAX_ROLL = 25f;
     /** Yaw (degrees per tick) the airship turns with one of two lift fans gone. */
     public static final float FAN_YAW_SPIN = 0.6f;
 
@@ -193,8 +191,9 @@ public final class ModifierCalculator {
             out.airship = true;
             if (gasCells > 0) out.buoyancy = gasSum / gasCells;
             if (fans > 0) {
-                out.fanLift = fanSum / fans * (deadFans > 0 ? FAN_LOSS_LIFT : 1f);
+                out.fanLift = fanSum / fans;
                 out.fansDestroyed = deadFans == fans;
+                out.fanSinking = deadFans > 0 && !out.fansDestroyed;
             }
             // One side's fans gone: the airship tilts toward the dead side and turns
             if (fansLeft > 0 && fansRight > 0 && !out.fansDestroyed) {

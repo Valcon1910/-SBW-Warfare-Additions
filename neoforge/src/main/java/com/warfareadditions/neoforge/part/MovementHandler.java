@@ -26,6 +26,9 @@ public final class MovementHandler {
     private static final double AIRSHIP_SINK = 0.02;
     /** Fastest sink our gas cell damage can cause (blocks/tick). */
     private static final double AIRSHIP_SINK_TERMINAL = -0.5;
+    /** Extra sink per tick, and its speed cap, of an airship with a lost lift fan that is not climbing. */
+    private static final double FAN_SINK = 0.03;
+    private static final double FAN_SINK_TERMINAL = -0.6;
     /**
      * Airship climb input, {@code VehicleEntity.liftSpeed} (SBW 0.8.9.2+, the only versions with airships). Looked up
      * once by name; null on older SBW, where the climb cap is simply skipped.
@@ -47,6 +50,16 @@ public final class MovementHandler {
             return MethodHandles.lookup().findVirtual(VehicleEntity.class, name, type);
         } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
+        }
+    }
+
+    /** The airship's climb input (positive = up), 0 when unavailable. */
+    private static float climbInput(VehicleEntity vehicle) {
+        if (GET_LIFT == null) return 0f;
+        try {
+            return (float) GET_LIFT.invoke(vehicle);
+        } catch (Throwable ignored) {
+            return 0f;
         }
     }
 
@@ -178,10 +191,18 @@ public final class MovementHandler {
         }
         if (m.airship) capLift(vehicle, m);
 
-        // --- airships: one side's lift fans gone tilts the hull toward that side and turns it
+        // --- airships: a lost lift fan makes the airship sink fairly fast; climbing on the remaining fan holds it
+        // up but tilts it twice as hard. One side's fans gone tilts the hull toward that side and turns it.
+        boolean climbing = m.fanSinking && climbInput(vehicle) > 0f;
+        if (m.fanSinking && !climbing && !vehicle.onGround()) {
+            Vec3 dm = vehicle.getDeltaMovement();
+            double y = Math.max(dm.y - FAN_SINK, Math.min(dm.y, FAN_SINK_TERMINAL));
+            vehicle.setDeltaMovement(dm.x, y, dm.z);
+        }
         if (m.fanRoll != 0f && !vehicle.onGround()) {
             float roll = vehicle.getRoll();
-            vehicle.setZRot(roll + Mth.clamp(m.fanRoll - roll, -1f, 1f));
+            float target = climbing ? m.fanRoll * 2f : m.fanRoll;
+            vehicle.setZRot(roll + Mth.clamp(target - roll, -1.5f, 1.5f));
             vehicle.setYRot(vehicle.getYRot() + m.fanYaw);
         }
         // Every lift fan gone: destroy the airship, which starts the crash sequence
