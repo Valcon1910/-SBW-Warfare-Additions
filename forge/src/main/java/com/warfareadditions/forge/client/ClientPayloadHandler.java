@@ -1,0 +1,79 @@
+package com.warfareadditions.forge.client;
+
+import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.warfareadditions.core.WAConstants;
+import com.warfareadditions.core.definition.DefinitionParser;
+import com.warfareadditions.core.definition.DefinitionRegistry;
+import com.warfareadditions.core.definition.VehicleDefinition;
+import com.warfareadditions.core.part.PartState;
+import com.warfareadditions.core.part.VehicleParts;
+import com.warfareadditions.forge.WarfareAdditionsForge;
+import com.warfareadditions.forge.network.DefinitionsMessage;
+import com.warfareadditions.forge.network.PartStateMessage;
+import com.warfareadditions.forge.network.WANetwork;
+import com.warfareadditions.forge.part.PartManager;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.entity.Entity;
+
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+
+/** Client-only packet handling. Only referenced from handler lambdas that run on the physical client. */
+public final class ClientPayloadHandler {
+    private ClientPayloadHandler() {
+    }
+
+    public static void handleDefinitions(DefinitionsMessage payload) {
+        Map<String, VehicleDefinition> map = new LinkedHashMap<>();
+        payload.definitions().forEach((id, json) -> {
+            try {
+                VehicleDefinition def = DefinitionParser.parse(id, json, msg -> { });
+                if (def != null) map.put(def.vehicleId(), def);
+            } catch (RuntimeException e) {
+                WarfareAdditionsForge.LOGGER.warn("[{}] Bad synced definition for {}: {}", WAConstants.MOD_NAME, id, e.toString());
+            }
+        });
+        DefinitionRegistry.client().replace(map);
+    }
+
+    public static void handleState(PartStateMessage payload) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return;
+        Entity entity = level.getEntity(payload.entityId());
+        if (!(entity instanceof VehicleEntity vehicle)) return;
+        VehicleParts parts = PartManager.get(vehicle);
+        if (parts == null || WANetwork.layoutHash(parts.definition()) != payload.generationHash()) return;
+
+        parts.applySnapshot(payload.health(), payload.burning());
+        PartManager.runtime(vehicle).modifiersTime = Long.MIN_VALUE;
+        updateHiddenBones(vehicle, parts);
+
+        if (payload.initial()) {
+            parts.primeSeenStates();
+            return;
+        }
+        for (int k = 0; k < payload.hitParts().length; k++) {
+            float[] p = payload.hitPos();
+            ClientEffects.onPartHit(vehicle, parts, payload.hitParts()[k], p[k * 3], p[k * 3 + 1], p[k * 3 + 2]);
+        }
+        for (int i = 0; i < parts.size(); i++) {
+            PartState before = parts.swapSeenState(i);
+            PartState now = parts.state(i);
+            if (before != now) ClientEffects.onTransition(vehicle, parts, i, before, now);
+        }
+    }
+
+    private static void updateHiddenBones(VehicleEntity vehicle, VehicleParts parts) {
+        if (!parts.definition().hidesBones()) return;
+        Set<String> hidden = null;
+        for (int i = 0; i < parts.size(); i++) {
+            if (parts.state(i) != PartState.DESTROYED || parts.part(i).hideBones().isEmpty()) continue;
+            if (hidden == null) hidden = new HashSet<>();
+            hidden.addAll(parts.part(i).hideBones());
+        }
+        PartManager.runtime(vehicle).hiddenBones = hidden == null ? Set.of() : hidden;
+    }
+}

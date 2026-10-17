@@ -1,0 +1,40 @@
+package com.warfareadditions.forge.part;
+
+import com.warfareadditions.core.damage.Modifiers;
+import com.warfareadditions.core.part.VehicleParts;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Everything this mod keeps per vehicle instance. One object per vehicle, created lazily by the mixin.
+ */
+public final class PartRuntime {
+    /** Bound part state, or null if the vehicle has no definition. */
+    public VehicleParts parts;
+    /** Definition registry generation {@link #parts} was bound against (-1 = never). */
+    public int generation = -1;
+
+    public final Modifiers modifiers = new Modifiers();
+    public long modifiersTime = Long.MIN_VALUE;
+
+    /** Snapshot taken at travel() HEAD. */
+    public float preXRot, preRoll;
+    /** Throttle envelope after propulsion died (spin-down / coast), NaN while propulsion works. */
+    public float deadPower = Float.NaN;
+
+    /** Re-entrancy guard for onHurt when we re-invoke it with an adjusted hull amount. */
+    public boolean reentrant;
+
+    /** Game time of the last "weapon disabled" message sent to a shooter (throttling). */
+    public long lastWeaponMessage = Long.MIN_VALUE;
+
+    /** Client: model bones hidden because their part is destroyed (empty = none). */
+    public java.util.Set<String> hiddenBones = java.util.Set.of();
+
+    /** Client: game time of the last fire crackle sound. */
+    public long lastFireSound = Long.MIN_VALUE;
+
+    /** Reused transform matrices (column-major) keyed by SBW transform name. */
+    public final Map<String, double[]> matrices = new HashMap<>(4);
+}
