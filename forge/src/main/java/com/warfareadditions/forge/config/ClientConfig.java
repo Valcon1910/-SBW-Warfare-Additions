@@ -16,6 +16,8 @@ public final class ClientConfig implements WAClientConfig {
     private final ForgeConfigSpec.EnumValue<HudAnchor> anchor;
     private final ForgeConfigSpec.IntValue hudX;
     private final ForgeConfigSpec.IntValue hudY;
+    private final ForgeConfigSpec.IntValue displaySize;
+    private final ForgeConfigSpec.IntValue gunnerDisplaySize;
     private final ForgeConfigSpec.BooleanValue debug;
     private final ForgeConfigSpec.BooleanValue shake;
 
@@ -37,6 +39,10 @@ public final class ClientConfig implements WAClientConfig {
         anchor = b.comment("Screen corner the panel is anchored to").defineEnum("hud_anchor", HudAnchor.TOP_RIGHT);
         hudX = b.defineInRange("hud_offset_x", Defaults.HUD_X, -4000, 4000);
         hudY = b.defineInRange("hud_offset_y", Defaults.HUD_Y, -4000, 4000);
+        displaySize = b.comment("Height in pixels of the damage display (the vehicle seen from above) in the part panel; 0 hides it")
+                .defineInRange("damage_display_size", Defaults.DISPLAY_SIZE, 0, 512);
+        gunnerDisplaySize = b.comment("Size in pixels of the damage display in SBW's land vehicle gunner view, where it replaces SBW's tank icon; 0 hides it")
+                .defineInRange("gunner_damage_display_size", Defaults.GUNNER_DISPLAY_SIZE, 0, 256);
         b.pop();
         b.push("debug");
         debug = b.comment("Draw every part hitbox in the world, coloured by state (also toggleable with a keybind, unbound by default)").define("debug_render", false);
@@ -50,6 +56,8 @@ public final class ClientConfig implements WAClientConfig {
     @Override public HudAnchor hudAnchor() { return anchor.get(); }
     @Override public int hudOffsetX() { return hudX.get(); }
     @Override public int hudOffsetY() { return hudY.get(); }
+    @Override public int displaySize() { return displaySize.get(); }
+    @Override public int gunnerDisplaySize() { return gunnerDisplaySize.get(); }
     @Override public boolean debugRender() { return debug.get(); }
     @Override public boolean cameraShake() { return shake.get(); }
 

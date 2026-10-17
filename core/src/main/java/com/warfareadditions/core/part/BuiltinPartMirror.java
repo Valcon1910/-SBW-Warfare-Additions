@@ -32,7 +32,7 @@ public final class BuiltinPartMirror {
             case TRACK_LEFT -> LEFT_WHEEL;
             case TRACK_RIGHT -> RIGHT_WHEEL;
             case WHEEL -> side == PartSide.LEFT ? LEFT_WHEEL : side == PartSide.RIGHT ? RIGHT_WHEEL : -1;
-            case ENGINE, MAIN_ROTOR, PROPELLER -> MAIN_ENGINE;
+            case ENGINE, MAIN_ROTOR, PROPELLER, LIFT_FAN -> MAIN_ENGINE;
             case TAIL_ROTOR -> SUB_ENGINE;
             default -> -1;
         };
