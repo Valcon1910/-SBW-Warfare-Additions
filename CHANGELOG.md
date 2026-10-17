@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Added
+- Airship crash sequence (SBW 0.8.9.2): an airship destroyed in the air blows up, dives nose first trailing fire and
+  smoke, explodes on impact and is removed. Configurable in the new `airship_crash` server config section.
 - Damage display: a top-down plan of every vehicle, built from its own geometry and coloured by part health. It
   replaces SBW's generic tank icon.
 - Tank Track item: hold right-click on a vehicle for 5 s to replace a destroyed track. Destroyed tracks can no longer
