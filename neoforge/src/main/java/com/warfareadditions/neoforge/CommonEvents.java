@@ -6,6 +6,7 @@ import com.warfareadditions.core.part.VehicleParts;
 import com.warfareadditions.neoforge.command.WACommands;
 import com.warfareadditions.neoforge.data.PartDefinitionLoader;
 import com.warfareadditions.neoforge.network.WANetwork;
+import com.warfareadditions.neoforge.part.AirshipCrashHandler;
 import com.warfareadditions.neoforge.part.ExplosionTracker;
 import com.warfareadditions.neoforge.part.FireHandler;
 import com.warfareadditions.neoforge.part.PartManager;
@@ -15,6 +16,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -31,6 +33,7 @@ final class CommonEvents {
         bus.addListener(CommonEvents::startTracking);
         bus.addListener(CommonEvents::serverTickEnd);
         bus.addListener(CommonEvents::explosion);
+        bus.addListener(CommonEvents::leaveLevel);
         bus.addListener(CommonEvents::commands);
         bus.addListener(CommonEvents::serverStopped);
     }
@@ -61,6 +64,10 @@ final class CommonEvents {
         if (event.getLevel().isClientSide()) return;
         Explosion explosion = event.getExplosion();
         ExplosionTracker.record(event.getLevel(), explosion.center(), explosion.radius());
+    }
+
+    private static void leaveLevel(EntityLeaveLevelEvent event) {
+        if (event.getEntity() instanceof VehicleEntity vehicle) AirshipCrashHandler.onRemoved(vehicle);
     }
 
     private static void commands(RegisterCommandsEvent event) {

@@ -4,16 +4,23 @@ import com.warfareadditions.core.config.WAConfig;
 import com.warfareadditions.core.damage.DamageModel;
 import com.warfareadditions.core.damage.ModifierCalculator;
 import com.warfareadditions.core.damage.Modifiers;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.warfareadditions.core.definition.DefinitionParser;
 import com.warfareadditions.core.definition.VehicleDefinition;
+import com.warfareadditions.core.effect.AirshipCrash;
 import com.warfareadditions.core.math.Obb;
 import com.warfareadditions.core.part.PartState;
 import com.warfareadditions.core.part.PartType;
 import com.warfareadditions.core.part.VehicleParts;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -137,29 +144,147 @@ class CoreTest {
     }
 
     @Test
-    void planViewProjectsAndFits() {
+    void planViewFootprintsInHullFrame() {
         com.warfareadditions.core.effect.PlanView plan = new com.warfareadditions.core.effect.PlanView();
-        plan.begin(0, 0, 0); // yaw 0: facing +z
-        // A long hull (z) and a box at its front (+z) on the vehicle's left (+x)
-        plan.addBox(new com.warfareadditions.core.math.Obb().setAxisAligned(0, 1, 0, 1, 1, 3), 0xFF00FF00);
-        plan.addBox(new com.warfareadditions.core.math.Obb().setAxisAligned(0.5, 1, 2.5, 0.5, 0.5, 0.5), 0xFFFF0000);
-        assertEquals(2, plan.size());
-        assertEquals(4, plan.count(0), "a box seen from above is a rectangle");
-        plan.fit(10, 20, 40, 60);
-        float minY = Float.MAX_VALUE, minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE;
-        for (int k = 0; k < plan.count(0); k++) {
-            assertTrue(plan.x(0, k) >= 10 - 1e-3 && plan.x(0, k) <= 50 + 1e-3);
-            assertTrue(plan.y(0, k) >= 20 - 1e-3 && plan.y(0, k) <= 80 + 1e-3);
-            minY = Math.min(minY, plan.y(0, k));
-            minX = Math.min(minX, plan.x(0, k));
-            maxX = Math.max(maxX, plan.x(0, k));
+        com.warfareadditions.core.effect.PlanView.Extents ext = new com.warfareadditions.core.effect.PlanView.Extents();
+        // Vehicle at (10, 20) facing east (yaw -90): its forward is +x in the world
+        plan.begin(10, 20, -90);
+        // A box 3 blocks ahead of the origin, 1 to the vehicle's left (north, -z)
+        assertEquals(4, plan.footprint(new com.warfareadditions.core.math.Obb().setAxisAligned(13, 1, 19, 0.5, 0.5, 0.5), ext),
+                "a box seen from above is a rectangle");
+        float cx = 0, cz = 0;
+        for (int i = 0; i < plan.count(); i++) {
+            cx += plan.x(i) / plan.count();
+            cz += plan.z(i) / plan.count();
         }
-        float cy = 0, cx = 0;
-        for (int k = 0; k < 4; k++) {
-            cy += plan.y(1, k) / 4;
-            cx += plan.x(1, k) / 4;
+        assertEquals(3, cz, 1e-4, "forward is +z in the hull frame");
+        assertEquals(1, cx, 1e-4, "left is +x in the hull frame");
+        assertEquals(0.5f, ext.minX, 1e-4);
+        assertEquals(3.5f, ext.maxZ, 1e-4);
+
+        // The same box seen while turned 45 degrees keeps its place in the hull frame, and the zoom is unchanged
+        float scale = ext.hullScale(100, 100);
+        plan.begin(10, 20, -45);
+        com.warfareadditions.core.math.Obb turned = new com.warfareadditions.core.math.Obb().setAxisAligned(0, 1, 0, 0.5, 0.5, 0.5);
+        double fx = -Math.sin(Math.toRadians(-45)), fz = Math.cos(Math.toRadians(-45)); // forward
+        double lx = fz, lz = -fx; // left
+        turned.cx = 10 + 3 * fx + lx;
+        turned.cz = 20 + 3 * fz + lz;
+        turned.ax[0] = lx; turned.ax[2] = lz; turned.ax[6] = fx; turned.ax[8] = fz;
+        assertEquals(4, plan.footprint(turned, ext));
+        assertEquals(scale, ext.hullScale(100, 100), 1e-3, "zoom stays put while turning");
+
+        // A rotated box gives a slanted footprint, not a snapped rectangle
+        plan.begin(0, 0, 0);
+        com.warfareadditions.core.math.Obb slanted = new com.warfareadditions.core.math.Obb().setAxisAligned(0, 0, 0, 2, 0.5, 0.25);
+        double c = Math.cos(Math.toRadians(30)), s = Math.sin(Math.toRadians(30));
+        slanted.ax[0] = c; slanted.ax[2] = s; slanted.ax[6] = -s; slanted.ax[8] = c;
+        assertEquals(4, plan.footprint(slanted, null));
+        float minX = Float.MAX_VALUE;
+        for (int i = 0; i < 4; i++) minX = Math.min(minX, plan.x(i));
+        assertEquals(-(2 * c + 0.25 * s), minX, 1e-4);
+
+        assertEquals(0, com.warfareadditions.core.effect.PlanView.tint(1f, com.warfareadditions.core.part.PartState.HEALTHY, false, true),
+                "healthy parts are not tinted");
+        assertTrue(com.warfareadditions.core.effect.PlanView.tint(0f, com.warfareadditions.core.part.PartState.DESTROYED, false, true) != 0);
+    }
+
+    static final String AIRSHIP = """
+            {
+              "parts": [
+                {"id": "body", "type": "BODY", "center": [0, 10, 0], "size": [10, 10, 40], "max_health": 1000},
+                {"id": "gas_fore", "type": "GAS_CELL", "center": [0, 10, 10], "size": [10, 10, 20], "max_health": 100},
+                {"id": "gas_aft", "type": "envelope", "center": [0, 10, -10], "size": [10, 10, 20], "max_health": 100},
+                {"id": "prop_left", "type": "PROPELLER", "side": "left", "center": [6, 10, -15], "size": [3, 3, 1], "max_health": 50},
+                {"id": "prop_right", "type": "PROPELLER", "side": "right", "center": [-6, 10, -15], "size": [3, 3, 1], "max_health": 50},
+                {"id": "lift_fan", "type": "LIFT_FAN", "center": [0, 16, 0], "size": [4, 1, 4], "max_health": 50}
+              ]
+            }
+            """;
+
+    @Test
+    void airshipModifiers() {
+        List<String> warnings = new ArrayList<>();
+        VehicleDefinition def = DefinitionParser.parse("superbwarfare:kirov", AIRSHIP, warnings::add);
+        assertNotNull(def);
+        assertTrue(warnings.isEmpty(), warnings.toString());
+        VehicleParts parts = new VehicleParts(def, 1, WAConfig.get());
+        assertEquals(PartType.GAS_CELL, parts.part(2).type(), "ENVELOPE is an alias of GAS_CELL");
+        Modifiers m = new Modifiers();
+        ModifierCalculator.compute(parts, 0, 0, WAConfig.get(), m);
+        assertTrue(m.airship);
+        assertFalse(m.anyEffect());
+
+        parts.damage(def.indexOf("gas_fore"), 1000);
+        ModifierCalculator.compute(parts, 0, 0, WAConfig.get(), m);
+        assertEquals(0.5f, m.buoyancy, 1e-6, "one of two cells left");
+        assertTrue(m.anyEffect());
+
+        parts.damage(def.indexOf("prop_left"), 1000);
+        ModifierCalculator.compute(parts, 0, 0, WAConfig.get(), m);
+        assertTrue(m.airYawPull < 0, "thrust from the right side turns the nose left");
+        assertFalse(m.propulsionDead);
+
+        parts.damage(def.indexOf("lift_fan"), 30); // 20/50: critical
+        parts.damage(def.indexOf("prop_right"), 1000);
+        parts.damage(def.indexOf("gas_aft"), 1000);
+        ModifierCalculator.compute(parts, 0, 0, WAConfig.get(), m);
+        assertEquals(0f, m.airYawPull, 1e-6, "both sides dead: no pull");
+        assertTrue(m.propulsionDead);
+        assertEquals(0f, m.buoyancy, 1e-6);
+        assertTrue(m.fanLift < 1f);
+    }
+
+    /** Every bundled definition parses cleanly, and every part id has a HUD name. */
+    @Test
+    void bundledDefinitionsParse() throws IOException {
+        Path dir = Path.of("src/main/resources/data/sbw_warfare_additions/vehicle_parts/superbwarfare");
+        JsonObject lang = JsonParser.parseString(Files.readString(
+                Path.of("src/main/resources/assets/sbw_warfare_additions/lang/en_us.json"))).getAsJsonObject();
+        List<Path> files;
+        try (Stream<Path> s = Files.list(dir)) {
+            files = s.filter(f -> f.toString().endsWith(".json")).sorted().toList();
         }
-        assertTrue(cy < minY + 15, "front part is drawn at the top");
-        assertTrue(cx < (minX + maxX) / 2, "left part is drawn on the left");
+        assertTrue(files.size() >= 39, "definitions found: " + files.size());
+        for (Path f : files) {
+            List<String> warnings = new ArrayList<>();
+            String name = f.getFileName().toString().replace(".json", "");
+            VehicleDefinition def = DefinitionParser.parse("superbwarfare:" + name, Files.readString(f), warnings::add);
+            assertNotNull(def, name);
+            assertTrue(warnings.isEmpty(), name + ": " + warnings);
+            assertEquals("superbwarfare:" + name, def.vehicleId());
+            for (int i = 0; i < def.parts().size(); i++) {
+                String id = def.parts().get(i).id();
+                assertTrue(lang.has("part.sbw_warfare_additions.id." + id), name + ": no name for part " + id);
+            }
+        }
+    }
+
+    @Test
+    void airshipCrashTimeline() {
+        int blasts = 0;
+        for (int t = 0; t < 200; t++) if (AirshipCrash.isBlastTick(t, 4)) blasts++;
+        assertEquals(4, blasts);
+        assertFalse(AirshipCrash.isBlastTick(1, 4));
+
+        float pitch = 0f, roll = 0f;
+        float maxRoll = 0f;
+        for (int t = 0; t < 400; t++) {
+            float before = pitch;
+            pitch = AirshipCrash.nextPitch(t, pitch, 40f);
+            roll = AirshipCrash.nextRoll(t, roll, -1);
+            if (t < AirshipCrash.HANG_TICKS) assertEquals(before, pitch, "the nose holds during the hang");
+            maxRoll = Math.max(maxRoll, Math.abs(roll));
+        }
+        assertEquals(40f, pitch, 1e-4, "the dive settles at the configured angle");
+        assertEquals(-AirshipCrash.MAX_ROLL, roll, 1e-4, "it rolls toward its side");
+        assertTrue(maxRoll <= AirshipCrash.MAX_ROLL + 1e-4);
+
+        assertEquals(0f, AirshipCrash.diveProgress(0));
+        assertEquals(1f, AirshipCrash.diveProgress(AirshipCrash.HANG_TICKS + AirshipCrash.DIVE_RAMP_TICKS));
+        assertTrue(AirshipCrash.downAccel(500) > AirshipCrash.downAccel(0));
+        assertEquals(AirshipCrash.side(42), AirshipCrash.side(42));
+        assertEquals(-1, AirshipCrash.spreadIndex(3, 0));
+        for (int n = 0; n < 50; n++) assertTrue(AirshipCrash.spreadIndex(n, 5) < 5);
     }
 }

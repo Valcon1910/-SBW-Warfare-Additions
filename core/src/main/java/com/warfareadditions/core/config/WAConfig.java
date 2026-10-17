@@ -76,6 +76,22 @@ public interface WAConfig {
     /** Destroyed parts come back at this fraction (not full) when repaired from 0. */
     double repairedDestroyedMinFraction();
 
+    /** Airships destroyed in the air blow up, dive and explode on impact (SBW 0.8.9.2 airships). */
+    boolean airshipCrashEnabled();
+
+    /** Number of mid-air blasts when an airship is destroyed. */
+    int airshipCrashBlasts();
+
+    double airshipCrashBlastRadius();
+
+    double airshipCrashBlastDamage();
+
+    /** Nose-down pitch (degrees) the dive settles at. */
+    double airshipCrashDiveAngle();
+
+    /** Remove the airship (dropping its wreckage loot) after the impact instead of leaving a wreck. */
+    boolean airshipCrashRemoveOnImpact();
+
     // -----------------------------------------------------------------------------------------------------------
 
     final class Holder {
@@ -114,6 +130,10 @@ public interface WAConfig {
         public static final double REPAIR_KIT_FRACTION = 0.5;
         public static final double REPAIR_TOOL_FRACTION = 0.05;
         public static final double REPAIRED_MIN_FRACTION = 0.3;
+        public static final int AIRSHIP_CRASH_BLASTS = 4;
+        public static final double AIRSHIP_CRASH_BLAST_RADIUS = 6.0;
+        public static final double AIRSHIP_CRASH_BLAST_DAMAGE = 30.0;
+        public static final double AIRSHIP_CRASH_DIVE_ANGLE = 40.0;
 
         private Defaults() {
         }
@@ -143,5 +163,11 @@ public interface WAConfig {
         @Override public boolean fieldRepairDestroyed() { return true; }
         @Override public double repairToolPartFraction() { return REPAIR_TOOL_FRACTION; }
         @Override public double repairedDestroyedMinFraction() { return REPAIRED_MIN_FRACTION; }
+        @Override public boolean airshipCrashEnabled() { return true; }
+        @Override public int airshipCrashBlasts() { return AIRSHIP_CRASH_BLASTS; }
+        @Override public double airshipCrashBlastRadius() { return AIRSHIP_CRASH_BLAST_RADIUS; }
+        @Override public double airshipCrashBlastDamage() { return AIRSHIP_CRASH_BLAST_DAMAGE; }
+        @Override public double airshipCrashDiveAngle() { return AIRSHIP_CRASH_DIVE_ANGLE; }
+        @Override public boolean airshipCrashRemoveOnImpact() { return true; }
     }
 }

@@ -1,0 +1,97 @@
+{
+  "_comment": "Hand-made component definition for superbwarfare:happiest_ghast (SBW 0.8.9.2). Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length; +x is the vehicle's left.",
+  "vehicle": "superbwarfare:happiest_ghast",
+  "parts": [
+    {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        2.0,
+        0
+      ],
+      "size": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "max_health": 175
+    },
+    {
+      "id": "cannon_left",
+      "type": "MAIN_GUN",
+      "center": [
+        2.5,
+        -0.1,
+        1.2
+      ],
+      "size": [
+        0.8,
+        0.8,
+        3.8
+      ],
+      "attached_to": "gun",
+      "max_health": 28,
+      "side": "left",
+      "weapons": [
+        "Cannon"
+      ]
+    },
+    {
+      "id": "cannon_right",
+      "type": "MAIN_GUN",
+      "center": [
+        -2.5,
+        -0.1,
+        1.2
+      ],
+      "size": [
+        0.8,
+        0.8,
+        3.8
+      ],
+      "attached_to": "gun",
+      "max_health": 28,
+      "side": "right",
+      "weapons": [
+        "Cannon"
+      ]
+    },
+    {
+      "id": "missile_rack",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        0.5,
+        0.48
+      ],
+      "size": [
+        3.6,
+        0.6,
+        2.4
+      ],
+      "max_health": 35,
+      "weapons": [
+        "Main"
+      ]
+    },
+    {
+      "id": "aa_missile_rack",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        0.5,
+        -1.44
+      ],
+      "size": [
+        3.6,
+        0.6,
+        0.8
+      ],
+      "max_health": 28,
+      "weapons": [
+        "AAMissile"
+      ]
+    }
+  ]
+}

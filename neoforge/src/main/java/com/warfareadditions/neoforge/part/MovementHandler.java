@@ -6,6 +6,10 @@ import com.warfareadditions.core.part.VehicleParts;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+
 /**
  * Applies part modifiers around SBW's {@code VehicleEntity.travel()} (engine/track/wheel/rotor code). Runs on both
  * sides with synced state, because the driving client is authoritative for the vehicle's position.
@@ -18,6 +22,16 @@ public final class MovementHandler {
     private static final float HELI_FULL_ROTOR = 0.12f;
     /** Terminal sink speed (blocks/tick) of a helicopter with a destroyed main rotor: a hard but survivable crash. */
     private static final double ROTOR_CRASH_TERMINAL = -0.55;
+    /** Extra sink per tick of an airship with every gas cell gone (SBW's airship drag settles it near 10x this). */
+    private static final double AIRSHIP_SINK = 0.02;
+    /** Fastest sink our gas cell damage can cause (blocks/tick). */
+    private static final double AIRSHIP_SINK_TERMINAL = -0.5;
+    /**
+     * Airship climb input, {@code VehicleEntity.liftSpeed} (SBW 0.8.9.2+, the only versions with airships). Looked up
+     * once by name; null on older SBW, where the climb cap is simply skipped.
+     */
+    private static final MethodHandle GET_LIFT = liftAccessor("getLiftSpeed", MethodType.methodType(float.class));
+    private static final MethodHandle SET_LIFT = liftAccessor("setLiftSpeed", MethodType.methodType(void.class, float.class));
 
     private MovementHandler() {
     }
@@ -26,6 +40,26 @@ public final class MovementHandler {
     public static float propellerRotation(VehicleEntity vehicle, float oldValue, float newValue) {
         Modifiers m = PartManager.modifiers(vehicle);
         return m != null && (m.propellerDestroyed || m.mainRotorDestroyed) ? oldValue : newValue;
+    }
+
+    private static MethodHandle liftAccessor(String name, MethodType type) {
+        try {
+            return MethodHandles.lookup().findVirtual(VehicleEntity.class, name, type);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** Caps an airship's climb input at what its gas cells and lift fans can still give. */
+    private static void capLift(VehicleEntity vehicle, Modifiers m) {
+        float climb = m.buoyancy * m.fanLift;
+        if (climb >= 1f || GET_LIFT == null || SET_LIFT == null) return;
+        try {
+            float lift = (float) GET_LIFT.invoke(vehicle);
+            if (lift > climb) SET_LIFT.invoke(vehicle, climb);
+        } catch (Throwable ignored) {
+            // Fail soft: the airship keeps SBW's climb
+        }
     }
 
     public static void beforeTravel(VehicleEntity vehicle) {
@@ -37,7 +71,9 @@ public final class MovementHandler {
         rt.preRoll = vehicle.getRoll();
         if (vehicle.isWreck()) return;
         Modifiers m = PartManager.modifiers(vehicle);
-        if (m == null || !m.anyEffect() || !(m.hasTracks || m.hasWheels)) return;
+        if (m == null || !m.anyEffect()) return;
+        if (m.airship) capLift(vehicle, m);
+        if (!(m.hasTracks || m.hasWheels)) return;
         // SBW raises the throttle and applies thrust inside the same travel() call, so a clamp applied only at
         // RETURN lags one tick behind and lets the vehicle creep. Clamp the carried-over power here as well.
         float power = vehicle.getPower();
@@ -47,7 +83,10 @@ public final class MovementHandler {
     }
 
     public static void afterTravel(VehicleEntity vehicle) {
-        if (vehicle.isWreck()) return;
+        if (vehicle.isWreck()) {
+            AirshipCrashHandler.tick(vehicle);
+            return;
+        }
         Modifiers m = PartManager.modifiers(vehicle);
         if (m == null || !m.anyEffect()) {
             PartManager.runtime(vehicle).deadPower = Float.NaN;
@@ -112,12 +151,32 @@ public final class MovementHandler {
             }
         }
 
-        // --- control surfaces (aircraft): scale this tick's pitch/roll change
+        // --- control surfaces (aircraft): scale this tick's pitch/roll change; on airships (fins) also the turn
         if (m.controlAuthority < 1f) {
             float a = m.controlAuthority;
             vehicle.setXRot(rt.preXRot + Mth.wrapDegrees(vehicle.getXRot() - rt.preXRot) * a);
             vehicle.setZRot(rt.preRoll + Mth.wrapDegrees(vehicle.getRoll() - rt.preRoll) * a);
+            if (m.airship && !ground) {
+                vehicle.setDeltaRot(vehicle.getDeltaRot() * a);
+                vehicle.setYRot(rt.preYRot + Mth.wrapDegrees(vehicle.getYRot() - rt.preYRot) * a);
+            }
         }
+
+        // --- uneven sided propellers: thrust from one side turns the vehicle
+        if (m.airYawPull != 0f && !vehicle.onGround()) {
+            double forward = vehicle.getDeltaMovement().dot(vehicle.getViewVector(1f));
+            vehicle.setYRot(vehicle.getYRot() + m.airYawPull * (float) forward);
+        }
+
+        // --- airships: SBW's airship engine has no gravity, lift comes from liftSpeed (capped in beforeTravel).
+        // Lost gas cells add a steady sink, settling into a hard but survivable descent with every cell gone.
+        if (m.airship && m.buoyancy < 1f && !vehicle.onGround()) {
+            Vec3 dm = vehicle.getDeltaMovement();
+            double y = dm.y - (1f - m.buoyancy) * AIRSHIP_SINK;
+            y = Math.max(y, Math.min(dm.y, AIRSHIP_SINK_TERMINAL));
+            vehicle.setDeltaMovement(dm.x, y, dm.z);
+        }
+        if (m.airship) capLift(vehicle, m);
 
         vehicle.setPower(power);
     }
