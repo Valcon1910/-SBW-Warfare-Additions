@@ -162,4 +162,21 @@ class CoreTest {
         assertTrue(cy < minY + 15, "front part is drawn at the top");
         assertTrue(cx < (minX + maxX) / 2, "left part is drawn on the left");
     }
+
+    @Test
+    void analyzerReportListsDamagedParts() {
+        VehicleParts parts = tank();
+        float[] before = com.warfareadditions.core.part.AnalyzerReport.snapshot(parts, null);
+        assertTrue(com.warfareadditions.core.part.AnalyzerReport.diff(parts, before).isEmpty(), "nothing hit yet");
+        parts.damage(4, 5);
+        parts.damage(0, 1000);
+        List<com.warfareadditions.core.part.AnalyzerReport.Line> lines = com.warfareadditions.core.part.AnalyzerReport.diff(parts, before);
+        assertEquals(2, lines.size());
+        assertEquals(0, lines.get(0).part(), "most damaged first");
+        assertEquals(PartState.DESTROYED, lines.get(0).state());
+        assertEquals(before[0], lines.get(0).damage(), 1e-4, "damage is capped at the health the part had");
+        assertEquals(parts.maxHealth(4) - 5, lines.get(1).health(), 1e-4);
+        assertEquals("Wheel Left 0", com.warfareadditions.core.part.PartLabels.prettify("wheel_left_0"));
+        assertEquals("12.50", com.warfareadditions.core.part.AnalyzerReport.format(12.5f));
+    }
 }
