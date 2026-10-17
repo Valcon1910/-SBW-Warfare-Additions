@@ -7,6 +7,8 @@ import com.warfareadditions.core.config.WAClientConfig;
 import com.warfareadditions.core.damage.Modifiers;
 import com.warfareadditions.core.definition.DefinitionRegistry;
 import com.warfareadditions.neoforge.part.PartManager;
+import com.warfareadditions.neoforge.part.TrackFittingHandler;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -24,6 +26,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /** Client bootstrap. Only loaded when {@code FMLEnvironment.dist == CLIENT}. */
 public final class WAClient {
@@ -41,6 +44,7 @@ public final class WAClient {
         NeoForge.EVENT_BUS.addListener(WAClient::renderLevel);
         NeoForge.EVENT_BUS.addListener(WAClient::cameraAngles);
         NeoForge.EVENT_BUS.addListener(WAClient::loggedOut);
+        NeoForge.EVENT_BUS.addListener(WAClient::tooltip);
         ModList.get().getModContainerById(WAConstants.MOD_ID).ifPresent(WAClient::registerConfigScreen);
     }
 
@@ -89,7 +93,15 @@ public final class WAClient {
         event.setRoll(event.getRoll() + (float) Math.sin(t * 3.1) * amount);
     }
 
+    /** SBW's Track item: how to fit it on a destroyed track. */
+    private static void tooltip(ItemTooltipEvent event) {
+        if (TrackFittingHandler.isTrackItem(event.getItemStack())) {
+            event.getToolTip().add(Component.translatable("item." + WAConstants.MOD_ID + ".track.tooltip").withStyle(ChatFormatting.GRAY));
+        }
+    }
+
     private static void loggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        PlanRenderer.clearShapes();
         DefinitionRegistry.client().clear();
         DebugRenderer.toggled = false;
     }

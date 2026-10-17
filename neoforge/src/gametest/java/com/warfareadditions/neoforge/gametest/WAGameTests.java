@@ -177,7 +177,7 @@ public final class WAGameTests {
     }
 
     @GameTest(template = ARENA, timeoutTicks = 40)
-    public static void destroyedTrackNeedsTankTrack(GameTestHelper helper) {
+    public static void destroyedTrackNeedsSbwTrack(GameTestHelper helper) {
         VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
         VehicleParts parts = parts(helper, tank);
         int track = parts.definition().indexOf("track_left");
@@ -188,10 +188,12 @@ public final class WAGameTests {
         com.warfareadditions.neoforge.part.RepairHandler.repairKit(tank);
         if (parts.health(track) > 0) helper.fail("field repair kit revived a destroyed track");
         if (parts.health(engine) <= parts.maxHealth(engine) * 0.5f) helper.fail("kit did not repair the engine");
-        // Tank Track item, looking at the tank from its left side
+        // SBW Track item, looking at the tank from its left side: picks the left track, then fits it
         Vec3 eye = tank.position().add(6, 1.5, 0);
-        boolean replaced = com.warfareadditions.neoforge.part.RepairHandler.replaceTrack(tank, eye, tank.position().subtract(eye).normalize());
-        if (!replaced || parts.health(track) < parts.maxHealth(track)) helper.fail("tank track did not replace the destroyed track");
+        int target = com.warfareadditions.neoforge.part.RepairHandler.destroyedTrack(tank, eye, tank.position().subtract(eye).normalize());
+        if (target != track) helper.fail("looking at the left side did not pick the destroyed left track");
+        com.warfareadditions.neoforge.part.RepairHandler.fitTrack(tank, target);
+        if (parts.health(track) < parts.maxHealth(track)) helper.fail("SBW track did not replace the destroyed track");
         helper.succeed();
     }
 

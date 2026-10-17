@@ -1,11 +1,10 @@
 package com.warfareadditions.core.effect;
 
 import com.warfareadditions.core.math.Obb;
-import com.warfareadditions.core.part.PartState;
 
 /**
- * Geometry for the HUD damage display, which draws the vehicle's own model from straight above with the hull fixed
- * "forward up". Works in the <b>hull frame</b>: the ground plane relative to the vehicle's origin, rotated so the hull
+ * Geometry for the HUD damage display, which draws the vehicle from straight above with the hull fixed "forward up"
+ * ({@link PlanRaster}). Works in the <b>hull frame</b>: the ground plane relative to the vehicle's origin, rotated so the hull
  * faces +z (its left is +x), the same frame SBW renders the model in before applying the vehicle's yaw.
  * <p>
  * Boxes are turned into ground footprints (convex polygons) in that frame, and every footprint grows the vehicle
@@ -17,9 +16,6 @@ public final class PlanView {
     public static final int MAX_POINTS = 8;
     /** Breathing room around the vehicle, as a fraction of its size (the model sticks out of its boxes a little). */
     public static final float MARGIN = 0.08f;
-
-    private static final int TINT_ALPHA = 0x90;
-    private static final int DESTROYED_TINT = 0xC0200808;
 
     private final float[] px = new float[MAX_POINTS], pz = new float[MAX_POINTS];
     private final float[] hx = new float[8], hz = new float[8];
@@ -103,6 +99,27 @@ public final class PlanView {
         return count;
     }
 
+    /**
+     * Footprint of points given in the hull frame itself (a model cube or polygon), optionally turned by an angle
+     * around a pivot (the turret). Same output as {@link #footprint}.
+     *
+     * @param cos cosine of the turn (1 for none)
+     * @param sin sine of the turn (0 for none)
+     */
+    public int footprintLocal(double[] xs, double[] zs, double pivotX, double pivotZ, double cos, double sin, Extents extents) {
+        int n = Math.min(xs.length, 8);
+        for (int i = 0; i < n; i++) {
+            double x = xs[i] - pivotX, z = zs[i] - pivotZ;
+            hx[i] = (float) (x * cos + z * sin + pivotX);
+            hz[i] = (float) (-x * sin + z * cos + pivotZ);
+        }
+        count = convexHull(n);
+        if (extents != null) {
+            for (int i = 0; i < count; i++) extents.include(px[i], pz[i]);
+        }
+        return count;
+    }
+
     public int count() {
         return count;
     }
@@ -152,18 +169,5 @@ public final class PlanView {
 
     private static float cross(float ax, float az, float bx, float bz, float cx, float cz) {
         return (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
-    }
-
-    /**
-     * Colour a part is tinted with over the model: nothing while healthy, then yellow, orange, red as it is damaged,
-     * dark when destroyed, blinking orange while burning.
-     *
-     * @return ARGB, or 0 for no tint
-     */
-    public static int tint(float fraction, PartState state, boolean burning, boolean blinkOn) {
-        if (burning && blinkOn) return (TINT_ALPHA << 24) | (HudColors.ORANGE & 0xFFFFFF);
-        if (state == PartState.DESTROYED || fraction <= 0f) return DESTROYED_TINT;
-        if (state == PartState.HEALTHY) return 0;
-        return (TINT_ALPHA << 24) | (HudColors.forFraction(fraction, state) & 0xFFFFFF);
     }
 }

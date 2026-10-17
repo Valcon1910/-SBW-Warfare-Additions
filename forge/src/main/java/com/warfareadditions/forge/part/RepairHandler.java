@@ -70,7 +70,7 @@ public final class RepairHandler {
     }
 
     /**
-     * The destroyed track a Tank Track item would replace: the one closest to where the player looks, or -1.
+     * The destroyed track SBW's Track item would replace: the one closest to where the player looks, or -1.
      */
     public static int destroyedTrack(VehicleEntity vehicle, Vec3 eye, Vec3 look) {
         VehicleParts parts = PartManager.get(vehicle);
@@ -94,15 +94,13 @@ public final class RepairHandler {
         return best;
     }
 
-    /** Tank Track item: fits a new track in place of a destroyed one (full health). */
-    public static boolean replaceTrack(VehicleEntity vehicle, Vec3 eye, Vec3 look) {
-        int track = destroyedTrack(vehicle, eye, look);
-        if (track < 0) return false;
+    /** SBW Track item (see {@link TrackFittingHandler}): fits a new track in place of destroyed track {@code index}. */
+    public static void fitTrack(VehicleEntity vehicle, int index) {
         VehicleParts parts = PartManager.get(vehicle);
-        parts.repairFully(track);
-        playRepaired(vehicle, parts, track);
+        if (parts == null || index < 0 || index >= parts.size()) return;
+        parts.repairFully(index);
+        playRepaired(vehicle, parts, index);
         PartManager.commit(vehicle, parts);
-        return true;
     }
 
     /** Command repair: one part (index >= 0) or all parts, always to full. */

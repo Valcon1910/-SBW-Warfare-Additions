@@ -66,14 +66,14 @@
       "id": "prop_top",
       "type": "PROPELLER",
       "center": [
-        0,
-        29.0,
-        -11.6
+        0.0,
+        27.855,
+        -13.335
       ],
       "size": [
-        7.0,
-        7.0,
-        1.6
+        1.812,
+        4.13,
+        4.77
       ],
       "max_health": 200,
       "hide_bones": [
@@ -84,14 +84,14 @@
       "id": "prop_left",
       "type": "PROPELLER",
       "center": [
-        9.6,
-        18.667,
-        -11.6
+        9.219,
+        18.665,
+        -13.335
       ],
       "size": [
-        7.0,
-        7.0,
-        1.6
+        4.188,
+        1.95,
+        4.77
       ],
       "max_health": 200,
       "side": "left",
@@ -103,14 +103,14 @@
       "id": "prop_right",
       "type": "PROPELLER",
       "center": [
-        -9.6,
-        18.667,
-        -11.6
+        -9.219,
+        18.665,
+        -13.335
       ],
       "size": [
-        7.0,
-        7.0,
-        1.6
+        4.188,
+        1.95,
+        4.77
       ],
       "max_health": 200,
       "side": "right",
@@ -122,16 +122,16 @@
       "id": "lift_fan_left",
       "type": "LIFT_FAN",
       "center": [
-        10.4,
-        20.5,
-        -0.531
+        9.219,
+        18.16,
+        -0.53
       ],
       "size": [
-        7.0,
-        1.0,
-        7.0
+        4.188,
+        4.88,
+        1.94
       ],
-      "max_health": 240,
+      "max_health": 300,
       "side": "left",
       "hide_bones": [
         "move_prop4"
@@ -141,16 +141,16 @@
       "id": "lift_fan_right",
       "type": "LIFT_FAN",
       "center": [
-        -10.4,
-        20.5,
-        -0.531
+        -9.219,
+        18.16,
+        -0.53
       ],
       "size": [
-        7.0,
-        1.0,
-        7.0
+        4.188,
+        4.88,
+        1.94
       ],
-      "max_health": 240,
+      "max_health": 300,
       "side": "right",
       "hide_bones": [
         "move_prop5"
