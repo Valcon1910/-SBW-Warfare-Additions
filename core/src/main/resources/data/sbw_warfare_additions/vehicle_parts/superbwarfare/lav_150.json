@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:lav_150",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        1.531,
+        -0.25
+      ],
+      "size": [
+        2.625,
+        1.812,
+        6.625
+      ],
+      "max_health": 135
+    },
+    {
       "id": "wheel_left_0",
       "type": "WHEEL",
       "center": [
@@ -15,7 +30,7 @@
         1.5,
         1.5
       ],
-      "max_health": 49,
+      "max_health": 22,
       "side": "left",
       "axle": 0,
       "hide_bones": [
@@ -35,7 +50,7 @@
         1.5,
         1.5
       ],
-      "max_health": 49,
+      "max_health": 22,
       "side": "left",
       "axle": 1,
       "hide_bones": [
@@ -55,7 +70,7 @@
         1.5,
         1.5
       ],
-      "max_health": 49,
+      "max_health": 22,
       "side": "right",
       "axle": 0,
       "hide_bones": [
@@ -75,7 +90,7 @@
         1.5,
         1.5
       ],
-      "max_health": 49,
+      "max_health": 22,
       "side": "right",
       "axle": 1,
       "hide_bones": [
@@ -95,7 +110,7 @@
         0.938,
         1.75
       ],
-      "max_health": 108
+      "max_health": 54
     },
     {
       "id": "turret_ring",
@@ -111,7 +126,7 @@
         2.5
       ],
       "attached_to": "turret",
-      "max_health": 122
+      "max_health": 54
     },
     {
       "id": "main_gun",
@@ -127,7 +142,7 @@
         2.56
       ],
       "attached_to": "gun",
-      "max_health": 81,
+      "max_health": 32,
       "weapons": [
         "Cannon"
       ]
@@ -145,7 +160,7 @@
         0.5,
         1.0
       ],
-      "max_health": 68
+      "max_health": 32
     }
   ]
 }

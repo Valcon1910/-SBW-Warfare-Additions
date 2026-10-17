@@ -16,11 +16,14 @@ import json
 import os
 import sys
 
-# Part max health as a fraction of the vehicle's MaxHealth (one main-gun hit leaves a part critical, not destroyed)
+# Part max health as a fraction of the vehicle's MaxHealth. Kept low: parts are meant to break well before the hull,
+# and big hitboxes (a track runs the whole length of the hull) catch most hits from their side
 HP = {
-    "TRACK": 0.4, "ENGINE": 0.4, "TURRET_RING": 0.45, "MAIN_GUN": 0.3, "WHEEL": 0.18,
-    "MAIN_ROTOR": 0.35, "TAIL_ROTOR": 0.2, "PROPELLER": 0.2, "CONTROL_SURFACE": 0.3,
-    "FUEL_TANK": 0.25, "AMMO_RACK": 0.3,
+    "TRACK": 0.12, "ENGINE": 0.2, "TURRET_RING": 0.2, "MAIN_GUN": 0.12, "WHEEL": 0.08,
+    "MAIN_ROTOR": 0.18, "TAIL_ROTOR": 0.1, "PROPELLER": 0.1, "CONTROL_SURFACE": 0.12,
+    "FUEL_TANK": 0.12, "AMMO_RACK": 0.15,
+    # The body catches every hit that misses the other parts; the vehicle is destroyed when it is
+    "BODY": 0.5,
 }
 
 # Main-gun weapon (vehicle JSON "Weapons" key) per vehicle; other weapons keep working when it is destroyed
@@ -59,6 +62,20 @@ def part(pid, ptype, center, size, attached="hull", hp_base=100.0, hp_key=None, 
 
 def obbs(data, tag):
     return [o for o in data.get("OBB", []) if o.get("Part", "Body") == tag]
+
+
+def body(name, data):
+    """Body part: the bounds of SBW's own Body hitboxes (hull space), else a box from the vehicle size."""
+    boxes = [o for o in obbs(data, "Body") if (o.get("Transform") or "Default") in ("Default", "Vehicle")]
+    if boxes:
+        lo = [min(o["Position"][k] - o["Size"][k] for o in boxes) for k in range(3)]
+        hi = [max(o["Position"][k] + o["Size"][k] for o in boxes) for k in range(3)]
+        center = tuple((lo[k] + hi[k]) / 2 for k in range(3))
+        size = tuple(hi[k] - lo[k] for k in range(3))
+    else:
+        w, h = SIZES.get(name, (2.0, 2.0))
+        center, size = (0, h / 2, 0), (w, h, w)
+    return part("body", "BODY", center, size, "hull", data["MaxHealth"])
 
 
 def shoot_pos(data, weapon):
@@ -248,9 +265,6 @@ def airplane(name, data):
         parts.append(part("engine", "ENGINE", (0, 0.75, 0.3), (0.6, 0.5, 0.5), "hull", hp))
         parts.append(part("propeller", "PROPELLER", (0, 0.82, 0.72), (1.0, 1.0, 0.2), "hull", hp))
         parts.append(part("control_surfaces", "CONTROL_SURFACE", (0, 0.8, -0.85), (1.4, 0.7, 0.4), "hull", hp))
-    elif name == "tom_6":
-        parts.append(part("engine", "ENGINE", (0, 0.5, 0.3), (0.6, 0.5, 0.6), "hull", hp))
-        parts.append(part("propeller", "PROPELLER", (0, 0.5, 0.75), (0.9, 0.9, 0.15), "hull", hp))
     return parts
 
 
@@ -303,7 +317,7 @@ def main():
         else:
             w, h = SIZES.get(name, (2.0, 2.0))
             parts = emplacement(name, data, w, h)
-        parts = [p for p in parts if p]
+        parts = [body(name, data)] + [p for p in parts if p]
         doc = {
             "_comment": "Default component definition for superbwarfare:%s. Coordinates are in SBW transform space "
                         "(hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length." % name,

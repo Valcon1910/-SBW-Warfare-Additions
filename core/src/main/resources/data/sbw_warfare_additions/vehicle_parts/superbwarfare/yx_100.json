@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:yx_100",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        1.758,
+        0.352
+      ],
+      "size": [
+        5.938,
+        1.796,
+        11.641
+      ],
+      "max_health": 400
+    },
+    {
       "id": "track_left",
       "type": "TRACK_LEFT",
       "center": [
@@ -15,7 +30,7 @@
         2.11,
         9.688
       ],
-      "max_health": 320,
+      "max_health": 96,
       "hide_bones": [
         "TrackL",
         "trackMovL*"
@@ -34,7 +49,7 @@
         2.11,
         9.688
       ],
-      "max_health": 320,
+      "max_health": 96,
       "hide_bones": [
         "TrackR",
         "trackMovR*"
@@ -53,7 +68,7 @@
         1.484,
         1.562
       ],
-      "max_health": 320,
+      "max_health": 160,
       "armor": 5
     },
     {
@@ -70,7 +85,7 @@
         5.468
       ],
       "attached_to": "turret",
-      "max_health": 360,
+      "max_health": 160,
       "armor": 10
     },
     {
@@ -87,7 +102,7 @@
         5.0
       ],
       "attached_to": "gun",
-      "max_health": 240,
+      "max_health": 96,
       "weapons": [
         "Cannon"
       ]
@@ -106,7 +121,7 @@
         1.64
       ],
       "attached_to": "turret",
-      "max_health": 240
+      "max_health": 120
     },
     {
       "id": "fuel_tank",
@@ -121,7 +136,7 @@
         0.89,
         0.937
       ],
-      "max_health": 200
+      "max_health": 96
     }
   ]
 }

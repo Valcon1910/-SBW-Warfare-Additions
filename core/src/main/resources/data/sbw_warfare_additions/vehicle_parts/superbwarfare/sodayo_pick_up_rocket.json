@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:sodayo_pick_up_rocket",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        1.0,
+        0
+      ],
+      "size": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "max_health": 88
+    },
+    {
       "id": "wheel_left_0",
       "type": "WHEEL",
       "center": [
@@ -15,7 +30,7 @@
         1.0,
         1.0
       ],
-      "max_health": 32,
+      "max_health": 14,
       "side": "left",
       "axle": 0,
       "hide_bones": [
@@ -35,7 +50,7 @@
         1.0,
         1.0
       ],
-      "max_health": 32,
+      "max_health": 14,
       "side": "left",
       "axle": 1,
       "hide_bones": [
@@ -55,7 +70,7 @@
         1.0,
         1.0
       ],
-      "max_health": 32,
+      "max_health": 14,
       "side": "right",
       "axle": 0,
       "hide_bones": [
@@ -75,7 +90,7 @@
         1.0,
         1.0
       ],
-      "max_health": 32,
+      "max_health": 14,
       "side": "right",
       "axle": 1,
       "hide_bones": [
@@ -95,7 +110,7 @@
         0.8,
         1.2
       ],
-      "max_health": 70
+      "max_health": 35
     },
     {
       "id": "turret_ring",
@@ -111,7 +126,7 @@
         0.8
       ],
       "attached_to": "turret",
-      "max_health": 79
+      "max_health": 35
     },
     {
       "id": "main_gun",
@@ -127,7 +142,7 @@
         0.8
       ],
       "attached_to": "gun",
-      "max_health": 52,
+      "max_health": 21,
       "weapons": [
         "@Rocket",
         "Main",
@@ -149,7 +164,7 @@
         0.5,
         1.0
       ],
-      "max_health": 44
+      "max_health": 21
     }
   ]
 }

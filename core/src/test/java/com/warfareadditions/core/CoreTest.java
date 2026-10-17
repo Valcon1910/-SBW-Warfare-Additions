@@ -135,4 +135,31 @@ class CoreTest {
         assertFalse(m.weaponDisabled("MachineGun"), "other weapons keep working");
         assertTrue(m.propulsionDead);
     }
+
+    @Test
+    void planViewProjectsAndFits() {
+        com.warfareadditions.core.effect.PlanView plan = new com.warfareadditions.core.effect.PlanView();
+        plan.begin(0, 0, 0); // yaw 0: facing +z
+        // A long hull (z) and a box at its front (+z) on the vehicle's left (+x)
+        plan.addBox(new com.warfareadditions.core.math.Obb().setAxisAligned(0, 1, 0, 1, 1, 3), 0xFF00FF00);
+        plan.addBox(new com.warfareadditions.core.math.Obb().setAxisAligned(0.5, 1, 2.5, 0.5, 0.5, 0.5), 0xFFFF0000);
+        assertEquals(2, plan.size());
+        assertEquals(4, plan.count(0), "a box seen from above is a rectangle");
+        plan.fit(10, 20, 40, 60);
+        float minY = Float.MAX_VALUE, minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE;
+        for (int k = 0; k < plan.count(0); k++) {
+            assertTrue(plan.x(0, k) >= 10 - 1e-3 && plan.x(0, k) <= 50 + 1e-3);
+            assertTrue(plan.y(0, k) >= 20 - 1e-3 && plan.y(0, k) <= 80 + 1e-3);
+            minY = Math.min(minY, plan.y(0, k));
+            minX = Math.min(minX, plan.x(0, k));
+            maxX = Math.max(maxX, plan.x(0, k));
+        }
+        float cy = 0, cx = 0;
+        for (int k = 0; k < 4; k++) {
+            cy += plan.y(1, k) / 4;
+            cx += plan.x(1, k) / 4;
+        }
+        assertTrue(cy < minY + 15, "front part is drawn at the top");
+        assertTrue(cx < (minX + maxX) / 2, "left part is drawn on the left");
+    }
 }

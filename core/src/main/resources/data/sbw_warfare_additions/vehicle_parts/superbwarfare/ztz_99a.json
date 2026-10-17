@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:ztz_99a",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        1.438,
+        -0.062
+      ],
+      "size": [
+        4.5,
+        1.627,
+        8.75
+      ],
+      "max_health": 250
+    },
+    {
       "id": "track_left",
       "type": "TRACK_LEFT",
       "center": [
@@ -15,7 +30,7 @@
         1.062,
         7.812
       ],
-      "max_health": 200,
+      "max_health": 60,
       "hide_bones": [
         "TrackL",
         "trackMovL*"
@@ -34,7 +49,7 @@
         1.062,
         7.812
       ],
-      "max_health": 200,
+      "max_health": 60,
       "hide_bones": [
         "TrackR",
         "trackMovR*"
@@ -53,7 +68,7 @@
         1.062,
         1.5
       ],
-      "max_health": 200,
+      "max_health": 100,
       "armor": 5
     },
     {
@@ -70,7 +85,7 @@
         4.626
       ],
       "attached_to": "turret",
-      "max_health": 225,
+      "max_health": 100,
       "armor": 10
     },
     {
@@ -87,7 +102,7 @@
         5.72
       ],
       "attached_to": "gun",
-      "max_health": 150,
+      "max_health": 60,
       "weapons": [
         "Cannon"
       ]
@@ -106,7 +121,7 @@
         1.388
       ],
       "attached_to": "turret",
-      "max_health": 150
+      "max_health": 75
     },
     {
       "id": "fuel_tank",
@@ -121,7 +136,7 @@
         0.637,
         0.9
       ],
-      "max_health": 125
+      "max_health": 60
     }
   ]
 }

@@ -30,6 +30,7 @@
   "subtitles.sbw_warfare_additions.fire_loop": "Vehicle burns",
   "subtitles.sbw_warfare_additions.repair": "Component repaired",
 
+  "part.sbw_warfare_additions.id.body": "Body",
   "part.sbw_warfare_additions.id.engine": "Engine",
   "part.sbw_warfare_additions.id.engine_left": "Left Engine",
   "part.sbw_warfare_additions.id.engine_right": "Right Engine",
