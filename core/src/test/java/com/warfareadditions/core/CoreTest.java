@@ -185,11 +185,11 @@ class CoreTest {
         for (int i = 0; i < 4; i++) minX = Math.min(minX, plan.x(i));
         assertEquals(-(2 * c + 0.25 * s), minX, 1e-4);
 
-        assertEquals(0, com.warfareadditions.core.effect.PlanRaster.fill(1f, com.warfareadditions.core.part.PartState.HEALTHY, false, true),
+        assertEquals(0, com.warfareadditions.core.effect.PlanView.tint(1f, com.warfareadditions.core.part.PartState.HEALTHY, false, true),
                 "healthy parts are not tinted");
-        assertTrue(com.warfareadditions.core.effect.PlanRaster.fill(0f, com.warfareadditions.core.part.PartState.DESTROYED, false, true) != 0);
-        assertEquals(com.warfareadditions.core.effect.PlanRaster.DESTROYED_FILL,
-                com.warfareadditions.core.effect.PlanRaster.fill(0f, com.warfareadditions.core.part.PartState.DESTROYED, true, true),
+        assertTrue(com.warfareadditions.core.effect.PlanView.tint(0f, com.warfareadditions.core.part.PartState.DESTROYED, false, true) != 0);
+        assertEquals(0xFF000000,
+                com.warfareadditions.core.effect.PlanView.tint(0f, com.warfareadditions.core.part.PartState.DESTROYED, true, true),
                 "destroyed parts stay solid black while burning");
     }
 
@@ -335,27 +335,6 @@ class CoreTest {
         assertEquals(0, fitting.advance(player, 7, 2, 144));
         assertEquals(0, fitting.advance(player, 8, 2, 148));
         assertEquals(4, fitting.advance(player, 8, 2, 152));
-    }
-
-    @Test
-    void planRasterTracesTheVehicleInGreenLines() {
-        com.warfareadditions.core.effect.PlanView plan = new com.warfareadditions.core.effect.PlanView();
-        com.warfareadditions.core.effect.PlanRaster raster = new com.warfareadditions.core.effect.PlanRaster();
-        // 10 px per block, hull 4 wide and 8 long; a destroyed part on the vehicle's left front
-        raster.begin(60, 100, 10f, 0f, 0f, 0);
-        plan.begin(0, 0, 0);
-        plan.footprint(new Obb().setAxisAligned(0, 1, 0, 2, 1, 4), null);
-        raster.addHull(plan);
-        plan.footprint(new Obb().setAxisAligned(1, 1, 2, 0.5, 0.5, 1), null);
-        raster.addPart(plan, com.warfareadditions.core.effect.PlanRaster.fill(0f, PartState.DESTROYED, false, false));
-        raster.compose();
-        assertEquals(com.warfareadditions.core.effect.PlanRaster.HULL_LINE, raster.color(10, 50), "left edge of the hull is a green line");
-        assertEquals(com.warfareadditions.core.effect.PlanRaster.HULL_LINE, raster.color(49, 50), "right edge too");
-        assertEquals(0, raster.color(30, 50), "inside the hull stays clear");
-        assertEquals(0, raster.color(5, 50), "outside too");
-        // The part sits left (+x) and forward (+z): left and up on screen, filled black
-        assertEquals(com.warfareadditions.core.effect.PlanRaster.DESTROYED_FILL, raster.color(15, 20), "a destroyed part is black to its border");
-        assertEquals(com.warfareadditions.core.effect.PlanRaster.DESTROYED_FILL, raster.color(20, 30));
     }
 
     @Test
