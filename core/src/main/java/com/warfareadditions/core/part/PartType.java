@@ -6,6 +6,8 @@ import java.util.Locale;
  * Functional component types. Each type decides which vehicle function it degrades and which effects it shows.
  */
 public enum PartType {
+    /** The hull itself: takes every hit that misses the other parts; the vehicle is destroyed with it. */
+    BODY(true, false, true),
     ENGINE(true, true, true),
     TRACK_LEFT(false, false, true),
     TRACK_RIGHT(false, false, true),
@@ -43,6 +45,14 @@ public enum PartType {
         return enabledByDefault;
     }
 
+    /**
+     * Parts whose health makes up the vehicle's health (when the definition has a {@link #BODY}). Fuel tanks, ammo
+     * racks and control surfaces are extras and don't count.
+     */
+    public boolean essential() {
+        return this != FUEL_TANK && this != AMMO_RACK && this != CONTROL_SURFACE;
+    }
+
     public boolean isTrack() {
         return this == TRACK_LEFT || this == TRACK_RIGHT;
     }
@@ -72,6 +82,7 @@ public enum PartType {
             case "ROTOR" -> MAIN_ROTOR;
             case "FUEL" -> FUEL_TANK;
             case "AMMO" -> AMMO_RACK;
+            case "HULL" -> BODY;
             default -> valueOf(s);
         };
     }

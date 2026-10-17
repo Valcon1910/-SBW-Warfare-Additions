@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:tiny_speedboat",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        0.312,
+        0.0
+      ],
+      "size": [
+        1.5,
+        0.625,
+        2.75
+      ],
+      "max_health": 40
+    },
+    {
       "id": "engine",
       "type": "ENGINE",
       "center": [

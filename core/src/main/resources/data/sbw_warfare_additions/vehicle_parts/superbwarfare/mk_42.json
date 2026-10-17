@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:mk_42",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        1.75,
+        0
+      ],
+      "size": [
+        3.4,
+        3.5,
+        3.4
+      ],
+      "max_health": 175
+    },
+    {
       "id": "turret_ring",
       "type": "TURRET_RING",
       "center": [

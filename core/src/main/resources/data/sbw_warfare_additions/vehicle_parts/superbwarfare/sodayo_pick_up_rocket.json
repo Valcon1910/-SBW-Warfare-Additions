@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:sodayo_pick_up_rocket",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        1.0,
+        0
+      ],
+      "size": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "max_health": 88
+    },
+    {
       "id": "wheel_left_0",
       "type": "WHEEL",
       "center": [

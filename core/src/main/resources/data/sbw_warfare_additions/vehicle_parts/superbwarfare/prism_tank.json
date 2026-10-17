@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:prism_tank",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        1.719,
+        0.406
+      ],
+      "size": [
+        4.8,
+        2.188,
+        8.188
+      ],
+      "max_health": 200
+    },
+    {
       "id": "track_left",
       "type": "TRACK_LEFT",
       "center": [

@@ -3,6 +3,7 @@ package com.warfareadditions.core.damage;
 import com.warfareadditions.core.config.WAConfig;
 import com.warfareadditions.core.definition.PartDefinition;
 import com.warfareadditions.core.math.Obb;
+import com.warfareadditions.core.part.PartType;
 import com.warfareadditions.core.part.VehicleParts;
 
 /**
@@ -20,7 +21,8 @@ public final class DamageModel {
     }
 
     /**
-     * Finds the closest enabled part intersected by the segment start→end.
+     * Finds the closest enabled part intersected by the segment start→end. The {@link PartType#BODY} is skipped: its
+     * box wraps the whole vehicle, so it only takes what misses every other part (see {@link #bodyIndex}).
      *
      * @return true if a part was hit; details in {@code out}
      */
@@ -31,7 +33,7 @@ public final class DamageModel {
         out.part = -1;
         double best = Double.MAX_VALUE;
         for (int i = 0; i < parts.size(); i++) {
-            if (!parts.enabled(i)) continue;
+            if (!parts.enabled(i) || parts.part(i).type() == PartType.BODY) continue;
             double t = parts.obb(i).clip(sx, sy, sz, ex, ey, ez);
             if (t >= 0 && t < best) {
                 best = t;
@@ -44,6 +46,31 @@ public final class DamageModel {
         out.point[1] = sy + (ey - sy) * best;
         out.point[2] = sz + (ez - sz) * best;
         return true;
+    }
+
+    /** Index of the enabled body part, or -1 if the definition has none (then the vehicle keeps SBW's hull health). */
+    public static int bodyIndex(VehicleParts parts) {
+        for (int i = 0; i < parts.size(); i++) {
+            if (parts.enabled(i) && parts.part(i).type() == PartType.BODY) return i;
+        }
+        return -1;
+    }
+
+    /**
+     * The vehicle's health as a fraction of its max health: total health of the essential parts over their total max
+     * health, or 0 once the body is destroyed. NaN if the definition has no body part.
+     */
+    public static float vehicleHealthFraction(VehicleParts parts) {
+        int body = bodyIndex(parts);
+        if (body < 0) return Float.NaN;
+        if (parts.health(body) <= 0f) return 0f;
+        double sum = 0, max = 0;
+        for (int i = 0; i < parts.size(); i++) {
+            if (!parts.enabled(i) || !parts.part(i).type().essential()) continue;
+            sum += Math.max(0f, parts.health(i));
+            max += parts.maxHealth(i);
+        }
+        return max <= 0 ? 1f : (float) (sum / max);
     }
 
     /** Damage dealt to a part by a direct hit of {@code amount} (vehicle damage after SBW's modifiers). */

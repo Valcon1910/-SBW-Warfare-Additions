@@ -112,7 +112,7 @@ public interface WAConfig {
         public static final double AMMO_RACK_HULL_FRACTION = 0.35;
         public static final int REPAIR_KIT_TICKS = 60;
         public static final double REPAIR_KIT_FRACTION = 0.5;
-        public static final double REPAIR_TOOL_FRACTION = 0.02;
+        public static final double REPAIR_TOOL_FRACTION = 0.05;
         public static final double REPAIRED_MIN_FRACTION = 0.3;
 
         private Defaults() {

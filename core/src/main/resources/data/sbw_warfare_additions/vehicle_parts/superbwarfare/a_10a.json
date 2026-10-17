@@ -3,6 +3,21 @@
   "vehicle": "superbwarfare:a_10a",
   "parts": [
     {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        2.365,
+        -0.094
+      ],
+      "size": [
+        13.2,
+        2.39,
+        11.532
+      ],
+      "max_health": 175
+    },
+    {
       "id": "engine_right",
       "type": "ENGINE",
       "center": [
