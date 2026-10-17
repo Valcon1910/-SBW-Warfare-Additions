@@ -57,7 +57,7 @@ public enum PartType {
         return this != FUEL_TANK && this != AMMO_RACK && this != CONTROL_SURFACE;
     }
 
-    /** A destroyed part of this type can't be field-repaired: it needs a replacement (a Tank Track item). */
+    /** A destroyed part of this type can't be field-repaired: it needs a replacement (SBW's Track item). */
     public boolean needsReplacement() {
         return isTrack();
     }
