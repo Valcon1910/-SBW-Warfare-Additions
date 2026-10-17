@@ -49,7 +49,7 @@ public interface WAClientConfig {
         public static final double EFFECT_DISTANCE = 96.0;
         public static final int MAX_PARTICLES = 12;
         public static final int HUD_X = 6;
-        public static final int HUD_Y = 60;
+        public static final int HUD_Y = 80;
 
         private Defaults() {
         }
@@ -58,7 +58,7 @@ public interface WAClientConfig {
         @Override public double effectRenderDistance() { return EFFECT_DISTANCE; }
         @Override public int maxParticlesPerVehicleTick() { return MAX_PARTICLES; }
         @Override public boolean hudEnabled() { return true; }
-        @Override public HudAnchor hudAnchor() { return HudAnchor.TOP_LEFT; }
+        @Override public HudAnchor hudAnchor() { return HudAnchor.TOP_RIGHT; }
         @Override public int hudOffsetX() { return HUD_X; }
         @Override public int hudOffsetY() { return HUD_Y; }
         @Override public boolean debugRender() { return false; }

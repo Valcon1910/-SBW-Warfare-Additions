@@ -87,6 +87,7 @@ public final class TemplateBuilder {
             if (type.startsWith("TRACK")) {
                 JsonArray bones = new JsonArray();
                 bones.add(type.equals("TRACK_LEFT") ? "TrackL" : "TrackR");
+                bones.add(type.equals("TRACK_LEFT") ? "trackMovL*" : "trackMovR*");
                 p.add("hide_bones", bones);
             }
             parts.add(p);

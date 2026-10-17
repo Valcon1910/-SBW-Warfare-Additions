@@ -27,7 +27,17 @@ public final class MovementHandler {
         VehicleParts parts = PartManager.get(vehicle);
         if (parts == null) return;
         rt.preXRot = vehicle.getXRot();
+        rt.preYRot = vehicle.getYRot();
         rt.preRoll = vehicle.getRoll();
+        if (vehicle.isWreck()) return;
+        Modifiers m = PartManager.modifiers(vehicle);
+        if (m == null || !m.anyEffect() || !(m.hasTracks || m.hasWheels)) return;
+        // SBW raises the throttle and applies thrust inside the same travel() call, so a clamp applied only at
+        // RETURN lags one tick behind and lets the vehicle creep. Clamp the carried-over power here as well.
+        float power = vehicle.getPower();
+        float limit = m.immobilized ? 0f : m.powerCap;
+        if (m.propulsionDead && !Float.isNaN(rt.deadPower)) limit = Math.min(limit, rt.deadPower);
+        if (Math.abs(power) > limit) vehicle.setPower(Mth.clamp(power, -limit, limit));
     }
 
     public static void afterTravel(VehicleEntity vehicle) {
@@ -58,13 +68,18 @@ public final class MovementHandler {
             if (m.immobilized) {
                 power = 0f;
                 vehicle.setDeltaRot(0f);
+                // SBW already integrated this tick's steering into the yaw: undo it
+                vehicle.setYRot(rt.preYRot);
                 if (vehicle.onGround()) {
                     Vec3 dm = vehicle.getDeltaMovement();
                     vehicle.setDeltaMovement(dm.x * 0.5, dm.y, dm.z * 0.5);
                 }
             } else {
                 if (m.powerCap < 1f) power = Mth.clamp(power, -m.powerCap, m.powerCap);
-                if (m.steering < 1f) vehicle.setDeltaRot(vehicle.getDeltaRot() * m.steering);
+                if (m.steering < 1f) {
+                    vehicle.setDeltaRot(vehicle.getDeltaRot() * m.steering);
+                    vehicle.setYRot(rt.preYRot + Mth.wrapDegrees(vehicle.getYRot() - rt.preYRot) * m.steering);
+                }
                 if (m.yawPull != 0f && vehicle.onGround()) {
                     double forward = vehicle.getDeltaMovement().dot(vehicle.getViewVector(1f));
                     vehicle.setYRot(vehicle.getYRot() + m.yawPull * (float) forward);

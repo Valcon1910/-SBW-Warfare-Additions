@@ -110,7 +110,10 @@ def tracked(name, data, sbw):
                                   ("WheelRight", "track_right", "TRACK_RIGHT", "TrackR")):
         o = obbs(data, tag)[0]
         s, c = o["Size"], o["Position"]
-        parts.append(part(pid, ptype, c, (s[0] * 2, s[1] * 2, s[2] * 2), "hull", hp, "TRACK", hide_bones=[bone]))
+        # "TrackL" is the track group bone (GeckoLib, SBW 0.8.9-final); SimpleBedrockModel (0.8.9.2) bakes group
+        # bones away, so the individual links are matched by prefix as well
+        parts.append(part(pid, ptype, c, (s[0] * 2, s[1] * 2, s[2] * 2), "hull", hp, "TRACK",
+                          hide_bones=[bone, "trackMov" + bone[-1] + "*"]))
     eng = obbs(data, "MainEngine")[0]
     es, ec = eng["Size"], eng["Position"]
     parts.append(part("engine", "ENGINE", ec, (es[0] * 2, es[1] * 2, es[2] * 2), "hull", hp, armor=5 if hp >= 400 else 0))
