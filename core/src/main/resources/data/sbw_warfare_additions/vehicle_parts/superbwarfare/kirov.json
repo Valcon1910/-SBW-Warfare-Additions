@@ -1,0 +1,208 @@
+{
+  "_comment": "Hand-made component definition for superbwarfare:kirov (SBW 0.8.9.2). Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length; +x is the vehicle's left.",
+  "vehicle": "superbwarfare:kirov",
+  "parts": [
+    {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        14.979,
+        0.003
+      ],
+      "size": [
+        22.626,
+        29.874,
+        63.757
+      ],
+      "max_health": 2000
+    },
+    {
+      "id": "gas_cell_fore",
+      "type": "GAS_CELL",
+      "center": [
+        0,
+        18.667,
+        26.9
+      ],
+      "size": [
+        11.1,
+        11.1,
+        9.94
+      ],
+      "max_health": 480
+    },
+    {
+      "id": "gas_cell_mid",
+      "type": "GAS_CELL",
+      "center": [
+        0,
+        18.667,
+        3.531
+      ],
+      "size": [
+        14.25,
+        14.25,
+        36.8
+      ],
+      "max_health": 800
+    },
+    {
+      "id": "gas_cell_aft",
+      "type": "GAS_CELL",
+      "center": [
+        0,
+        18.667,
+        -20.468
+      ],
+      "size": [
+        9.66,
+        9.66,
+        11.19
+      ],
+      "max_health": 480
+    },
+    {
+      "id": "prop_top",
+      "type": "PROPELLER",
+      "center": [
+        0,
+        29.0,
+        -11.6
+      ],
+      "size": [
+        7.0,
+        7.0,
+        1.6
+      ],
+      "max_health": 240,
+      "hide_bones": [
+        "move_prop1"
+      ]
+    },
+    {
+      "id": "prop_left",
+      "type": "PROPELLER",
+      "center": [
+        9.6,
+        18.667,
+        -11.6
+      ],
+      "size": [
+        7.0,
+        7.0,
+        1.6
+      ],
+      "max_health": 240,
+      "side": "left",
+      "hide_bones": [
+        "move_prop2"
+      ]
+    },
+    {
+      "id": "prop_right",
+      "type": "PROPELLER",
+      "center": [
+        -9.6,
+        18.667,
+        -11.6
+      ],
+      "size": [
+        7.0,
+        7.0,
+        1.6
+      ],
+      "max_health": 240,
+      "side": "right",
+      "hide_bones": [
+        "move_prop3"
+      ]
+    },
+    {
+      "id": "lift_fan_left",
+      "type": "LIFT_FAN",
+      "center": [
+        10.4,
+        20.5,
+        -0.531
+      ],
+      "size": [
+        7.0,
+        1.0,
+        7.0
+      ],
+      "max_health": 240,
+      "side": "left",
+      "hide_bones": [
+        "move_prop4"
+      ]
+    },
+    {
+      "id": "lift_fan_right",
+      "type": "LIFT_FAN",
+      "center": [
+        -10.4,
+        20.5,
+        -0.531
+      ],
+      "size": [
+        7.0,
+        1.0,
+        7.0
+      ],
+      "max_health": 240,
+      "side": "right",
+      "hide_bones": [
+        "move_prop5"
+      ]
+    },
+    {
+      "id": "tail_fins",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        0,
+        18.667,
+        -28.4
+      ],
+      "size": [
+        13.4,
+        13.4,
+        6.4
+      ],
+      "max_health": 320
+    },
+    {
+      "id": "bomb_bay",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        3.0,
+        1.7
+      ],
+      "size": [
+        2.6,
+        2.4,
+        4.0
+      ],
+      "max_health": 240,
+      "weapons": [
+        "Bomb"
+      ]
+    },
+    {
+      "id": "bomb_store",
+      "type": "AMMO_RACK",
+      "center": [
+        0,
+        6.5,
+        -2.0
+      ],
+      "size": [
+        2.6,
+        4.0,
+        6.0
+      ],
+      "max_health": 400
+    }
+  ]
+}

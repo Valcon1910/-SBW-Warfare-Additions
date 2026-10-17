@@ -4,6 +4,8 @@ import com.warfareadditions.core.config.WAConfig;
 import com.warfareadditions.core.damage.DamageModel;
 import com.warfareadditions.core.damage.ModifierCalculator;
 import com.warfareadditions.core.damage.Modifiers;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.warfareadditions.core.definition.DefinitionParser;
 import com.warfareadditions.core.definition.VehicleDefinition;
 import com.warfareadditions.core.math.Obb;
@@ -12,8 +14,12 @@ import com.warfareadditions.core.part.PartType;
 import com.warfareadditions.core.part.VehicleParts;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -161,5 +167,76 @@ class CoreTest {
         }
         assertTrue(cy < minY + 15, "front part is drawn at the top");
         assertTrue(cx < (minX + maxX) / 2, "left part is drawn on the left");
+    }
+
+    static final String AIRSHIP = """
+            {
+              "parts": [
+                {"id": "body", "type": "BODY", "center": [0, 10, 0], "size": [10, 10, 40], "max_health": 1000},
+                {"id": "gas_fore", "type": "GAS_CELL", "center": [0, 10, 10], "size": [10, 10, 20], "max_health": 100},
+                {"id": "gas_aft", "type": "envelope", "center": [0, 10, -10], "size": [10, 10, 20], "max_health": 100},
+                {"id": "prop_left", "type": "PROPELLER", "side": "left", "center": [6, 10, -15], "size": [3, 3, 1], "max_health": 50},
+                {"id": "prop_right", "type": "PROPELLER", "side": "right", "center": [-6, 10, -15], "size": [3, 3, 1], "max_health": 50},
+                {"id": "lift_fan", "type": "LIFT_FAN", "center": [0, 16, 0], "size": [4, 1, 4], "max_health": 50}
+              ]
+            }
+            """;
+
+    @Test
+    void airshipModifiers() {
+        List<String> warnings = new ArrayList<>();
+        VehicleDefinition def = DefinitionParser.parse("superbwarfare:kirov", AIRSHIP, warnings::add);
+        assertNotNull(def);
+        assertTrue(warnings.isEmpty(), warnings.toString());
+        VehicleParts parts = new VehicleParts(def, 1, WAConfig.get());
+        assertEquals(PartType.GAS_CELL, parts.part(2).type(), "ENVELOPE is an alias of GAS_CELL");
+        Modifiers m = new Modifiers();
+        ModifierCalculator.compute(parts, 0, 0, WAConfig.get(), m);
+        assertTrue(m.airship);
+        assertFalse(m.anyEffect());
+
+        parts.damage(def.indexOf("gas_fore"), 1000);
+        ModifierCalculator.compute(parts, 0, 0, WAConfig.get(), m);
+        assertEquals(0.5f, m.buoyancy, 1e-6, "one of two cells left");
+        assertTrue(m.anyEffect());
+
+        parts.damage(def.indexOf("prop_left"), 1000);
+        ModifierCalculator.compute(parts, 0, 0, WAConfig.get(), m);
+        assertTrue(m.airYawPull < 0, "thrust from the right side turns the nose left");
+        assertFalse(m.propulsionDead);
+
+        parts.damage(def.indexOf("lift_fan"), 30); // 20/50: critical
+        parts.damage(def.indexOf("prop_right"), 1000);
+        parts.damage(def.indexOf("gas_aft"), 1000);
+        ModifierCalculator.compute(parts, 0, 0, WAConfig.get(), m);
+        assertEquals(0f, m.airYawPull, 1e-6, "both sides dead: no pull");
+        assertTrue(m.propulsionDead);
+        assertEquals(0f, m.buoyancy, 1e-6);
+        assertTrue(m.fanLift < 1f);
+    }
+
+    /** Every bundled definition parses cleanly, and every part id has a HUD name. */
+    @Test
+    void bundledDefinitionsParse() throws IOException {
+        Path dir = Path.of("src/main/resources/data/sbw_warfare_additions/vehicle_parts/superbwarfare");
+        JsonObject lang = JsonParser.parseString(Files.readString(
+                Path.of("src/main/resources/assets/sbw_warfare_additions/lang/en_us.json"))).getAsJsonObject();
+        List<Path> files;
+        try (Stream<Path> s = Files.list(dir)) {
+            files = s.filter(f -> f.toString().endsWith(".json")).sorted().toList();
+        }
+        assertTrue(files.size() >= 39, "definitions found: " + files.size());
+        for (Path f : files) {
+            List<String> warnings = new ArrayList<>();
+            String name = f.getFileName().toString().replace(".json", "");
+            VehicleDefinition def = DefinitionParser.parse("superbwarfare:" + name, Files.readString(f), warnings::add);
+            assertNotNull(def, name);
+            assertTrue(warnings.isEmpty(), name + ": " + warnings);
+            assertEquals("superbwarfare:" + name, def.vehicleId());
+            for (int i = 0; i < def.parts().size(); i++) {
+                String id = def.parts().get(i).id();
+                assertTrue(lang.has("part.sbw_warfare_additions.id." + id), name + ": no name for part " + id);
+            }
+        }
     }
 }

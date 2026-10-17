@@ -1,0 +1,166 @@
+{
+  "_comment": "Hand-made component definition for superbwarfare:j_16 (SBW 0.8.9.2). Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length; +x is the vehicle's left.",
+  "vehicle": "superbwarfare:j_16",
+  "parts": [
+    {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        2.4,
+        -1.6
+      ],
+      "size": [
+        3.0,
+        2.6,
+        18.5
+      ],
+      "max_health": 175
+    },
+    {
+      "id": "engine_left",
+      "type": "ENGINE",
+      "center": [
+        1.18,
+        1.9,
+        -7.4
+      ],
+      "size": [
+        1.3,
+        1.3,
+        3.0
+      ],
+      "max_health": 52,
+      "side": "left"
+    },
+    {
+      "id": "engine_right",
+      "type": "ENGINE",
+      "center": [
+        -1.18,
+        1.9,
+        -7.4
+      ],
+      "size": [
+        1.3,
+        1.3,
+        3.0
+      ],
+      "max_health": 52,
+      "side": "right"
+    },
+    {
+      "id": "fuel_tank",
+      "type": "FUEL_TANK",
+      "center": [
+        0,
+        2.2,
+        -3.0
+      ],
+      "size": [
+        1.6,
+        1.2,
+        4.0
+      ],
+      "max_health": 42
+    },
+    {
+      "id": "wing_left",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        6.0,
+        2.25,
+        -3.4
+      ],
+      "size": [
+        5.0,
+        0.5,
+        8.0
+      ],
+      "max_health": 28,
+      "side": "left"
+    },
+    {
+      "id": "wing_right",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        -6.0,
+        2.25,
+        -3.4
+      ],
+      "size": [
+        5.0,
+        0.5,
+        8.0
+      ],
+      "max_health": 28,
+      "side": "right"
+    },
+    {
+      "id": "elevator",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        0,
+        1.75,
+        -8.3
+      ],
+      "size": [
+        8.8,
+        0.4,
+        3.0
+      ],
+      "max_health": 21
+    },
+    {
+      "id": "tail_fins",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        0,
+        3.8,
+        -7.0
+      ],
+      "size": [
+        4.6,
+        2.9,
+        2.0
+      ],
+      "max_health": 21
+    },
+    {
+      "id": "cannon",
+      "type": "MAIN_GUN",
+      "center": [
+        0.1,
+        1.4,
+        5.3
+      ],
+      "size": [
+        0.6,
+        0.6,
+        1.6
+      ],
+      "max_health": 35,
+      "weapons": [
+        "Cannon"
+      ]
+    },
+    {
+      "id": "missile_pylons",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        1.1,
+        0
+      ],
+      "size": [
+        11.0,
+        0.8,
+        2.0
+      ],
+      "max_health": 35,
+      "weapons": [
+        "Missile"
+      ]
+    }
+  ]
+}
