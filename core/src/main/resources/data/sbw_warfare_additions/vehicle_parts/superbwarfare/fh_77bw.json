@@ -1,0 +1,240 @@
+{
+  "_comment": "Hand-made component definition for superbwarfare:fh_77bw (SBW 0.8.9.2). Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length; +x is the vehicle's left.",
+  "vehicle": "superbwarfare:fh_77bw",
+  "parts": [
+    {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0,
+        2.656,
+        1.0
+      ],
+      "size": [
+        4.625,
+        3.438,
+        16.625
+      ],
+      "max_health": 225
+    },
+    {
+      "id": "wheel_left_0",
+      "type": "WHEEL",
+      "center": [
+        1.812,
+        0.969,
+        5.723
+      ],
+      "size": [
+        1.062,
+        1.938,
+        1.938
+      ],
+      "max_health": 36,
+      "side": "left",
+      "axle": 0,
+      "hide_bones": [
+        "wheelL0Turn"
+      ]
+    },
+    {
+      "id": "wheel_left_1",
+      "type": "WHEEL",
+      "center": [
+        1.812,
+        0.969,
+        -2.574
+      ],
+      "size": [
+        1.062,
+        1.938,
+        1.938
+      ],
+      "max_health": 36,
+      "side": "left",
+      "axle": 1,
+      "hide_bones": [
+        "wheelL1"
+      ]
+    },
+    {
+      "id": "wheel_left_2",
+      "type": "WHEEL",
+      "center": [
+        1.812,
+        0.969,
+        -4.637
+      ],
+      "size": [
+        1.062,
+        1.938,
+        1.938
+      ],
+      "max_health": 36,
+      "side": "left",
+      "axle": 2,
+      "hide_bones": [
+        "wheelL2"
+      ]
+    },
+    {
+      "id": "wheel_right_0",
+      "type": "WHEEL",
+      "center": [
+        -1.812,
+        0.969,
+        5.723
+      ],
+      "size": [
+        1.062,
+        1.938,
+        1.938
+      ],
+      "max_health": 36,
+      "side": "right",
+      "axle": 0,
+      "hide_bones": [
+        "wheelR0Turn"
+      ]
+    },
+    {
+      "id": "wheel_right_1",
+      "type": "WHEEL",
+      "center": [
+        -1.812,
+        0.969,
+        -2.574
+      ],
+      "size": [
+        1.062,
+        1.938,
+        1.938
+      ],
+      "max_health": 36,
+      "side": "right",
+      "axle": 1,
+      "hide_bones": [
+        "wheelR1"
+      ]
+    },
+    {
+      "id": "wheel_right_2",
+      "type": "WHEEL",
+      "center": [
+        -1.812,
+        0.969,
+        -4.637
+      ],
+      "size": [
+        1.062,
+        1.938,
+        1.938
+      ],
+      "max_health": 36,
+      "side": "right",
+      "axle": 2,
+      "hide_bones": [
+        "wheelR2"
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "ENGINE",
+      "center": [
+        0,
+        1.881,
+        8.512
+      ],
+      "size": [
+        3.237,
+        0.8,
+        1.2
+      ],
+      "max_health": 90
+    },
+    {
+      "id": "fuel_tank",
+      "type": "FUEL_TANK",
+      "center": [
+        0.6,
+        0.9,
+        -1.0
+      ],
+      "size": [
+        0.7,
+        0.5,
+        1.0
+      ],
+      "max_health": 54
+    },
+    {
+      "id": "turret_ring",
+      "type": "TURRET_RING",
+      "center": [
+        0,
+        0.2,
+        0
+      ],
+      "size": [
+        2.4,
+        0.5,
+        2.4
+      ],
+      "attached_to": "turret",
+      "max_health": 90
+    },
+    {
+      "id": "main_gun",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        0.562,
+        6.4
+      ],
+      "size": [
+        0.5,
+        0.5,
+        5.6
+      ],
+      "attached_to": "gun",
+      "max_health": 54,
+      "weapons": [
+        "Main"
+      ]
+    },
+    {
+      "id": "ammo_rack",
+      "type": "AMMO_RACK",
+      "center": [
+        0,
+        1.1,
+        -1.9
+      ],
+      "size": [
+        3.0,
+        1.4,
+        1.4
+      ],
+      "attached_to": "gun",
+      "max_health": 68
+    },
+    {
+      "id": "machine_gun",
+      "type": "MAIN_GUN",
+      "center": [
+        0.74,
+        4.8,
+        4.652
+      ],
+      "size": [
+        0.8,
+        0.6,
+        1.4
+      ],
+      "max_health": 27,
+      "weapons": [
+        "MachineGun"
+      ]
+    }
+  ]
+}
