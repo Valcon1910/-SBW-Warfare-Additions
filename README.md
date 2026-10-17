@@ -93,10 +93,16 @@ SBW removes on death, gets a small puff. Tuned in the `airship_crash` config sec
 |---|---|
 | Sparks + metallic clank | a part is hit |
 | Light / heavy smoke | the part is DAMAGED / CRITICAL (never on tracks) |
-| Fire, embers, crackle | the part is burning |
+| SBW fire + crackle | the part is burning |
+| Small explosion (SBW's own particles, sound and shake; no damage) | the part is destroyed: mini for guns, turret rings, rotors and propellers, small for engines and fuel tanks, medium for ammo racks, one size up for large parts; none for tracks, wheels, gas cells, control surfaces or the body |
 | Debris burst + break sound | the part is destroyed (track snap, rotor spin-down, …) |
 | SBW wreck fire + smoke | while any part except a track is destroyed (the fire SBW shows on a dying vehicle) |
 | Track / wheel removed from the model | while the part is destroyed (`hide_bones`) |
+| Tiny sparks under the bare road wheels | a track is destroyed and the vehicle moves on the ground |
+| SBW fire on every hitbox | the vehicle is a wreck: fire and smoke all over each of its hitboxes |
+
+Every fire is SBW's own fire cloud, sized to the part that burns: a gun mount gets a small, short flame, an engine deck
+a large one that rises faster, and fuel and ammunition burn a little bigger.
 
 Effects are driven by the synced part state, so every player in range sees them. They are distance-culled
 (`effect_render_distance`), scaled by the vanilla *Particles* setting and `effect_intensity`, and limited to
@@ -104,10 +110,12 @@ Effects are driven by the synced part state, so every player in range sees them.
 
 ### HUD
 
-**Damage display.** Every vehicle is shown as its own model seen from straight above, drawn by SBW's renderer, so it
-looks exactly like the vehicle (destroyed tracks are missing here too). The hull always points up and the zoom is fixed
-per vehicle, so the picture stays steady while you turn; only the turret turns. Healthy parts are not marked; a damaged
-part is tinted yellow, then orange and red as it loses health, dark when destroyed and blinking orange while burning.
+**Damage display.** Every vehicle is drawn from straight above in thin green lines: the outline of its own model (read from
+SBW's model file), with the turret and barrel outlined separately and turning with the turret, so you see exactly
+which vehicle it is and where the gun points. Destroyed tracks disappear from it too. The hull always points up and the
+zoom is fixed per vehicle, so the picture stays steady while you turn; only the turret turns. Healthy parts are only
+outlined; a damaged part is filled yellow, then orange and red as it loses health, black when destroyed and blinking
+orange while burning.
 The display is shown in the part panel, and in SBW's land vehicle gunner view it replaces SBW's generic tank icon (same
 place, turret direction up). Vehicles without a part definition get one too, tinted by SBW's built-in part health.
 
@@ -125,9 +133,9 @@ client config option `debug_render` draws every part's hitbox in the world, colo
 
 - **SBW Repair Tool**: each hit repairs a part, 5 % of its max health per hit. It picks the part under your
   crosshair, otherwise the most urgent one (destroyed parts first).
-- **Tank Track** (new item): a destroyed track can only be fixed by fitting a new one. Hold right-click on the vehicle
-  for 5 seconds, looking at the broken track; it comes back at full health. Recipe: 6 iron ingots around a row of 3
-  chains (`III` / `CCC` / `III`). Damaged (not destroyed) tracks are repaired with the SBW Repair Tool or the kit.
+- **SBW Track** (SBW's own item): a destroyed track can only be fixed by fitting a new one. Stand next to the vehicle
+  (don't get in), look at the broken track and hold right-click with a Track for 5 seconds; it comes back at full
+  health and one Track is used up. Damaged (not destroyed) tracks are repaired with the SBW Repair Tool or the kit.
 - **Field Repair Kit** (new item): hold right-click on a vehicle for 3 seconds. Every damaged part gets 50 % of its max
   health back. Recipe (makes 2):
 

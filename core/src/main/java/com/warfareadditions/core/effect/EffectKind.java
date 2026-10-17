@@ -10,12 +10,12 @@ public enum EffectKind {
     SMOKE_COLUMN,
     /** Metal sparks. */
     SPARK,
-    /** Flames of a burning part. */
-    FLAME,
-    /** SBW's low-health fire clouds (red core plus orange flame) on a destroyed part. */
+    /** A burning part: SBW's fire clouds, sized to the part (see {@link FireScale}). */
+    FIRE,
+    /** SBW's low-health fire clouds (red core plus orange flame) on a destroyed part, sized to the part. */
     WRECK_FIRE,
-    /** Lava-style embers thrown up by a fire. */
-    EMBER,
+    /** Tiny sparks where the bare road wheels of a destroyed track grind on the ground. */
+    WHEEL_SPARK,
     /** Dark oil drips from a leaking fuel tank. */
     OIL_DRIP
 }

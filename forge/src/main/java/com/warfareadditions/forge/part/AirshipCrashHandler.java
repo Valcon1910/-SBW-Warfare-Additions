@@ -1,9 +1,13 @@
 package com.warfareadditions.forge.part;
 
+import com.atsuishio.superbwarfare.client.particle.CustomCloudOption;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.tools.OBB;
 import com.warfareadditions.core.config.WAConfig;
 import com.warfareadditions.core.effect.AirshipCrash;
+import com.warfareadditions.core.effect.FireScale;
+import com.warfareadditions.core.math.Obb;
+import com.warfareadditions.core.part.PartType;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -29,6 +33,7 @@ public final class AirshipCrashHandler {
     private static final String TAG_IMPACT = "wa_airship_impact";
     /** Players this far away still see the trail (the Kirov is huge and is watched from afar). */
     private static final double TRAIL_RANGE_SQR = 512.0 * 512.0;
+    private static final Obb BOX = new Obb();
 
     private AirshipCrashHandler() {
     }
@@ -167,14 +172,30 @@ public final class AirshipCrashHandler {
             emit(level, player, ParticleTypes.LARGE_SMOKE, a, 4, 1.2, 0.03);
             emit(level, player, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, b, 1, 0.8, 0.01);
             if (fire) {
-                emit(level, player, ParticleTypes.FLAME, a, 6, 1.0, 0.02);
-                emit(level, player, ParticleTypes.LAVA, b, 1, 0.8, 0.0);
+                // SBW's fire clouds, sized to the burning hull box
+                float scale = FireScale.of(hullBox(vehicle, t), PartType.BODY);
+                emit(level, player, new CustomCloudOption(1.0f, 0.1f, 0.0f, FireScale.lifetime(scale, 240), FireScale.size(scale, 2.5f), -0.07f, true, true),
+                        a, 2, 1.0, 0.02);
+                emit(level, player, new CustomCloudOption(1.0f, 0.35f, 0.0f, FireScale.lifetime(scale, 80), FireScale.size(scale, 1.5f), -0.07f, false, true),
+                        b, 2, 0.8, 0.02);
             }
         }
     }
 
     private static void emit(ServerLevel level, ServerPlayer player, ParticleOptions type, Vec3 p, int count, double spread, double speed) {
         level.sendParticles(player, type, true, p.x, p.y, p.z, count, spread, spread, spread, speed);
+    }
+
+    /** One of SBW's hull boxes (the same one {@link #hullPoint} picks), or an empty box. Server thread scratch. */
+    private static Obb hullBox(VehicleEntity vehicle, int n) {
+        List<OBB> obbs = vehicle.getOBBs();
+        int i = AirshipCrash.spreadIndex(n, obbs == null ? 0 : obbs.size());
+        if (i < 0) {
+            float half = vehicle.getBbWidth() / 2f;
+            return BOX.setAxisAligned(0, 0, 0, half, vehicle.getBbHeight() / 2f, half);
+        }
+        PartGeometry.toObb(obbs.get(i), BOX);
+        return BOX;
     }
 
     /** Centre of one of SBW's hull boxes (world space), or the bounding box centre for vehicles without any. */

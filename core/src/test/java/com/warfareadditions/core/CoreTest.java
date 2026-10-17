@@ -12,6 +12,7 @@ import com.warfareadditions.core.effect.AirshipCrash;
 import com.warfareadditions.core.math.Obb;
 import com.warfareadditions.core.part.PartState;
 import com.warfareadditions.core.part.PartType;
+import com.warfareadditions.core.part.TrackFitting;
 import com.warfareadditions.core.part.VehicleParts;
 import org.junit.jupiter.api.Test;
 
@@ -184,9 +185,22 @@ class CoreTest {
         for (int i = 0; i < 4; i++) minX = Math.min(minX, plan.x(i));
         assertEquals(-(2 * c + 0.25 * s), minX, 1e-4);
 
-        assertEquals(0, com.warfareadditions.core.effect.PlanView.tint(1f, com.warfareadditions.core.part.PartState.HEALTHY, false, true),
+        assertEquals(0, com.warfareadditions.core.effect.PlanRaster.fill(1f, com.warfareadditions.core.part.PartState.HEALTHY, false, true),
                 "healthy parts are not tinted");
-        assertTrue(com.warfareadditions.core.effect.PlanView.tint(0f, com.warfareadditions.core.part.PartState.DESTROYED, false, true) != 0);
+        assertTrue(com.warfareadditions.core.effect.PlanRaster.fill(0f, com.warfareadditions.core.part.PartState.DESTROYED, false, true) != 0);
+        assertEquals(com.warfareadditions.core.effect.PlanRaster.DESTROYED_FILL,
+                com.warfareadditions.core.effect.PlanRaster.fill(0f, com.warfareadditions.core.part.PartState.DESTROYED, true, true),
+                "destroyed parts stay solid black while burning");
+    }
+
+    @Test
+    void oneBarrelOfAWeapon() {
+        Modifiers m = new Modifiers();
+        m.disabledBarrels.add("Cannon#1");
+        assertEquals("Cannon", Modifiers.weaponName("Cannon#1"));
+        assertTrue(m.barrelDisabled("Cannon", 1));
+        assertFalse(m.barrelDisabled("Cannon", 0));
+        assertFalse(m.weaponDisabled("Cannon"), "the other barrel still fires");
     }
 
     static final String AIRSHIP = """
@@ -303,5 +317,113 @@ class CoreTest {
         assertEquals(AirshipCrash.side(42), AirshipCrash.side(42));
         assertEquals(-1, AirshipCrash.spreadIndex(3, 0));
         for (int n = 0; n < 50; n++) assertTrue(AirshipCrash.spreadIndex(n, 5) < 5);
+    }
+
+    @Test
+    void trackFittingNeedsFiveSecondsOfHolding() {
+        TrackFitting fitting = new TrackFitting();
+        java.util.UUID player = java.util.UUID.randomUUID();
+        // Right-click held on an entity repeats every 4 ticks
+        int held = 0;
+        for (long t = 0; t <= 96; t += 4) held = fitting.advance(player, 7, 1, t);
+        assertEquals(96, held);
+        assertEquals(TrackFitting.FIT_TICKS, fitting.advance(player, 7, 1, 100), "done after 5 s");
+        assertEquals(0, fitting.advance(player, 7, 1, 104), "a new session starts after fitting");
+        // Letting go, or switching track or vehicle, starts over
+        fitting.advance(player, 7, 1, 120);
+        assertEquals(0, fitting.advance(player, 7, 1, 140));
+        assertEquals(0, fitting.advance(player, 7, 2, 144));
+        assertEquals(0, fitting.advance(player, 8, 2, 148));
+        assertEquals(4, fitting.advance(player, 8, 2, 152));
+    }
+
+    @Test
+    void planRasterTracesTheVehicleInGreenLines() {
+        com.warfareadditions.core.effect.PlanView plan = new com.warfareadditions.core.effect.PlanView();
+        com.warfareadditions.core.effect.PlanRaster raster = new com.warfareadditions.core.effect.PlanRaster();
+        // 10 px per block, hull 4 wide and 8 long; a destroyed part on the vehicle's left front
+        raster.begin(60, 100, 10f, 0f, 0f, 0);
+        plan.begin(0, 0, 0);
+        plan.footprint(new Obb().setAxisAligned(0, 1, 0, 2, 1, 4), null);
+        raster.addHull(plan);
+        plan.footprint(new Obb().setAxisAligned(1, 1, 2, 0.5, 0.5, 1), null);
+        raster.addPart(plan, com.warfareadditions.core.effect.PlanRaster.fill(0f, PartState.DESTROYED, false, false));
+        raster.compose();
+        assertEquals(com.warfareadditions.core.effect.PlanRaster.HULL_LINE, raster.color(10, 50), "left edge of the hull is a green line");
+        assertEquals(com.warfareadditions.core.effect.PlanRaster.HULL_LINE, raster.color(49, 50), "right edge too");
+        assertEquals(0, raster.color(30, 50), "inside the hull stays clear");
+        assertEquals(0, raster.color(5, 50), "outside too");
+        // The part sits left (+x) and forward (+z): left and up on screen, outlined, filled black
+        assertEquals(com.warfareadditions.core.effect.PlanRaster.PART_LINE, raster.color(15, 20));
+        assertEquals(com.warfareadditions.core.effect.PlanRaster.DESTROYED_FILL, raster.color(20, 30));
+    }
+
+    @Test
+    void partEffectsScaleWithThePart() {
+        Obb gun = new Obb().setAxisAligned(0, 0, 0, 0.3, 0.3, 1.5);
+        Obb deck = new Obb().setAxisAligned(0, 0, 0, 1.5, 0.5, 1.5);
+        assertTrue(com.warfareadditions.core.effect.FireScale.of(gun, PartType.MAIN_GUN)
+                < com.warfareadditions.core.effect.FireScale.of(deck, PartType.ENGINE), "a big engine burns bigger than a gun");
+        assertEquals(com.warfareadditions.core.effect.PartExplosion.NONE, com.warfareadditions.core.effect.PartExplosion.tier(PartType.TRACK_LEFT, deck));
+        assertEquals(com.warfareadditions.core.effect.PartExplosion.NONE, com.warfareadditions.core.effect.PartExplosion.tier(PartType.WHEEL, gun));
+        assertEquals(com.warfareadditions.core.effect.PartExplosion.MINI, com.warfareadditions.core.effect.PartExplosion.tier(PartType.MAIN_GUN, gun));
+        assertEquals(com.warfareadditions.core.effect.PartExplosion.SMALL, com.warfareadditions.core.effect.PartExplosion.tier(PartType.ENGINE, deck));
+        assertEquals(com.warfareadditions.core.effect.PartExplosion.MEDIUM,
+                com.warfareadditions.core.effect.PartExplosion.tier(PartType.FUEL_TANK, new Obb().setAxisAligned(0, 0, 0, 2, 1, 2)), "large parts blow harder");
+    }
+
+    @Test
+    void wreckFireAnywhereInTheBox() {
+        Obb box = new Obb().setAxisAligned(0, 1, 0, 2, 1, 4);
+        java.util.SplittableRandom random = new java.util.SplittableRandom(3);
+        double[] p = new double[3];
+        for (int k = 0; k < 200; k++) {
+            com.warfareadditions.core.effect.WreckFire.point(box, random, p);
+            assertTrue(box.contains(p[0], p[1], p[2]));
+        }
+    }
+
+    @Test
+    void destroyedTrackSparksOnlyWhileMoving() {
+        VehicleParts parts = tank();
+        parts.damage(0, parts.maxHealth(0));
+        com.warfareadditions.core.effect.EmissionBuffer buffer = new com.warfareadditions.core.effect.EmissionBuffer(64);
+        java.util.SplittableRandom random = new java.util.SplittableRandom(1);
+        int sparks = 0;
+        for (int t = 0; t < 50; t++) {
+            com.warfareadditions.core.effect.EffectPlanner.plan(parts, 1.0, 64, false, 0.0, random, buffer);
+            for (int k = 0; k < buffer.size(); k++) assertNotEquals(com.warfareadditions.core.effect.EffectKind.WHEEL_SPARK, buffer.kind(k));
+            com.warfareadditions.core.effect.EffectPlanner.plan(parts, 1.0, 64, false, 0.3, random, buffer);
+            for (int k = 0; k < buffer.size(); k++) {
+                if (buffer.kind(k) == com.warfareadditions.core.effect.EffectKind.WHEEL_SPARK) {
+                    sparks++;
+                    assertEquals(-1f, buffer.localY(k), "from the bottom of the track");
+                }
+                assertNotEquals(com.warfareadditions.core.effect.EffectKind.WRECK_FIRE, buffer.kind(k), "a track never burns");
+            }
+        }
+        assertTrue(sparks > 0);
+    }
+
+    @Test
+    void modelShapeReadsCubesAndTurret() {
+        String geo = """
+                {"minecraft:geometry": [{"bones": [
+                  {"name": "root", "pivot": [0, 0, 0]},
+                  {"name": "hull", "parent": "root", "pivot": [0, 0, 0], "cubes": [{"origin": [-16, 0, -32], "size": [32, 16, 64]}]},
+                  {"name": "turret", "parent": "root", "pivot": [0, 16, 8], "cubes": [{"origin": [-8, 16, 0], "size": [16, 8, 16]}]},
+                  {"name": "barrel", "parent": "turret", "pivot": [0, 20, 0], "cubes": [{"origin": [-1, 19, -48], "size": [2, 2, 48]}]},
+                  {"name": "body_dogTag_8x8", "parent": "root", "cubes": [{"origin": [0, 0, 0], "size": [8, 8, 1]}]}
+                ]}]}
+                """;
+        com.warfareadditions.core.effect.ModelShape shape = com.warfareadditions.core.effect.ModelShape.parse(JsonParser.parseString(geo));
+        assertEquals(3, shape.cubes().size(), "dog tags are left out");
+        assertTrue(shape.hasTurret());
+        assertEquals(-0.5, shape.pivotZ(), 1e-9, "model z points backwards");
+        com.warfareadditions.core.effect.ModelShape.Cube barrel = shape.cubes().get(2);
+        assertTrue(barrel.turret());
+        double maxZ = -99;
+        for (double z : barrel.zs()) maxZ = Math.max(maxZ, z);
+        assertEquals(3.0, maxZ, 1e-9, "the barrel points forward (+z)");
     }
 }

@@ -75,13 +75,13 @@
       "id": "turret_ring",
       "type": "TURRET_RING",
       "center": [
-        0,
-        0.485,
+        0.0,
+        0.119,
         -0.875
       ],
       "size": [
         4.126,
-        1.125,
+        0.394,
         6.125
       ],
       "attached_to": "turret",
@@ -92,16 +92,16 @@
       "id": "main_gun",
       "type": "MAIN_GUN",
       "center": [
-        0,
-        0.13,
-        2.585
+        0.0,
+        0.655,
+        1.183
       ],
       "size": [
-        0.35,
-        0.35,
-        3.76
+        4.126,
+        0.784,
+        10.241
       ],
-      "attached_to": "gun",
+      "attached_to": "turret",
       "max_health": 60,
       "weapons": [
         "Cannon"
