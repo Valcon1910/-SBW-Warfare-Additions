@@ -41,10 +41,12 @@ The thresholds can be changed in the server config.
 | `WHEEL` | speed loss, steering pull | more speed loss; all wheels on one side destroyed: immobilized. Wheel bones can be hidden |
 | `MAIN_ROTOR` | lift loss | rotor spin-down, the helicopter descends with a capped sink speed (a hard but survivable crash) |
 | `TAIL_ROTOR` | yaw drift | uncontrollable spin |
-| `PROPELLER` | thrust loss | no thrust; the propeller stops turning |
+| `PROPELLER` | thrust loss; with a `side`, uneven thrust turns the vehicle toward the weaker side | no thrust; the propeller stops turning |
 | `TURRET_RING` | slower traverse (×0.6 / ×0.35) | **turret jammed**: no traverse, no elevation, gunner gun mounts frozen too |
 | `MAIN_GUN` | spread | **the listed weapons can't fire**; every other weapon (coax MG, missiles, …) keeps working |
-| `CONTROL_SURFACE` | pitch/roll authority loss | very little authority |
+| `CONTROL_SURFACE` | pitch/roll authority loss (airships: turning too) | very little authority |
+| `GAS_CELL` | airship climbs slower and slowly sinks | every cell gone: the airship sinks with a capped speed (a hard but survivable landing) |
+| `LIFT_FAN` | airship climb rate loss | no lift from this fan |
 | `FUEL_TANK` *(off by default)* | — | fire |
 | `AMMO_RACK` *(off by default)* | — | fire; optional detonation chance |
 
@@ -77,6 +79,14 @@ Fire comes from destroyed engines (and fuel tanks or ammo racks when enabled). I
 per burning part and sets entities touching the burning part alight. It lasts until the part is repaired or the vehicle
 is in water. Rain can also put it out (`rain_extinguishes`).
 
+### Airship crash (SBW 0.8.9.2)
+
+An airship (Kirov, Happiest Ghast) destroyed in the air doesn't just sink. A chain of blasts runs along its hull, it
+shudders, then pitches nose down and dives with a fire and smoke trail. On impact, SBW's own death explosion goes off
+along with a few fireballs, and the airship is removed and drops its wreckage loot. The wreck takes no damage while it
+falls, so the dive always plays out. Airships destroyed on the ground explode the normal SBW way. The Air Sheep, which
+SBW removes on death, gets a small puff. Tuned in the `airship_crash` config section.
+
 ### Effects (client side)
 
 | Effect | When |
@@ -94,12 +104,12 @@ Effects are driven by the synced part state, so every player in range sees them.
 
 ### HUD
 
-**Damage display.** Every vehicle gets a top-down plan drawn from its own geometry. SBW's hitboxes for the hull,
-turret, tracks/wheels and engines give the shape; our parts add the guns, rotors and propellers. Each piece is coloured
-like SBW's HUD: the vehicle's HUD colour fading to red as health drops, dark when destroyed, blinking orange while
-burning. Every edge is straight and pixel-aligned. The plan is shown in the part panel, and in SBW's land vehicle
-gunner view it replaces SBW's generic tank icon (same place, turret direction up). Vehicles without a part definition
-get a plan too, coloured by SBW's built-in part health.
+**Damage display.** Every vehicle is shown as its own model seen from straight above, drawn by SBW's renderer, so it
+looks exactly like the vehicle (destroyed tracks are missing here too). The hull always points up and the zoom is fixed
+per vehicle, so the picture stays steady while you turn; only the turret turns. Healthy parts are not marked; a damaged
+part is tinted yellow, then orange and red as it loses health, dark when destroyed and blinking orange while burning.
+The display is shown in the part panel, and in SBW's land vehicle gunner view it replaces SBW's generic tank icon (same
+place, turret direction up). Vehicles without a part definition get one too, tinted by SBW's built-in part health.
 
 While driving or gunning, a compact panel lists every part with a health bar coloured by state. Destroyed parts are
 greyed out; burning parts blink orange and are marked `!`. It is anchored to the top-right corner by default, clear of SBW's own HUD. Corner and
@@ -182,6 +192,11 @@ Synced to clients, so both sides simulate movement with the same values.
 | `repair.field_repair_destroyed` | true | |
 | `repair.repair_tool_part_fraction` | 0.05 | per SBW Repair Tool hit |
 | `repair.repaired_destroyed_min_fraction` | 0.3 | |
+| `airship_crash.airship_crash_enabled` | true | crash sequence for airships destroyed in the air |
+| `airship_crash.airship_crash_blasts` | 4 | mid-air blasts along the hull |
+| `airship_crash.airship_crash_blast_radius` / `airship_crash_blast_damage` | 6.0 / 30.0 | each mid-air blast and impact fireball; never breaks blocks |
+| `airship_crash.airship_crash_dive_angle` | 40 | nose-down angle of the dive (degrees) |
+| `airship_crash.airship_crash_remove_on_impact` | true | false: leave SBW's wreck after the impact |
 
 ### Client: `config/sbw_warfare_additions-client.toml`
 
@@ -196,6 +211,8 @@ On NeoForge this can also be edited in-game via *Mods → [SBW] Warfare Addition
 | `hud.hud_enabled` | true | |
 | `hud.hud_anchor` | `TOP_RIGHT` | `TOP_LEFT`, `TOP_RIGHT`, `BOTTOM_LEFT`, `BOTTOM_RIGHT` |
 | `hud.hud_offset_x` / `hud_offset_y` | 6 / 80 | pixels from the anchor corner |
+| `hud.damage_display_size` | 144 | height of the damage display in the panel, in pixels; 0 hides it |
+| `hud.gunner_damage_display_size` | 64 | size of the damage display in SBW's gunner view; 0 hides it |
 | `debug.debug_render` | false | also toggled by the keybind |
 
 ---
@@ -209,7 +226,8 @@ data/sbw_warfare_additions/vehicle_parts/<vehicle namespace>/<vehicle path>.json
 ```
 
 For example, `superbwarfare:m_1a_2` uses `data/sbw_warfare_additions/vehicle_parts/superbwarfare/m_1a_2.json`. The mod
-ships defaults for every base SBW vehicle in `core/src/main/resources/data/...`. A datapack (or another mod) can override
+ships defaults for every base SBW vehicle in `core/src/main/resources/data/...`, including the SBW 0.8.9.2 additions
+(Kirov, AC-130H, J-16, FH-77BW, Happiest Ghast, Air Sheep; on 0.8.9-final their files are skipped with a warning). A datapack (or another mod) can override
 one by providing a file at the same path, or add one for a vehicle from another addon. `/reload` re-reads them, rebinds
 live vehicles and syncs the new definitions to every client. Damage already done is kept per part id.
 
