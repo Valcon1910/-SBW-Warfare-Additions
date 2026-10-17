@@ -3,6 +3,7 @@ package com.warfareadditions.forge.part;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.warfareadditions.core.damage.Modifiers;
 import com.warfareadditions.core.part.VehicleParts;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -197,7 +198,7 @@ public final class MovementHandler {
         if (m.airship) capLift(vehicle, m);
 
         // --- airships: a lost lift fan makes the airship sink fairly fast; climbing on the remaining fan holds it
-        // up but tilts it twice as hard. One side's fans gone tilts the hull toward that side and turns it.
+        // up but tilts it harder. One side's fans gone tilts the hull toward that side and turns it.
         boolean climbing = m.fanSinking && climbInput(vehicle) > 0f;
         if (m.fanSinking && !climbing && !vehicle.onGround()) {
             // Nose dive that gets steeper and faster the longer it lasts
@@ -210,18 +211,13 @@ public final class MovementHandler {
         } else if (m.fanSinking && vehicle.onGround() && rt.fanDiveTicks > FAN_DIVE_ARM) {
             // Hit the ground in a dive: blow up
             rt.fanDiveTicks = 0;
-            if (!vehicle.level().isClientSide() && !vehicle.getSympatheticDetonated()) {
-                vehicle.setSympatheticDetonated(true);
-                vehicle.vehicleExplosion(vehicle.computed().getDestroyInfo());
-                vehicle.ejectPassengers();
-                vehicle.setHealth(0f);
-            }
+            if (vehicle.level() instanceof ServerLevel level) AirshipCrashHandler.destroyOnImpact(vehicle, level);
         } else {
             rt.fanDiveTicks = climbing ? Math.max(0, rt.fanDiveTicks - 2) : 0;
         }
         if (m.fanRoll != 0f && !vehicle.onGround()) {
             float roll = vehicle.getRoll();
-            float target = climbing ? m.fanRoll * 2f : m.fanRoll;
+            float target = climbing ? m.fanRoll * 1.5f : m.fanRoll;
             vehicle.setZRot(roll + Mth.clamp(target - roll, -1.5f, 1.5f));
             vehicle.setYRot(vehicle.getYRot() + m.fanYaw);
         }

@@ -70,13 +70,7 @@ public final class AirshipCrashHandler {
                 if (vehicle.onGround() || vehicle.isInWater() || vehicle.isInLava() || vehicle.horizontalCollision
                         || t >= AirshipCrash.MAX_FALL_TICKS) {
                     if (cfg.airshipCrashRemoveOnImpact()) {
-                        // Destroy the airship first, then let the explosions go off where it hit
-                        rt.crashRemoved = true;
-                        vehicle.generateWreckageLoot();
-                        vehicle.discard();
-                        impact(vehicle);
-                        for (int i = 0; i < AirshipCrash.IMPACT_BLASTS; i++) blast(vehicle, 100 + i, cfg);
-                        trail(vehicle, level, t, false);
+                        destroyOnImpact(vehicle, level);
                         return;
                     }
                     impact(vehicle);
@@ -100,6 +94,18 @@ public final class AirshipCrashHandler {
             data.putInt(TAG_TICK, rt.crashTick);
             data.putInt(TAG_IMPACT, rt.impactTick);
         }
+    }
+
+    /** Ground impact: destroy the airship first, then let the explosions go off where it hit. */
+    public static void destroyOnImpact(VehicleEntity vehicle, ServerLevel level) {
+        if (vehicle.isRemoved()) return;
+        WAConfig cfg = WAConfig.get();
+        PartManager.runtime(vehicle).crashRemoved = true;
+        vehicle.generateWreckageLoot();
+        vehicle.discard();
+        impact(vehicle);
+        for (int i = 0; i < AirshipCrash.IMPACT_BLASTS; i++) blast(vehicle, 100 + i, cfg);
+        trail(vehicle, level, 0, false);
     }
 
     /** Small puff for airships SBW removes outright on death ({@code NoWreck}, e.g. the Air Sheep). */
