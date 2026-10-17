@@ -73,12 +73,29 @@ public final class Modifiers {
     public boolean allWeaponsDisabled;
     /** Weapons that get {@link #gunSpread}. Empty + spread > 0 = all weapons. */
     public final List<String> spreadWeapons = new ArrayList<>();
+    /**
+     * One barrel of a multi-barrel weapon that cannot fire, from a weapon entry {@code "Name#i"} (i = SBW shoot
+     * position index): the weapon keeps firing from its other barrels.
+     */
+    public final List<String> disabledBarrels = new ArrayList<>();
+
+    /** Weapon name without a {@code #barrel} suffix. */
+    public static String weaponName(String entry) {
+        int i = entry.indexOf('#');
+        return i < 0 ? entry : entry.substring(0, i);
+    }
+
+    /** Whether barrel (shoot position) {@code index} of {@code weapon} is destroyed. */
+    public boolean barrelDisabled(String weapon, int index) {
+        return weapon != null && disabledBarrels.contains(weapon + "#" + index);
+    }
 
     public boolean anyEffect() {
         return powerDamping < 1f || propulsionDead || sputter || immobilized || powerCap < 1f || steering < 1f
                 || yawPull != 0f || lift < 1f || tailYawDrift != 0f || controlAuthority < 1f || airYawPull != 0f
                 || buoyancy < 1f || fanLift < 1f || fansDestroyed || fanRoll != 0f
-                || turretTraverse < 1f || gunSpread > 0f || !disabledWeapons.isEmpty() || allWeaponsDisabled;
+                || turretTraverse < 1f || gunSpread > 0f || !disabledWeapons.isEmpty() || allWeaponsDisabled
+                || !disabledBarrels.isEmpty();
     }
 
     public boolean weaponDisabled(String weapon) {
@@ -127,5 +144,6 @@ public final class Modifiers {
         disabledWeapons.clear();
         allWeaponsDisabled = false;
         spreadWeapons.clear();
+        disabledBarrels.clear();
     }
 }
