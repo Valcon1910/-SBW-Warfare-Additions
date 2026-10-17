@@ -41,10 +41,12 @@ The thresholds can be changed in the server config.
 | `WHEEL` | speed loss, steering pull | more speed loss; all wheels on one side destroyed: immobilized. Wheel bones can be hidden |
 | `MAIN_ROTOR` | lift loss | rotor spin-down, the helicopter descends with a capped sink speed (a hard but survivable crash) |
 | `TAIL_ROTOR` | yaw drift | uncontrollable spin |
-| `PROPELLER` | thrust loss | no thrust; the propeller stops turning |
+| `PROPELLER` | thrust loss; with a `side`, uneven thrust turns the vehicle toward the weaker side | no thrust; the propeller stops turning |
 | `TURRET_RING` | slower traverse (×0.6 / ×0.35) | **turret jammed**: no traverse, no elevation, gunner gun mounts frozen too |
 | `MAIN_GUN` | spread | **the listed weapons can't fire**; every other weapon (coax MG, missiles, …) keeps working |
-| `CONTROL_SURFACE` | pitch/roll authority loss | very little authority |
+| `CONTROL_SURFACE` | pitch/roll authority loss (airships: turning too) | very little authority |
+| `GAS_CELL` | airship climbs slower and slowly sinks | every cell gone: the airship sinks with a capped speed (a hard but survivable landing) |
+| `LIFT_FAN` | airship climb rate loss | no lift from this fan |
 | `FUEL_TANK` *(off by default)* | — | fire |
 | `AMMO_RACK` *(off by default)* | — | fire; optional detonation chance |
 
@@ -209,7 +211,8 @@ data/sbw_warfare_additions/vehicle_parts/<vehicle namespace>/<vehicle path>.json
 ```
 
 For example, `superbwarfare:m_1a_2` uses `data/sbw_warfare_additions/vehicle_parts/superbwarfare/m_1a_2.json`. The mod
-ships defaults for every base SBW vehicle in `core/src/main/resources/data/...`. A datapack (or another mod) can override
+ships defaults for every base SBW vehicle in `core/src/main/resources/data/...`, including the SBW 0.8.9.2 additions
+(Kirov, AC-130H, J-16, FH-77BW, Happiest Ghast, Air Sheep; on 0.8.9-final their files are skipped with a warning). A datapack (or another mod) can override
 one by providing a file at the same path, or add one for a vehicle from another addon. `/reload` re-reads them, rebinds
 live vehicles and syncs the new definitions to every client. Damage already done is kept per part id.
 

@@ -19,7 +19,11 @@ public enum PartType {
     MAIN_GUN(false, false, true),
     CONTROL_SURFACE(false, false, true),
     FUEL_TANK(true, true, false),
-    AMMO_RACK(true, true, false);
+    AMMO_RACK(true, true, false),
+    /** An airship's gas cell (envelope section): losing cells costs lift and makes the airship sink. */
+    GAS_CELL(false, false, true),
+    /** An airship's lift fan: limits how fast it can climb. */
+    LIFT_FAN(true, false, true);
 
     private final boolean smokes;
     private final boolean burnsWhenDestroyed;
@@ -31,7 +35,7 @@ public enum PartType {
         this.enabledByDefault = enabledByDefault;
     }
 
-    /** Whether DAMAGED/CRITICAL states emit smoke (engines, rotors, propellers, turret ring, tanks; not tracks). */
+    /** Whether DAMAGED/CRITICAL states emit smoke (engines, rotors, propellers, turret ring, tanks; not tracks or gas cells). */
     public boolean smokes() {
         return smokes;
     }
@@ -67,7 +71,7 @@ public enum PartType {
     }
 
     public boolean isRotorOrPropeller() {
-        return this == MAIN_ROTOR || this == TAIL_ROTOR || this == PROPELLER;
+        return this == MAIN_ROTOR || this == TAIL_ROTOR || this == PROPELLER || this == LIFT_FAN;
     }
 
     public String key() {
@@ -76,7 +80,7 @@ public enum PartType {
 
     /**
      * Parses a type name. Accepts the enum name in any case plus the aliases {@code WHEEL_LEFT}/{@code WHEEL_RIGHT}
-     * (wheel side is then implied) and {@code TURRET}/{@code GUN}.
+     * (wheel side is then implied), {@code TURRET}/{@code GUN} and {@code GAS}/{@code ENVELOPE}/{@code BALLOON}.
      */
     public static PartType parse(String raw) {
         String s = raw.trim().toUpperCase(Locale.ROOT).replace('-', '_').replace(' ', '_');
@@ -88,6 +92,7 @@ public enum PartType {
             case "FUEL" -> FUEL_TANK;
             case "AMMO" -> AMMO_RACK;
             case "HULL" -> BODY;
+            case "GAS", "ENVELOPE", "BALLOON" -> GAS_CELL;
             default -> valueOf(s);
         };
     }
