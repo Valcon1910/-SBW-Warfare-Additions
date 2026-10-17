@@ -4,6 +4,7 @@ import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.warfareadditions.core.damage.DamageModel;
 import com.warfareadditions.core.part.BuiltinPartMirror;
 import com.warfareadditions.core.part.VehicleParts;
+import com.warfareadditions.neoforge.part.AirshipCrashHandler;
 import com.warfareadditions.neoforge.part.MovementHandler;
 import com.warfareadditions.neoforge.part.PartDamageHandler;
 import com.warfareadditions.neoforge.part.PartHolder;
@@ -58,6 +59,11 @@ public abstract class VehicleEntityMixin implements PartHolder {
 
     @Inject(method = "onHurt(FLnet/minecraft/world/entity/Entity;Z)V", at = @At("HEAD"), cancellable = true, require = 1)
     private void wa$routeDamageToParts(float amount, Entity attacker, boolean send, CallbackInfo ci) {
+        if (AirshipCrashHandler.ignoresDamage(wa$self())) {
+            // A crashing airship finishes its dive (SBW discards wrecks at -max health)
+            ci.cancel();
+            return;
+        }
         PartRuntime rt = wa$runtime();
         if (!send || rt.reentrant) return;
         VehicleEntity self = wa$self();

@@ -41,6 +41,12 @@ public final class ServerConfig implements WAConfig {
     private final ForgeConfigSpec.BooleanValue fieldDestroyed;
     private final ForgeConfigSpec.DoubleValue toolFraction;
     private final ForgeConfigSpec.DoubleValue repairedMin;
+    private final ForgeConfigSpec.BooleanValue crashEnabled;
+    private final ForgeConfigSpec.IntValue crashBlasts;
+    private final ForgeConfigSpec.DoubleValue crashBlastRadius;
+    private final ForgeConfigSpec.DoubleValue crashBlastDamage;
+    private final ForgeConfigSpec.DoubleValue crashDiveAngle;
+    private final ForgeConfigSpec.BooleanValue crashRemove;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -92,6 +98,15 @@ public final class ServerConfig implements WAConfig {
         toolFraction = b.comment("Part health restored per SBW Repair Tool hit (fraction of max)").defineInRange("repair_tool_part_fraction", Defaults.REPAIR_TOOL_FRACTION, 0.0, 1.0);
         repairedMin = b.comment("A destroyed part comes back with at least this health fraction").defineInRange("repaired_destroyed_min_fraction", Defaults.REPAIRED_MIN_FRACTION, 0.01, 1.0);
         b.pop();
+
+        b.comment("Airship crash sequence (SBW 0.8.9.2 airships such as the Kirov): destroyed in the air, it blows up, dives nose first and explodes on impact").push("airship_crash");
+        crashEnabled = b.define("airship_crash_enabled", true);
+        crashBlasts = b.comment("Mid-air blasts along the hull when the airship is destroyed").defineInRange("airship_crash_blasts", Defaults.AIRSHIP_CRASH_BLASTS, 0, 12);
+        crashBlastRadius = b.comment("Radius of each mid-air blast and impact fireball (blocks). They never break blocks; SBW's own death explosion on impact still does").defineInRange("airship_crash_blast_radius", Defaults.AIRSHIP_CRASH_BLAST_RADIUS, 0.0, 32.0);
+        crashBlastDamage = b.comment("Damage of each mid-air blast and impact fireball").defineInRange("airship_crash_blast_damage", Defaults.AIRSHIP_CRASH_BLAST_DAMAGE, 0.0, 1000.0);
+        crashDiveAngle = b.comment("Nose-down angle of the dive (degrees)").defineInRange("airship_crash_dive_angle", Defaults.AIRSHIP_CRASH_DIVE_ANGLE, 5.0, 80.0);
+        crashRemove = b.comment("Remove the airship after the impact (dropping its wreckage loot) instead of leaving a wreck").define("airship_crash_remove_on_impact", true);
+        b.pop();
     }
 
     @Override public boolean partEnabled(PartType type) { return enabled.get(type).get(); }
@@ -119,4 +134,10 @@ public final class ServerConfig implements WAConfig {
     @Override public boolean fieldRepairDestroyed() { return fieldDestroyed.get(); }
     @Override public double repairToolPartFraction() { return toolFraction.get(); }
     @Override public double repairedDestroyedMinFraction() { return repairedMin.get(); }
+    @Override public boolean airshipCrashEnabled() { return crashEnabled.get(); }
+    @Override public int airshipCrashBlasts() { return crashBlasts.get(); }
+    @Override public double airshipCrashBlastRadius() { return crashBlastRadius.get(); }
+    @Override public double airshipCrashBlastDamage() { return crashBlastDamage.get(); }
+    @Override public double airshipCrashDiveAngle() { return crashDiveAngle.get(); }
+    @Override public boolean airshipCrashRemoveOnImpact() { return crashRemove.get(); }
 }
