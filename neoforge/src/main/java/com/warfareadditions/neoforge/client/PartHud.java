@@ -4,6 +4,7 @@ import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.warfareadditions.core.WAConstants;
 import com.warfareadditions.core.config.WAClientConfig;
 import com.warfareadditions.core.effect.HudColors;
+import com.warfareadditions.core.part.PartLabels;
 import com.warfareadditions.core.part.PartState;
 import com.warfareadditions.core.part.VehicleParts;
 import com.warfareadditions.neoforge.part.PartManager;
@@ -13,7 +14,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
-import java.util.Locale;
 
 /**
  * Part status panel for the driver and gunners: one row per part with a coloured health bar
@@ -99,18 +99,7 @@ public final class PartHud {
 
     /** {@code part.<modid>.id.<id>} if a translation exists, else the id prettified ("wheel_left_0" → "Wheel Left 0"). */
     static String label(String id) {
-        String key = "part." + WAConstants.MOD_ID + ".id." + id;
-        Component translated = Component.translatableWithFallback(key, prettify(id));
+        Component translated = Component.translatableWithFallback(PartLabels.key(WAConstants.MOD_ID, id), PartLabels.prettify(id));
         return translated.getString();
-    }
-
-    static String prettify(String id) {
-        StringBuilder sb = new StringBuilder();
-        for (String piece : id.split("_")) {
-            if (piece.isEmpty()) continue;
-            if (!sb.isEmpty()) sb.append(' ');
-            sb.append(Character.toUpperCase(piece.charAt(0))).append(piece.substring(1).toLowerCase(Locale.ROOT));
-        }
-        return sb.toString();
     }
 }
