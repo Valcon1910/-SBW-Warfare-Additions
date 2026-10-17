@@ -22,6 +22,13 @@ public final class ModifierCalculator {
     private static final float[] TURRET = {1f, 0.6f, 0.35f, 0f};
     private static final float[] SPREAD = {0f, 1.5f, 4f, 0f};
     private static final float[] GAS_CELL = {1f, 0.85f, 0.6f, 0f};
+    private static final float[] FAN_LIFT = {1f, 0.6f, 0.3f, 0f};
+    /** Extra lift factor while any lift fan is destroyed: one dead fan of two leaves a quarter of the climb. */
+    public static final float FAN_LOSS_LIFT = 0.5f;
+    /** Roll (degrees) toward the weaker side with one of two lift fans gone. */
+    public static final float FAN_MAX_ROLL = 20f;
+    /** Yaw (degrees per tick) the airship turns with one of two lift fans gone. */
+    public static final float FAN_YAW_SPIN = 0.6f;
 
     /** Strength of the steering pull from uneven traction, degrees per (block/tick) of forward speed. */
     public static final float PULL_STRENGTH = 6f;
@@ -56,7 +63,9 @@ public final class ModifierCalculator {
         int controls = 0;
 
         float gasSum = 0f, fanSum = 0f;
-        int gasCells = 0, fans = 0;
+        int gasCells = 0, fans = 0, deadFans = 0;
+        float fanLeftSum = 0f, fanRightSum = 0f;
+        int fansLeft = 0, fansRight = 0;
 
         for (int i = 0; i < parts.size(); i++) {
             if (!parts.enabled(i)) continue;
@@ -138,8 +147,16 @@ public final class ModifierCalculator {
                     gasCells++;
                 }
                 case LIFT_FAN -> {
-                    fanSum += ROTOR_LIFT[s];
+                    fanSum += FAN_LIFT[s];
                     fans++;
+                    if (st == PartState.DESTROYED) deadFans++;
+                    if (def.side() == PartSide.LEFT) {
+                        fanLeftSum += FAN_LIFT[s];
+                        fansLeft++;
+                    } else if (def.side() == PartSide.RIGHT) {
+                        fanRightSum += FAN_LIFT[s];
+                        fansRight++;
+                    }
                 }
                 case FUEL_TANK, AMMO_RACK -> {
                     // No function loss of their own; fire/detonation is handled by the fire logic.
@@ -175,7 +192,16 @@ public final class ModifierCalculator {
         if (gasCells > 0 || fans > 0) {
             out.airship = true;
             if (gasCells > 0) out.buoyancy = gasSum / gasCells;
-            if (fans > 0) out.fanLift = fanSum / fans;
+            if (fans > 0) {
+                out.fanLift = fanSum / fans * (deadFans > 0 ? FAN_LOSS_LIFT : 1f);
+                out.fansDestroyed = deadFans == fans;
+            }
+            // One side's fans gone: the airship tilts toward the dead side and turns
+            if (fansLeft > 0 && fansRight > 0 && !out.fansDestroyed) {
+                float l = fanLeftSum / fansLeft, r = fanRightSum / fansRight;
+                out.fanRoll = (l - r) * FAN_MAX_ROLL;
+                out.fanYaw = (r - l) * FAN_YAW_SPIN;
+            }
         }
 
         // --- tracks
