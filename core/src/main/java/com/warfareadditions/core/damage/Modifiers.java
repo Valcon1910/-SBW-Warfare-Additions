@@ -57,7 +57,7 @@ public final class Modifiers {
     public float fanLift = 1f;
     /** Every lift fan destroyed: the airship goes down in the crash sequence. */
     public boolean fansDestroyed;
-    /** Target roll (degrees) from uneven left/right lift fans; positive when the left side is weaker. */
+    /** Target roll (degrees) from uneven left/right lift fans; positive when the right side is weaker. */
     public float fanRoll;
     /** Yaw turn (degrees per tick) from uneven left/right lift fans. */
     public float fanYaw;
