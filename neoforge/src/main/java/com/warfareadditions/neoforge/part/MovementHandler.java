@@ -178,6 +178,17 @@ public final class MovementHandler {
         }
         if (m.airship) capLift(vehicle, m);
 
+        // --- airships: one side's lift fans gone tilts the hull toward that side and turns it
+        if (m.fanRoll != 0f && !vehicle.onGround()) {
+            float roll = vehicle.getRoll();
+            vehicle.setZRot(roll + Mth.clamp(m.fanRoll - roll, -1f, 1f));
+            vehicle.setYRot(vehicle.getYRot() + m.fanYaw);
+        }
+        // Every lift fan gone: destroy the airship, which starts the crash sequence
+        if (m.fansDestroyed && !vehicle.onGround() && !vehicle.level().isClientSide()) {
+            vehicle.setHealth(0f);
+        }
+
         vehicle.setPower(power);
     }
 }
