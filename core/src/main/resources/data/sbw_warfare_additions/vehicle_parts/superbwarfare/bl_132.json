@@ -16,7 +16,7 @@
         4.2
       ],
       "attached_to": "turret",
-      "max_health": 180
+      "max_health": 80
     },
     {
       "id": "main_gun",
@@ -32,7 +32,7 @@
         6.0
       ],
       "attached_to": "gun",
-      "max_health": 120,
+      "max_health": 48,
       "weapons": [
         "Main"
       ]

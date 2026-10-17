@@ -15,7 +15,7 @@
         1.0,
         1.0
       ],
-      "max_health": 32,
+      "max_health": 14,
       "side": "left",
       "axle": 0,
       "hide_bones": [
@@ -35,7 +35,7 @@
         1.0,
         1.0
       ],
-      "max_health": 32,
+      "max_health": 14,
       "side": "left",
       "axle": 1,
       "hide_bones": [
@@ -55,7 +55,7 @@
         1.0,
         1.0
       ],
-      "max_health": 32,
+      "max_health": 14,
       "side": "right",
       "axle": 0,
       "hide_bones": [
@@ -75,7 +75,7 @@
         1.0,
         1.0
       ],
-      "max_health": 32,
+      "max_health": 14,
       "side": "right",
       "axle": 1,
       "hide_bones": [
@@ -95,7 +95,7 @@
         0.8,
         1.2
       ],
-      "max_health": 70
+      "max_health": 35
     },
     {
       "id": "fuel_tank",
@@ -110,7 +110,7 @@
         0.5,
         1.0
       ],
-      "max_health": 44
+      "max_health": 21
     }
   ]
 }

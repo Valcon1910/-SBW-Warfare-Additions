@@ -1,6 +1,7 @@
 package com.warfareadditions.neoforge.mixin;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.warfareadditions.core.part.BuiltinPartMirror;
 import com.warfareadditions.core.part.VehicleParts;
 import com.warfareadditions.neoforge.part.MovementHandler;
 import com.warfareadditions.neoforge.part.PartDamageHandler;
@@ -73,7 +74,9 @@ public abstract class VehicleEntityMixin implements PartHolder {
     }
 
     // ---------------------------------------------------------------------------------------------------------------
-    // VehicleEntity.handlePartHealth(): SBW's built-in 5-part system (regenerating). Disabled for vehicles we define.
+    // VehicleEntity.handlePartHealth(): SBW's built-in 5-part system (regenerating). Replaced for vehicles we define:
+    // its health values mirror our parts so SBW's own vehicle damage display shows them, while its *_DAMAGED flags
+    // (the only thing SBW's movement code reads) stay off, so penalties are never applied twice.
     // ---------------------------------------------------------------------------------------------------------------
 
     @Inject(method = "handlePartHealth()V", at = @At("HEAD"), cancellable = true, require = 1)
@@ -81,11 +84,13 @@ public abstract class VehicleEntityMixin implements PartHolder {
         VehicleEntity self = wa$self();
         VehicleParts parts = PartManager.peek(self);
         if (parts == null || !parts.definition().replaceBuiltinParts()) return;
-        self.setTurretHealth(self.getTurretMaxHealth());
-        self.setLeftWheelHealth(self.getWheelMaxHealth());
-        self.setRightWheelHealth(self.getWheelMaxHealth());
-        self.setMainEngineHealth(self.getEngineMaxHealth());
-        self.setSubEngineHealth(self.getEngineMaxHealth());
+        float[] f = PartManager.runtime(self).builtinFractions;
+        BuiltinPartMirror.compute(parts, f);
+        self.setTurretHealth(self.getTurretMaxHealth() * f[BuiltinPartMirror.TURRET]);
+        self.setLeftWheelHealth(self.getWheelMaxHealth() * f[BuiltinPartMirror.LEFT_WHEEL]);
+        self.setRightWheelHealth(self.getWheelMaxHealth() * f[BuiltinPartMirror.RIGHT_WHEEL]);
+        self.setMainEngineHealth(self.getEngineMaxHealth() * f[BuiltinPartMirror.MAIN_ENGINE]);
+        self.setSubEngineHealth(self.getEngineMaxHealth() * f[BuiltinPartMirror.SUB_ENGINE]);
         self.setTurretDamaged(false);
         self.setLeftWheelDamaged(false);
         self.setRightWheelDamaged(false);

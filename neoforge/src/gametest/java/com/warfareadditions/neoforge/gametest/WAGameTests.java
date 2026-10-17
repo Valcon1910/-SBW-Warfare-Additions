@@ -152,6 +152,25 @@ public final class WAGameTests {
         });
     }
 
+    @GameTest(template = ARENA, timeoutTicks = 60)
+    public static void sbwDamageDisplayMirrorsParts(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        VehicleParts parts = parts(helper, tank);
+        int track = parts.definition().indexOf("track_left");
+        parts.damage(track, parts.maxHealth(track) * 0.5f);
+        PartManager.commit(tank, parts);
+        destroy(tank, parts, "engine");
+        helper.runAfterDelay(3, () -> {
+            // SBW's land vehicle HUD draws these values; its *_DAMAGED flags (movement penalties) must stay off
+            float left = tank.getLeftWheelHealth() / tank.getWheelMaxHealth();
+            if (Math.abs(left - 0.5f) > 0.02f) helper.fail("left track display shows " + left + ", expected 0.5");
+            if (tank.getRightWheelHealth() < tank.getWheelMaxHealth() * 0.99f) helper.fail("right track display not full");
+            if (tank.getMainEngineHealth() > 0.01f) helper.fail("destroyed engine displays " + tank.getMainEngineHealth());
+            if (tank.getLeftWheelDamaged() || tank.getMainEngineDamaged()) helper.fail("SBW damage flags were set");
+            helper.succeed();
+        });
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
     // turret ring and main gun
     // ---------------------------------------------------------------------------------------------------------------

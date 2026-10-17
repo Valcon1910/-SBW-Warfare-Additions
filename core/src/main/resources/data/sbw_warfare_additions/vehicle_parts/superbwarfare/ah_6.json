@@ -15,7 +15,7 @@
         0.61,
         1.266
       ],
-      "max_health": 100
+      "max_health": 50
     },
     {
       "id": "main_rotor",
@@ -30,7 +30,7 @@
         0.25,
         5.0
       ],
-      "max_health": 88
+      "max_health": 45
     },
     {
       "id": "tail_rotor",
@@ -45,7 +45,7 @@
         0.793,
         0.793
       ],
-      "max_health": 50
+      "max_health": 25
     },
     {
       "id": "fuel_tank",
@@ -60,7 +60,7 @@
         0.5,
         1.0
       ],
-      "max_health": 62
+      "max_health": 30
     }
   ]
 }
