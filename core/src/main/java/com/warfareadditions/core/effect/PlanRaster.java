@@ -21,6 +21,10 @@ public final class PlanRaster {
 
     private int w, h;
     private boolean[] hull = new boolean[0];
+    /** The turret and barrel, outlined over the hull. */
+    private boolean[] top = new boolean[0];
+    /** Hitbox mode outlines every part; model mode only fills them inside the vehicle's lines. */
+    private boolean outlineParts = true;
     private short[] ids = new short[0];
     private final int[] fills = new int[MAX_PARTS];
     private int parts;
@@ -43,10 +47,13 @@ public final class PlanRaster {
         int n = this.w * this.h;
         if (hull.length < n) {
             hull = new boolean[n];
+            top = new boolean[n];
             ids = new short[n];
             out = new int[n];
         }
         java.util.Arrays.fill(hull, 0, n, false);
+        java.util.Arrays.fill(top, 0, n, false);
+        outlineParts = true;
         java.util.Arrays.fill(ids, 0, n, (short) -1);
         parts = 0;
         this.originX = this.w / 2f;
@@ -73,6 +80,18 @@ public final class PlanRaster {
         fill(n, -1);
     }
 
+    /** Adds the plan's current footprint to the turret and barrel, which get their own outline over the hull. */
+    public void addTop(PlanView plan) {
+        int n = project(plan);
+        if (n == 0) return;
+        fill(n, -2);
+    }
+
+    /** Model mode: the shape comes from the vehicle's model, parts are only filled inside it (no box outlines). */
+    public void modelMode() {
+        outlineParts = false;
+    }
+
     /**
      * Adds the plan's current footprint as a part, drawn over parts added before it.
      *
@@ -94,10 +113,13 @@ public final class PlanRaster {
                 int i = y * w + x;
                 int color = 0;
                 int id = ids[i];
-                if (hull[i] && isEdge(x, y, true)) {
+                if (top[i] && isEdge(x, y, 2)) {
+                    color = HULL_LINE;
+                } else if (hull[i] && !top[i] && isEdge(x, y, 1)) {
                     color = HULL_LINE;
                 } else if (id >= 0) {
-                    color = isEdge(x, y, false) ? PART_LINE : fills[id];
+                    if (outlineParts) color = isEdge(x, y, 0) ? PART_LINE : fills[id];
+                    else if (hull[i] || top[i]) color = fills[id];
                 }
                 out[i] = color;
             }
@@ -120,15 +142,20 @@ public final class PlanRaster {
         return (TINT_ALPHA << 24) | (HudColors.forFraction(fraction, state) & 0xFFFFFF);
     }
 
-    private boolean isEdge(int x, int y, boolean ofHull) {
+    /** layer 0 = part ids, 1 = hull, 2 = turret. */
+    private boolean isEdge(int x, int y, int layer) {
         int i = y * w + x;
-        return differs(i, x - 1, y, ofHull) || differs(i, x + 1, y, ofHull) || differs(i, x, y - 1, ofHull) || differs(i, x, y + 1, ofHull);
+        return differs(i, x - 1, y, layer) || differs(i, x + 1, y, layer) || differs(i, x, y - 1, layer) || differs(i, x, y + 1, layer);
     }
 
-    private boolean differs(int i, int x, int y, boolean ofHull) {
+    private boolean differs(int i, int x, int y, int layer) {
         if (x < 0 || y < 0 || x >= w || y >= h) return true;
         int j = y * w + x;
-        return ofHull ? !hull[j] : ids[j] != ids[i];
+        return switch (layer) {
+            case 1 -> !hull[j] && !top[j];
+            case 2 -> !top[j];
+            default -> ids[j] != ids[i];
+        };
     }
 
     /** The footprint in pixels (sx/sy). */
@@ -145,7 +172,7 @@ public final class PlanRaster {
         return n;
     }
 
-    /** Scanline fill of the convex polygon in sx/sy: into the hull mask (id -1) or the part ids. */
+    /** Scanline fill of the convex polygon in sx/sy: into the hull mask (id -1), the turret (-2) or the part ids. */
     private void fill(int n, int id) {
         float minY = Float.MAX_VALUE, maxY = -Float.MAX_VALUE, sumX = 0, sumY = 0;
         for (int k = 0; k < n; k++) {
@@ -183,7 +210,8 @@ public final class PlanRaster {
     }
 
     private void set(int i, int id) {
-        if (id < 0) hull[i] = true;
+        if (id == -1) hull[i] = true;
+        else if (id == -2) top[i] = true;
         else ids[i] = (short) id;
     }
 }
