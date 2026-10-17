@@ -23,6 +23,11 @@ public final class PartRuntime {
     /** Throttle envelope after propulsion died (spin-down / coast), NaN while propulsion works. */
     public float deadPower = Float.NaN;
 
+    /** Airship crash sequence: ticks since it began (-1 = none), crash tick of the impact (-1 = still falling). */
+    public int crashTick = -1, impactTick = -1;
+    /** The crash sequence removed the wreck (no extra death puff). */
+    public boolean crashRemoved;
+
     /** Re-entrancy guard for onHurt when we re-invoke it with an adjusted hull amount. */
     public boolean reentrant;
 
