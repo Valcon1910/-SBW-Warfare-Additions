@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Vehicle health is now made of its parts. A new `BODY` part catches every hit that misses the other parts, and
+  destroying it destroys the vehicle.
+- Part health lowered a lot; tracks, for example, go from 0.40 to 0.12 of the vehicle's max health.
+- SBW's own vehicle damage display shows our part health.
+- Every destroyed part shows SBW's damaged-part fire sparks and smoke.
+- Destroyed propellers and main rotors stop turning.
+- A destroyed turret ring also freezes gunner gun mounts.
+- The Tom-6 no longer has engine or propeller parts.
+- The SBW Repair Tool repairs 5 % of a part per hit (was 2 %).
+- Dev runs use Superb Warfare 0.8.9.2 by default.
+
 ## 1.0.0
 
 First release, for Forge 1.20.1 (47.4.x) and NeoForge 1.21.1 (21.1.x), with Superb Warfare 0.8.9-final and 0.8.9.2.

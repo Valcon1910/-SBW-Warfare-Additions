@@ -27,7 +27,8 @@ public final class BuiltinPartMirror {
 
     static int slotOf(PartType type, PartSide side) {
         return switch (type) {
-            case TURRET_RING, MAIN_GUN -> TURRET;
+            // Only the ring: SBW draws a red turret as "can't traverse", which a destroyed gun alone doesn't mean
+            case TURRET_RING -> TURRET;
             case TRACK_LEFT -> LEFT_WHEEL;
             case TRACK_RIGHT -> RIGHT_WHEEL;
             case WHEEL -> side == PartSide.LEFT ? LEFT_WHEEL : side == PartSide.RIGHT ? RIGHT_WHEEL : -1;
