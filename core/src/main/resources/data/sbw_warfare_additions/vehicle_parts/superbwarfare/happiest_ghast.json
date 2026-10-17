@@ -34,7 +34,7 @@
       "max_health": 28,
       "side": "left",
       "weapons": [
-        "Cannon"
+        "Cannon#1"
       ]
     },
     {
@@ -54,7 +54,7 @@
       "max_health": 28,
       "side": "right",
       "weapons": [
-        "Cannon"
+        "Cannon#0"
       ]
     },
     {

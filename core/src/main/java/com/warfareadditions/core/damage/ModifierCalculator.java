@@ -124,10 +124,13 @@ public final class ModifierCalculator {
                 case MAIN_GUN -> {
                     if (st == PartState.DESTROYED) {
                         if (def.weapons().isEmpty()) out.allWeaponsDisabled = true;
-                        else out.disabledWeapons.addAll(def.weapons());
+                        else for (String w : def.weapons()) {
+                            if (w.indexOf('#') >= 0) out.disabledBarrels.add(w);
+                            else out.disabledWeapons.add(w);
+                        }
                     } else if (SPREAD[s] > 0f) {
                         out.gunSpread = Math.max(out.gunSpread, SPREAD[s]);
-                        out.spreadWeapons.addAll(def.weapons());
+                        for (String w : def.weapons()) out.spreadWeapons.add(Modifiers.weaponName(w));
                     }
                 }
                 case GAS_CELL -> {
