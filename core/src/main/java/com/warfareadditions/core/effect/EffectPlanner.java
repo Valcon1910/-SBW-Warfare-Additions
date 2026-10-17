@@ -27,9 +27,10 @@ public final class EffectPlanner {
     /**
      * @param scale    combined multiplier (particle setting * intensity config * distance falloff)
      * @param budget   maximum particles for this vehicle this tick
-     * @param inWater  fires do not emit under water
+     * @param inWater     fires do not emit under water
+     * @param groundSpeed horizontal speed in blocks per tick while on the ground, 0 in the air
      */
-    public static void plan(VehicleParts parts, double scale, int budget, boolean inWater,
+    public static void plan(VehicleParts parts, double scale, int budget, boolean inWater, double groundSpeed,
                             RandomGenerator random, EmissionBuffer out) {
         out.clear();
         if (scale <= 0 || budget <= 0) return;
@@ -42,8 +43,7 @@ public final class EffectPlanner {
             PartState state = parts.state(i);
 
             if (burning) {
-                emit(out, budget, random, EffectKind.FLAME, i, 0.9 * s, 2);
-                emit(out, budget, random, EffectKind.EMBER, i, 0.12 * s, 1);
+                emit(out, budget, random, EffectKind.FIRE, i, 0.6 * s, 1);
                 emit(out, budget, random, EffectKind.SMOKE_COLUMN, i, 0.35 * s, 1);
                 continue;
             }
@@ -62,8 +62,14 @@ public final class EffectPlanner {
                     if (type == PartType.FUEL_TANK) emit(out, budget, random, EffectKind.OIL_DRIP, i, 0.3 * s, 1);
                 }
                 case DESTROYED -> {
-                    // Tracks just fall off (their bones are hidden): no smoke or fire, which wouldn't be realistic
-                    if (type.isTrack()) break;
+                    // Tracks just fall off (their bones are hidden): no smoke or fire, which wouldn't be realistic.
+                    // The bare road wheels grind on the ground while the vehicle moves: tiny sparks
+                    if (type.isTrack()) {
+                        if (groundSpeed > 0.02) {
+                            emit(out, budget, random, EffectKind.WHEEL_SPARK, i, Math.min(2.0, groundSpeed * 6) * s, 2);
+                        }
+                        break;
+                    }
                     // Every other destroyed part burns like an SBW vehicle that is about to die: large and campfire
                     // smoke plus SBW's fire clouds (no fire under water)
                     emit(out, budget, random, EffectKind.SMOKE_HEAVY, i, 0.6 * s, 1);
@@ -83,9 +89,9 @@ public final class EffectPlanner {
         for (int k = 0; k < count && out.particles() < budget; k++) {
             float ux = (float) (random.nextDouble() * 2 - 1) * 0.8f;
             float uz = (float) (random.nextDouble() * 2 - 1) * 0.8f;
-            // Smoke and fire rise from the top of the box, drips fall from the bottom, sparks anywhere
+            // Smoke and fire rise from the top of the box, drips and wheel sparks come from the bottom, sparks anywhere
             float uy = switch (kind) {
-                case OIL_DRIP -> -1f;
+                case OIL_DRIP, WHEEL_SPARK -> -1f;
                 case SPARK -> (float) (random.nextDouble() * 2 - 1);
                 default -> 0.9f;
             };
