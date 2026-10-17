@@ -64,6 +64,7 @@ public final class ModifierCalculator {
                 case PROPELLER -> {
                     propSum += PROPELLER[s];
                     props++;
+                    if (st == PartState.DESTROYED) out.propellerDestroyed = true;
                 }
                 case TRACK_LEFT -> {
                     anyTrackLeft = true;
