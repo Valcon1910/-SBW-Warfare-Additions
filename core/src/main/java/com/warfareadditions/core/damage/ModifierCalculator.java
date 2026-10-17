@@ -23,8 +23,8 @@ public final class ModifierCalculator {
     private static final float[] SPREAD = {0f, 1.5f, 4f, 0f};
     private static final float[] GAS_CELL = {1f, 0.85f, 0.6f, 0f};
     private static final float[] FAN_LIFT = {1f, 0.6f, 0.3f, 0f};
-    /** Roll (degrees) toward the weaker side with one of two lift fans gone (doubled while climbing). */
-    public static final float FAN_MAX_ROLL = 25f;
+    /** Roll (degrees) toward the weaker side with one of two lift fans gone (1.5x while climbing). */
+    public static final float FAN_MAX_ROLL = 12f;
     /** Yaw (degrees per tick) the airship turns with one of two lift fans gone. */
     public static final float FAN_YAW_SPIN = 0.6f;
 
