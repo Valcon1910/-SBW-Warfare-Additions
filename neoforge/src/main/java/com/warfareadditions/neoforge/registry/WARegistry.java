@@ -2,6 +2,7 @@ package com.warfareadditions.neoforge.registry;
 
 import com.warfareadditions.core.WAConstants;
 import com.warfareadditions.neoforge.item.FieldRepairKitItem;
+import com.warfareadditions.neoforge.item.TankTrackItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -18,6 +19,9 @@ public final class WARegistry {
 
     public static final DeferredHolder<Item, FieldRepairKitItem> FIELD_REPAIR_KIT =
             ITEMS.register("field_repair_kit", () -> new FieldRepairKitItem(new Item.Properties().stacksTo(16)));
+
+    public static final DeferredHolder<Item, TankTrackItem> TANK_TRACK =
+            ITEMS.register("tank_track", () -> new TankTrackItem(new Item.Properties().stacksTo(8)));
 
     public static final DeferredHolder<SoundEvent, SoundEvent> PART_HIT = sound("part_hit");
     public static final DeferredHolder<SoundEvent, SoundEvent> TRACK_SNAP = sound("track_snap");
@@ -44,6 +48,7 @@ public final class WARegistry {
     private static void creativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(FIELD_REPAIR_KIT.get());
+            event.accept(TANK_TRACK.get());
         }
     }
 }
