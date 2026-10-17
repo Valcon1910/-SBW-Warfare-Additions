@@ -16,11 +16,12 @@ import json
 import os
 import sys
 
-# Part max health as a fraction of the vehicle's MaxHealth (one main-gun hit leaves a part critical, not destroyed)
+# Part max health as a fraction of the vehicle's MaxHealth. Kept low: parts are meant to break well before the hull,
+# and big hitboxes (a track runs the whole length of the hull) catch most hits from their side
 HP = {
-    "TRACK": 0.4, "ENGINE": 0.4, "TURRET_RING": 0.45, "MAIN_GUN": 0.3, "WHEEL": 0.18,
-    "MAIN_ROTOR": 0.35, "TAIL_ROTOR": 0.2, "PROPELLER": 0.2, "CONTROL_SURFACE": 0.3,
-    "FUEL_TANK": 0.25, "AMMO_RACK": 0.3,
+    "TRACK": 0.12, "ENGINE": 0.2, "TURRET_RING": 0.2, "MAIN_GUN": 0.12, "WHEEL": 0.08,
+    "MAIN_ROTOR": 0.18, "TAIL_ROTOR": 0.1, "PROPELLER": 0.1, "CONTROL_SURFACE": 0.12,
+    "FUEL_TANK": 0.12, "AMMO_RACK": 0.15,
 }
 
 # Main-gun weapon (vehicle JSON "Weapons" key) per vehicle; other weapons keep working when it is destroyed
