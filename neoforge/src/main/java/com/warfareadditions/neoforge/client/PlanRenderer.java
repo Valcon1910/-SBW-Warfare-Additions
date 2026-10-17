@@ -114,6 +114,7 @@ public final class PlanRenderer {
     }
 
     /** The vehicle through SBW's own renderer, exactly like the inventory draws the player. */
+    @SuppressWarnings("deprecation") // runAsFancy: still what vanilla's inventory uses, keeps Fabulous graphics from breaking the model
     private static void drawModel(GuiGraphics g, VehicleEntity vehicle, float hullYaw, float partialTick) {
         EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         boolean hitboxes = dispatcher.shouldRenderHitBoxes();
