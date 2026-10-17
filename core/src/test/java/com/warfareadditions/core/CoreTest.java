@@ -360,14 +360,13 @@ class CoreTest {
     }
 
     @Test
-    void wreckFireSitsOnTopOutsideOtherBoxes() {
-        Obb[] boxes = {new Obb().setAxisAligned(0, 1, 0, 2, 1, 4), new Obb().setAxisAligned(0, 2.5, 0, 1.5, 0.5, 1.5)};
+    void wreckFireAnywhereInTheBox() {
+        Obb box = new Obb().setAxisAligned(0, 1, 0, 2, 1, 4);
         java.util.SplittableRandom random = new java.util.SplittableRandom(3);
         double[] p = new double[3];
         for (int k = 0; k < 200; k++) {
-            if (!com.warfareadditions.core.effect.WreckFire.topPoint(boxes, 2, 0, random, p)) continue;
-            assertEquals(2.1, p[1], 1e-9, "on the hull's top face");
-            assertFalse(boxes[1].contains(p[0], p[1], p[2]), "never inside the turret");
+            com.warfareadditions.core.effect.WreckFire.point(box, random, p);
+            assertTrue(box.contains(p[0], p[1], p[2]));
         }
     }
 

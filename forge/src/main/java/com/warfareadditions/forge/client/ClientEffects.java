@@ -116,7 +116,7 @@ public final class ClientEffects {
 
     /**
      * SBW burns a wreck from one point above its centre; this sets every hitbox alight too: SBW's own boxes, else our
-     * part boxes. Flames start on the upper face of each box, never inside another box.
+     * part boxes, at random points all over each box.
      */
     private static void wreckFire(ClientLevel level, VehicleEntity vehicle, VehicleParts parts, double scale) {
         if (vehicle.isInWater() || scale <= 0) return;
@@ -138,7 +138,7 @@ public final class ClientEffects {
         for (int i = 0; i < n && started < WreckFire.MAX_PER_TICK; i++) {
             Obb box = WRECK_BOXES[i];
             if (RANDOM.nextDouble() >= WreckFire.rate(box) * scale) continue;
-            if (!WreckFire.topPoint(WRECK_BOXES, n, i, RANDOM, POINT)) continue;
+            WreckFire.point(box, RANDOM, POINT);
             spawn(level, EffectKind.WRECK_FIRE, POINT[0], POINT[1], POINT[2], vehicle.getDeltaMovement(), FireScale.of(box, PartType.BODY));
             started++;
         }
