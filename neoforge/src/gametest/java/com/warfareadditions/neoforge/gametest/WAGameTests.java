@@ -321,6 +321,58 @@ public final class WAGameTests {
     }
 
     // ---------------------------------------------------------------------------------------------------------------
+    // airship (SBW 0.8.9.2+; skipped on older SBW, which has no airships)
+    // ---------------------------------------------------------------------------------------------------------------
+
+    private static VehicleEntity mannedAirSheep(GameTestHelper helper) {
+        if (EntityType.byString("superbwarfare:air_sheep").isEmpty()) return null;
+        VehicleEntity sheep = spawnVehicle(helper, "superbwarfare:air_sheep", START.above(8));
+        // A pilot switches off SBW's unmanned auto-landing, so the airship just holds its height
+        seatDriver(helper, sheep);
+        return sheep;
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
+    public static void healthyAirshipHoldsHeight(GameTestHelper helper) {
+        VehicleEntity sheep = mannedAirSheep(helper);
+        if (sheep == null) {
+            helper.succeed();
+            return;
+        }
+        parts(helper, sheep);
+        double[] y = new double[1];
+        helper.runAfterDelay(10, () -> y[0] = sheep.getY());
+        helper.runAfterDelay(40, () -> {
+            if (Math.abs(sheep.getY() - y[0]) > 0.5) helper.fail("healthy airship drifted " + (sheep.getY() - y[0]));
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
+    public static void gasCellDestroyedSinks(GameTestHelper helper) {
+        VehicleEntity sheep = mannedAirSheep(helper);
+        if (sheep == null) {
+            helper.succeed();
+            return;
+        }
+        VehicleParts parts = parts(helper, sheep);
+        double[] y = new double[1];
+        helper.runAfterDelay(10, () -> {
+            y[0] = sheep.getY();
+            destroy(sheep, parts, "balloon");
+        });
+        for (int t = 10; t < 40; t++) {
+            // Holding climb must not keep it up: the climb input is capped with the balloon gone
+            helper.runAfterDelay(t, () -> sheep.setUpInputDown(true));
+        }
+        helper.runAfterDelay(40, () -> {
+            if (sheep.getY() > y[0] - 1.0) helper.fail("airship without gas did not sink: " + (sheep.getY() - y[0]));
+            if (sheep.getDeltaMovement().y < -0.55) helper.fail("sink not limited: " + sheep.getDeltaMovement().y);
+            helper.succeed();
+        });
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
     // airship crash (SBW 0.8.9.2 only; its own batch because the death explosions are big)
     // ---------------------------------------------------------------------------------------------------------------
 
