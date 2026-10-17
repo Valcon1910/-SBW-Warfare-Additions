@@ -210,7 +210,9 @@ vanilla both fire right before applying damage. It is cached for the current tic
 
 ### 3.3 Function disabling (state → effect)
 
-Applied in `travel()` RETURN on both sides from synced state:
+Applied around `travel()` on both sides from synced state. SBW raises the throttle and integrates steering inside the
+same `travel()` call, so the throttle is clamped at HEAD and again at RETURN, and the tick's yaw change is scaled at
+RETURN against a HEAD snapshot:
 
 - **Engine**: per-tick power damping (0.985 damaged / 0.96 critical) with a deterministic sputter. Destroyed: power
   decays to 0, so ground vehicles coast to a stop and aircraft lose thrust. It catches fire.
@@ -245,5 +247,5 @@ silent regeneration. Vehicles **without** a definition are untouched and behave 
 | Sputter sound / camera shake | ✅ client side, sound plus a small camera shake only for occupants of the affected vehicle |
 | Repair via SBW tool | ✅ mixin into `RepairToolItem.onRayHitEntity`; the Field Repair Kit is an extra |
 | Data-driven parts, `/reload` | ✅ `data/sbw_warfare_additions/vehicle_parts/<namespace>/<path>.json`, synced to clients |
-| Default definitions for every base SBW vehicle | ✅ for all *driveable* vehicles (tanks, APCs, cars, boats, helicopters, planes). Fixed emplacements (mortar, Mk42, Mle1934, Bl132, Annihilator, Hpj11, laser/waveforce tower, TOW, Type 63) get turret ring + main gun only. Drone, wheel chair and assembling table are skipped (no meaningful parts) |
+| Default definitions for every base SBW vehicle | ✅ for all *driveable* vehicles (tanks, APCs, cars, boats, helicopters, planes). Fixed emplacements (Mk42, Mle1934, Bl132, Annihilator, Hpj11, laser/waveforce tower, TOW, Type 63) get turret ring + main gun only. Mortar, drone, wheel chair and assembling table are skipped (no meaningful parts) |
 | Data components (1.21) vs NBT | NBT via `getPersistentData()` on both versions, same format, so saves are stable |
