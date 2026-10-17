@@ -2,6 +2,7 @@ package com.warfareadditions.forge.client;
 
 import com.atsuishio.superbwarfare.client.particle.CustomCloudOption;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.atsuishio.superbwarfare.tools.OBB;
 import com.warfareadditions.core.WAConstants;
 import com.warfareadditions.core.config.WAClientConfig;
 import com.warfareadditions.core.damage.ModifierCalculator;
@@ -9,10 +10,13 @@ import com.warfareadditions.core.definition.PartDefinition;
 import com.warfareadditions.core.effect.EffectKind;
 import com.warfareadditions.core.effect.EffectPlanner;
 import com.warfareadditions.core.effect.EmissionBuffer;
+import com.warfareadditions.core.effect.FireScale;
+import com.warfareadditions.core.effect.WreckFire;
 import com.warfareadditions.core.math.Obb;
 import com.warfareadditions.core.part.PartState;
 import com.warfareadditions.core.part.PartType;
 import com.warfareadditions.core.part.VehicleParts;
+import com.warfareadditions.forge.part.PartGeometry;
 import com.warfareadditions.forge.part.PartManager;
 import com.warfareadditions.forge.part.PartRuntime;
 import com.warfareadditions.forge.registry.WARegistry;
@@ -30,6 +34,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.SplittableRandom;
 
 /**
@@ -40,10 +45,18 @@ public final class ClientEffects {
     private static final SplittableRandom RANDOM = new SplittableRandom();
     private static final EmissionBuffer BUFFER = new EmissionBuffer(64);
     private static final double[] POINT = new double[3];
+    /** A wreck's hitboxes (SBW's, or ours), reused every tick. */
+    private static final Obb[] WRECK_BOXES = newBoxes(64);
     private static final BlockParticleOption DEBRIS_METAL = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.IRON_BLOCK.defaultBlockState());
     private static final BlockParticleOption DEBRIS_DARK = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COAL_BLOCK.defaultBlockState());
 
     private static ParticleOptions sparkParticle;
+
+    private static Obb[] newBoxes(int n) {
+        Obb[] boxes = new Obb[n];
+        for (int i = 0; i < n; i++) boxes[i] = new Obb();
+        return boxes;
+    }
 
     private ClientEffects() {
     }
@@ -74,45 +87,90 @@ public final class ClientEffects {
         long time = level.getGameTime();
 
         for (Entity entity : level.entitiesForRendering()) {
-            if (!(entity instanceof VehicleEntity vehicle) || vehicle.isWreck()) continue;
-            VehicleParts parts = PartManager.peek(vehicle);
-            if (parts == null) continue;
+            if (!(entity instanceof VehicleEntity vehicle)) continue;
             double distSq = vehicle.distanceToSqr(camera);
             if (distSq > maxDistSq) continue;
+            // Halve emission rate in the far half of the effect range
+            double scale = baseScale * (distSq > maxDistSq * 0.25 ? 0.5 : 1.0);
+            VehicleParts parts = PartManager.peek(vehicle);
+            if (vehicle.isWreck()) {
+                wreckFire(level, vehicle, parts, scale);
+                continue;
+            }
+            if (parts == null) continue;
             if (!parts.anyDamaged() && !parts.anyBurning()) continue;
 
             PartManager.updateObbs(vehicle, parts, 1f);
-            // Halve emission rate in the far half of the effect range
-            double scale = baseScale * (distSq > maxDistSq * 0.25 ? 0.5 : 1.0);
-            EffectPlanner.plan(parts, scale, budget, vehicle.isInWater(), RANDOM, BUFFER);
+            Vec3 motion = vehicle.getDeltaMovement();
+            double groundSpeed = vehicle.onGround() ? motion.horizontalDistance() : 0;
+            EffectPlanner.plan(parts, scale, budget, vehicle.isInWater(), groundSpeed, RANDOM, BUFFER);
             for (int k = 0; k < BUFFER.size(); k++) {
-                Obb box = parts.obb(BUFFER.part(k));
+                int part = BUFFER.part(k);
+                Obb box = parts.obb(part);
                 box.localPoint(BUFFER.localX(k), BUFFER.localY(k), BUFFER.localZ(k), POINT);
-                spawn(level, BUFFER.kind(k), POINT[0], POINT[1], POINT[2], vehicle.getDeltaMovement());
+                spawn(level, BUFFER.kind(k), POINT[0], POINT[1], POINT[2], motion, FireScale.of(box, parts.part(part).type()));
             }
             sounds(level, vehicle, parts, time, distSq);
         }
     }
 
-    private static void spawn(ClientLevel level, EffectKind kind, double x, double y, double z, Vec3 carry) {
+    /**
+     * SBW burns a wreck from one point above its centre; this sets every hitbox alight too: SBW's own boxes, else our
+     * part boxes. Flames start on the upper face of each box, never inside another box.
+     */
+    private static void wreckFire(ClientLevel level, VehicleEntity vehicle, VehicleParts parts, double scale) {
+        if (vehicle.isInWater() || scale <= 0) return;
+        int n = 0;
+        List<OBB> obbs = vehicle.getOBBs();
+        if (obbs != null && !obbs.isEmpty()) {
+            for (OBB o : obbs) {
+                if (n == WRECK_BOXES.length) break;
+                if (PartGeometry.isHitbox(o)) PartGeometry.toObb(o, WRECK_BOXES[n++]);
+            }
+        } else if (parts != null) {
+            PartManager.updateObbs(vehicle, parts, 1f);
+            for (int i = 0; i < parts.size() && n < WRECK_BOXES.length; i++) {
+                if (parts.enabled(i)) WRECK_BOXES[n++].copy(parts.obb(i));
+            }
+        }
+        if (n == 0) return;
+        int started = 0;
+        for (int i = 0; i < n && started < WreckFire.MAX_PER_TICK; i++) {
+            Obb box = WRECK_BOXES[i];
+            if (RANDOM.nextDouble() >= WreckFire.rate(box) * scale) continue;
+            if (!WreckFire.topPoint(WRECK_BOXES, n, i, RANDOM, POINT)) continue;
+            spawn(level, EffectKind.WRECK_FIRE, POINT[0], POINT[1], POINT[2], vehicle.getDeltaMovement(), FireScale.of(box, PartType.BODY));
+            started++;
+        }
+    }
+
+    private static void spawn(ClientLevel level, EffectKind kind, double x, double y, double z, Vec3 carry, float fire) {
         double vx = carry.x * 0.6, vy = carry.y * 0.6, vz = carry.z * 0.6;
         switch (kind) {
             case SMOKE_LIGHT -> level.addParticle(ParticleTypes.SMOKE, x, y, z, vx + jitter(0.02), vy + 0.06, vz + jitter(0.02));
             case SMOKE_HEAVY -> level.addParticle(ParticleTypes.LARGE_SMOKE, x, y, z, vx + jitter(0.03), vy + 0.08, vz + jitter(0.03));
             case SMOKE_COLUMN -> level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, x, y, z, jitter(0.01), 0.07, jitter(0.01));
             case SPARK -> level.addParticle(spark(), x, y, z, jitter(0.25), RANDOM.nextDouble() * 0.25, jitter(0.25));
-            case FLAME -> level.addParticle(ParticleTypes.FLAME, x, y, z, vx + jitter(0.03), vy + 0.04, vz + jitter(0.03));
-            case WRECK_FIRE -> {
-                // The same two clouds SBW spawns on a vehicle below 10 % health: a red core and an orange flame
-                float r = (float) (RANDOM.nextDouble() * 2 - 1);
-                level.addAlwaysVisibleParticle(new CustomCloudOption(1.0f, 0.1f, 0.0f, (int) (240 + 40 * r), 2.5f + 0.5f * r, -0.07f, true, true),
-                        true, x, y, z, vx + jitter(0.01), vy + 0.01, vz + jitter(0.01));
-                level.addAlwaysVisibleParticle(new CustomCloudOption(1.0f, 0.35f, 0.0f, (int) (80 + 40 * r), 1.5f + 0.5f * r, -0.07f, false, true),
-                        true, x, y, z, vx + jitter(0.01), vy + 0.01, vz + jitter(0.01));
-            }
-            case EMBER -> level.addParticle(ParticleTypes.LAVA, x, y, z, 0, 0, 0);
+            case WHEEL_SPARK -> level.addParticle(spark(), x, y, z, vx + jitter(0.08), 0.04 + RANDOM.nextDouble() * 0.08, vz + jitter(0.08));
+            case FIRE -> sbwFire(level, x, y, z, vx, vy, vz, fire * 0.7f, false);
+            case WRECK_FIRE -> sbwFire(level, x, y, z, vx, vy, vz, fire, true);
             case OIL_DRIP -> level.addParticle(ParticleTypes.SQUID_INK, x, y, z, 0, -0.12, 0);
         }
+    }
+
+    /**
+     * SBW's fire: the clouds it spawns on a vehicle below 10 % health (a red core and an orange flame), sized and
+     * timed by the part's fire scale ({@link FireScale}). A burning part only shows the flame.
+     */
+    private static void sbwFire(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, float fire, boolean core) {
+        float r = (float) (RANDOM.nextDouble() * 2 - 1);
+        double rise = FireScale.rise(fire);
+        if (core) {
+            level.addAlwaysVisibleParticle(new CustomCloudOption(1.0f, 0.1f, 0.0f, FireScale.lifetime(fire, (int) (240 + 40 * r)),
+                    FireScale.size(fire, 2.5f + 0.5f * r), -0.07f, true, true), true, x, y, z, vx + jitter(0.01), vy + rise, vz + jitter(0.01));
+        }
+        level.addAlwaysVisibleParticle(new CustomCloudOption(1.0f, 0.35f, 0.0f, FireScale.lifetime(fire, (int) (80 + 40 * r)),
+                FireScale.size(fire, 1.5f + 0.5f * r), -0.07f, false, true), true, x, y, z, vx + jitter(0.01), vy + rise, vz + jitter(0.01));
     }
 
     private static double jitter(double amount) {
@@ -183,8 +241,12 @@ public final class ClientEffects {
             burst(level, box, ParticleTypes.LARGE_SMOKE, n / 3, 0.08);
             play(level, box, WARegistry.PART_DESTROYED.get(), 1.6f, 1.3f);
         } else {
-            // Engines, fuel tanks, ammo racks: they burst into flames
-            burst(level, box, ParticleTypes.FLAME, n, 0.15);
+            // Engines, fuel tanks, ammo racks: they burst into SBW's flames
+            float fire = FireScale.of(box, type);
+            for (int i = 0; i < Math.max(1, n / 6); i++) {
+                box.localPoint(RANDOM.nextDouble() * 2 - 1, 0.8, RANDOM.nextDouble() * 2 - 1, POINT);
+                sbwFire(level, POINT[0], POINT[1], POINT[2], jitter(0.05), 0.02, jitter(0.05), fire, true);
+            }
             burst(level, box, ParticleTypes.LARGE_SMOKE, n / 2, 0.1);
             burst(level, box, spark(), n / 2, 0.35);
             play(level, box, WARegistry.PART_DESTROYED.get(), 2.5f, 0.85f);
