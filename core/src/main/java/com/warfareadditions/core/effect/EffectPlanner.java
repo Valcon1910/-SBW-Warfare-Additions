@@ -1,0 +1,95 @@
+package com.warfareadditions.core.effect;
+
+import com.warfareadditions.core.definition.PartDefinition;
+import com.warfareadditions.core.part.PartState;
+import com.warfareadditions.core.part.PartType;
+import com.warfareadditions.core.part.VehicleParts;
+
+import java.util.random.RandomGenerator;
+
+/**
+ * Decides which ambient particles a vehicle emits this tick from its synced part states. Client side only, and it
+ * spawns nothing itself.
+ */
+public final class EffectPlanner {
+    /** Vanilla particle setting: 0 = All, 1 = Decreased, 2 = Minimal. */
+    public static double particleSettingScale(int particleStatus) {
+        return switch (particleStatus) {
+            case 0 -> 1.0;
+            case 1 -> 0.5;
+            default -> 0.2;
+        };
+    }
+
+    private EffectPlanner() {
+    }
+
+    /**
+     * @param scale    combined multiplier (particle setting * intensity config * distance falloff)
+     * @param budget   maximum particles for this vehicle this tick
+     * @param inWater  fires do not emit under water
+     */
+    public static void plan(VehicleParts parts, double scale, int budget, boolean inWater,
+                            RandomGenerator random, EmissionBuffer out) {
+        out.clear();
+        if (scale <= 0 || budget <= 0) return;
+        for (int i = 0; i < parts.size() && out.particles() < budget; i++) {
+            if (!parts.enabled(i)) continue;
+            PartDefinition def = parts.part(i);
+            PartType type = def.type();
+            double s = scale * def.effects().intensity();
+            boolean burning = parts.burning(i) && !inWater;
+            PartState state = parts.state(i);
+
+            if (burning) {
+                emit(out, budget, random, EffectKind.FLAME, i, 0.9 * s, 2);
+                emit(out, budget, random, EffectKind.EMBER, i, 0.12 * s, 1);
+                emit(out, budget, random, EffectKind.SMOKE_COLUMN, i, 0.35 * s, 1);
+                continue;
+            }
+
+            boolean smokes = def.effects().smokes(type);
+            switch (state) {
+                case HEALTHY -> {
+                }
+                case DAMAGED -> {
+                    if (smokes) emit(out, budget, random, EffectKind.SMOKE_LIGHT, i, 0.22 * s, 1);
+                    if (type == PartType.FUEL_TANK) emit(out, budget, random, EffectKind.OIL_DRIP, i, 0.1 * s, 1);
+                }
+                case CRITICAL -> {
+                    if (smokes) emit(out, budget, random, EffectKind.SMOKE_HEAVY, i, 0.45 * s, 2);
+                    emit(out, budget, random, EffectKind.SPARK, i, 0.06 * s, 2);
+                    if (type == PartType.FUEL_TANK) emit(out, budget, random, EffectKind.OIL_DRIP, i, 0.3 * s, 1);
+                }
+                case DESTROYED -> {
+                    if (smokes) {
+                        emit(out, budget, random, EffectKind.SMOKE_HEAVY, i, 0.3 * s, 1);
+                    }
+                    if (type == PartType.TURRET_RING || type == PartType.MAIN_GUN) {
+                        emit(out, budget, random, EffectKind.SPARK, i, 0.04 * s, 2);
+                        emit(out, budget, random, EffectKind.SMOKE_LIGHT, i, 0.08 * s, 1);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Emits up to {@code max} particles where the expected count per tick is {@code rate} (fractional = chance). */
+    private static void emit(EmissionBuffer out, int budget, RandomGenerator random, EffectKind kind, int part,
+                             double rate, int max) {
+        int count = (int) rate;
+        if (random.nextDouble() < rate - count) count++;
+        count = Math.min(count, max);
+        for (int k = 0; k < count && out.particles() < budget; k++) {
+            float ux = (float) (random.nextDouble() * 2 - 1) * 0.8f;
+            float uz = (float) (random.nextDouble() * 2 - 1) * 0.8f;
+            // Smoke and fire rise from the top of the box, drips fall from the bottom, sparks anywhere
+            float uy = switch (kind) {
+                case OIL_DRIP -> -1f;
+                case SPARK -> (float) (random.nextDouble() * 2 - 1);
+                default -> 0.9f;
+            };
+            out.add(kind, part, ux, uy, uz);
+        }
+    }
+}

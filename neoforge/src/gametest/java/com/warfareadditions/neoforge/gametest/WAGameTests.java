@@ -1,0 +1,243 @@
+package com.warfareadditions.neoforge.gametest;
+
+import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.warfareadditions.core.WAConstants;
+import com.warfareadditions.core.part.PartState;
+import com.warfareadditions.core.part.VehicleParts;
+import com.warfareadditions.neoforge.part.PartManager;
+import com.warfareadditions.neoforge.part.WeaponHandler;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * In-engine checks of the function-disabling hooks against real SBW vehicles: a NoAI zombie drives, input flags are
+ * set the way SBW's input packet sets them, and SBW's own engine code moves the vehicle.
+ * Run with {@code ./gradlew :neoforge:runGameTestServer}. Dev only: not part of the release jar.
+ */
+@GameTestHolder(WAConstants.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class WAGameTests {
+    private static final String ARENA = "arena"; // resolved in the holder namespace: sbw_warfare_additions:arena
+    private static final BlockPos START = new BlockPos(8, 2, 8);
+
+    private WAGameTests() {
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // helpers
+    // ---------------------------------------------------------------------------------------------------------------
+
+    private static VehicleEntity spawnVehicle(GameTestHelper helper, String id, BlockPos pos) {
+        EntityType<?> type = EntityType.byString(id).orElseThrow(() -> new IllegalStateException("missing " + id));
+        Entity e = helper.spawn(type, pos);
+        if (!(e instanceof VehicleEntity vehicle)) throw new IllegalStateException(id + " is not a VehicleEntity");
+        vehicle.setYRot(0f);
+        vehicle.setEnergy(vehicle.getMaxEnergy());
+        return vehicle;
+    }
+
+    private static Zombie seatDriver(GameTestHelper helper, VehicleEntity vehicle) {
+        Zombie driver = helper.spawn(EntityType.ZOMBIE, START.above(3));
+        driver.setNoAi(true);
+        driver.setInvulnerable(true);
+        driver.startRiding(vehicle, true);
+        return driver;
+    }
+
+    private static VehicleParts parts(GameTestHelper helper, VehicleEntity vehicle) {
+        VehicleParts parts = PartManager.get(vehicle);
+        if (parts == null) helper.fail("no part definition for " + PartManager.vehicleId(vehicle));
+        return parts;
+    }
+
+    private static void destroy(VehicleEntity vehicle, VehicleParts parts, String partId) {
+        int i = parts.definition().indexOf(partId);
+        if (i < 0) throw new IllegalStateException("no part " + partId);
+        parts.damage(i, 1.0e6f);
+        PartManager.commit(vehicle, parts);
+    }
+
+    /** Holds the throttle (and optionally steering) for {@code ticks}, then checks the result. */
+    private static void drive(GameTestHelper helper, VehicleEntity vehicle, int ticks, boolean left, Runnable check) {
+        for (int t = 0; t < ticks; t++) {
+            helper.runAfterDelay(t, () -> {
+                vehicle.setForwardInputDown(true);
+                vehicle.setLeftInputDown(left);
+            });
+        }
+        helper.runAfterDelay(ticks, check);
+    }
+
+    private static double horizontal(Vec3 a, Vec3 b) {
+        double dx = a.x - b.x, dz = a.z - b.z;
+        return Math.sqrt(dx * dx + dz * dz);
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // tracks and engine
+    // ---------------------------------------------------------------------------------------------------------------
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    public static void healthyTankDrives(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        seatDriver(helper, tank);
+        Vec3 start = tank.position();
+        drive(helper, tank, 100, false, () -> {
+            double moved = horizontal(start, tank.position());
+            if (moved < 2.0) helper.fail("healthy tank only moved " + moved);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    public static void bothTracksDestroyedImmobilizes(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        seatDriver(helper, tank);
+        VehicleParts parts = parts(helper, tank);
+        destroy(tank, parts, "track_left");
+        destroy(tank, parts, "track_right");
+        Vec3 start = tank.position();
+        float yaw = tank.getYRot();
+        drive(helper, tank, 100, true, () -> {
+            double moved = horizontal(start, tank.position());
+            float turned = Math.abs(tank.getYRot() - yaw);
+            if (moved > 0.3) helper.fail("immobilized tank moved " + moved);
+            if (turned > 1f) helper.fail("immobilized tank turned " + turned);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    public static void oneTrackDestroyedPullsAndSlows(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        seatDriver(helper, tank);
+        VehicleParts parts = parts(helper, tank);
+        destroy(tank, parts, "track_left");
+        Vec3 start = tank.position();
+        float yaw = tank.getYRot();
+        drive(helper, tank, 100, false, () -> {
+            // A healthy M1A2 covers ~36 blocks in this window; one track left means a slow crawl that veers off
+            double moved = horizontal(start, tank.position());
+            float pulled = Math.abs(net.minecraft.util.Mth.wrapDegrees(tank.getYRot() - yaw));
+            if (moved > 14.0) helper.fail("tank with a broken track still moved " + moved);
+            if (pulled < 20f) helper.fail("broken track did not pull the tank off course: " + pulled);
+            if (parts.state(parts.definition().indexOf("track_left")) != PartState.DESTROYED) helper.fail("track not destroyed");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 260)
+    public static void engineDestroyedCoastsToStop(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        seatDriver(helper, tank);
+        VehicleParts parts = parts(helper, tank);
+        // Build up speed, kill the engine while the throttle stays pressed, and the tank must stop
+        drive(helper, tank, 60, false, () -> destroy(tank, parts, "engine"));
+        for (int t = 60; t < 200; t++) {
+            helper.runAfterDelay(t, () -> tank.setForwardInputDown(true));
+        }
+        helper.runAfterDelay(200, () -> {
+            double speed = tank.getDeltaMovement().horizontalDistance();
+            if (Math.abs(tank.getPower()) > 0.01f) helper.fail("engine dead but power " + tank.getPower());
+            if (speed > 0.02) helper.fail("engine dead but still moving at " + speed);
+            if (!parts.burning(parts.definition().indexOf("engine"))) helper.fail("destroyed engine is not burning");
+            helper.succeed();
+        });
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // turret ring and main gun
+    // ---------------------------------------------------------------------------------------------------------------
+
+    private static void traverseTurret(GameTestHelper helper, VehicleEntity tank, Runnable check) {
+        for (int t = 0; t < 30; t++) {
+            // Aim 90 degrees to the right through SBW's own aiming code (VehicleWeaponUtils.turretAutoAimFromVector)
+            helper.runAfterDelay(t, () -> tank.turretAutoAimFromVector(new Vec3(-1, 0, 0)));
+        }
+        helper.runAfterDelay(30, check);
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
+    public static void healthyTurretTraverses(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        traverseTurret(helper, tank, () -> {
+            if (Math.abs(tank.getTurretYRot()) < 5f) helper.fail("healthy turret did not traverse: " + tank.getTurretYRot());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
+    public static void destroyedTurretRingJams(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        VehicleParts parts = parts(helper, tank);
+        destroy(tank, parts, "turret_ring");
+        float before = tank.getTurretYRot();
+        traverseTurret(helper, tank, () -> {
+            if (Math.abs(tank.getTurretYRot() - before) > 0.01f) helper.fail("jammed turret moved to " + tank.getTurretYRot());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 60)
+    public static void destroyedMainGunDisablesOnlyItsWeapon(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        Zombie gunner = seatDriver(helper, tank);
+        VehicleParts parts = parts(helper, tank);
+        destroy(tank, parts, "main_gun");
+        helper.runAfterDelay(2, () -> {
+            if (!WeaponHandler.disabled(tank, "Cannon")) helper.fail("cannon still enabled");
+            if (WeaponHandler.disabled(tank, "MachineGun")) helper.fail("coaxial machine gun was disabled too");
+            String selected = WeaponHandler.weaponOf(tank, gunner);
+            if ("Cannon".equals(selected) && tank.canShoot(gunner)) helper.fail("canShoot true with the main gun destroyed");
+            helper.succeed();
+        });
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // helicopter
+    // ---------------------------------------------------------------------------------------------------------------
+
+    private static VehicleEntity hoveringHeli(GameTestHelper helper) {
+        VehicleEntity heli = spawnVehicle(helper, "superbwarfare:ah_6", START.above(5));
+        seatDriver(helper, heli);
+        heli.setPower(0.1f);
+        heli.setSynchedPropellerRot(0.1f);
+        heli.setEngineStart(true);
+        heli.setEngineStartOver(true);
+        heli.setNoGravity(false);
+        return heli;
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
+    public static void tailRotorDestroyedSpins(GameTestHelper helper) {
+        VehicleEntity heli = hoveringHeli(helper);
+        VehicleParts parts = parts(helper, heli);
+        destroy(heli, parts, "tail_rotor");
+        float yaw = heli.getYRot();
+        helper.runAfterDelay(15, () -> {
+            float turned = Math.abs(net.minecraft.util.Mth.wrapDegrees(heli.getYRot() - yaw));
+            if (turned < 20f) helper.fail("helicopter without tail rotor only turned " + turned + " degrees");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
+    public static void mainRotorDestroyedLosesLift(GameTestHelper helper) {
+        VehicleEntity heli = hoveringHeli(helper);
+        VehicleParts parts = parts(helper, heli);
+        destroy(heli, parts, "main_rotor");
+        double y = heli.getY();
+        helper.runAfterDelay(20, () -> {
+            if (heli.getY() > y - 0.5) helper.fail("helicopter without main rotor did not descend: " + (heli.getY() - y));
+            if (heli.getDeltaMovement().y < -0.6) helper.fail("descent not limited: " + heli.getDeltaMovement().y);
+            helper.succeed();
+        });
+    }
+}

@@ -1,0 +1,125 @@
+{
+  "_comment": "Default component definition for superbwarfare:bradley. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "vehicle": "superbwarfare:bradley",
+  "parts": [
+    {
+      "id": "track_left",
+      "type": "TRACK_LEFT",
+      "center": [
+        1.344,
+        0.594,
+        0.156
+      ],
+      "size": [
+        0.562,
+        1.188,
+        7.062
+      ],
+      "max_health": 120,
+      "hide_bones": [
+        "TrackL",
+        "trackMovL*"
+      ]
+    },
+    {
+      "id": "track_right",
+      "type": "TRACK_RIGHT",
+      "center": [
+        -1.344,
+        0.594,
+        0.156
+      ],
+      "size": [
+        0.562,
+        1.188,
+        7.062
+      ],
+      "max_health": 120,
+      "hide_bones": [
+        "TrackR",
+        "trackMovR*"
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "ENGINE",
+      "center": [
+        -0.719,
+        1.75,
+        1.75
+      ],
+      "size": [
+        1.812,
+        1.126,
+        1.25
+      ],
+      "max_health": 120
+    },
+    {
+      "id": "turret_ring",
+      "type": "TURRET_RING",
+      "center": [
+        0.027,
+        0.452,
+        -0.528
+      ],
+      "size": [
+        2.5,
+        0.876,
+        3.438
+      ],
+      "attached_to": "turret",
+      "max_health": 135
+    },
+    {
+      "id": "main_gun",
+      "type": "MAIN_GUN",
+      "center": [
+        0.287,
+        0,
+        1.445
+      ],
+      "size": [
+        0.35,
+        0.35,
+        2.102
+      ],
+      "attached_to": "gun",
+      "max_health": 90,
+      "weapons": [
+        "Cannon"
+      ]
+    },
+    {
+      "id": "ammo_rack",
+      "type": "AMMO_RACK",
+      "center": [
+        0.027,
+        0.452,
+        -1.559
+      ],
+      "size": [
+        1.5,
+        0.526,
+        1.031
+      ],
+      "attached_to": "turret",
+      "max_health": 90
+    },
+    {
+      "id": "fuel_tank",
+      "type": "FUEL_TANK",
+      "center": [
+        -0.719,
+        1.525,
+        3.125
+      ],
+      "size": [
+        1.45,
+        0.676,
+        0.75
+      ],
+      "max_health": 75
+    }
+  ]
+}

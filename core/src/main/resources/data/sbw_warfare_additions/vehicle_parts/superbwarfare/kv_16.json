@@ -1,0 +1,51 @@
+{
+  "_comment": "Default component definition for superbwarfare:kv_16. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "vehicle": "superbwarfare:kv_16",
+  "parts": [
+    {
+      "id": "engine",
+      "type": "ENGINE",
+      "center": [
+        0,
+        0.75,
+        0.3
+      ],
+      "size": [
+        0.6,
+        0.5,
+        0.5
+      ],
+      "max_health": 40
+    },
+    {
+      "id": "propeller",
+      "type": "PROPELLER",
+      "center": [
+        0,
+        0.82,
+        0.72
+      ],
+      "size": [
+        1.0,
+        1.0,
+        0.2
+      ],
+      "max_health": 20
+    },
+    {
+      "id": "control_surfaces",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        0,
+        0.8,
+        -0.85
+      ],
+      "size": [
+        1.4,
+        0.7,
+        0.4
+      ],
+      "max_health": 30
+    }
+  ]
+}

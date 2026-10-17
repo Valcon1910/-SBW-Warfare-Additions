@@ -1,0 +1,66 @@
+{
+  "_comment": "Default component definition for superbwarfare:ah_6. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "vehicle": "superbwarfare:ah_6",
+  "parts": [
+    {
+      "id": "engine",
+      "type": "ENGINE",
+      "center": [
+        0,
+        2.461,
+        -0.398
+      ],
+      "size": [
+        0.468,
+        0.61,
+        1.266
+      ],
+      "max_health": 100
+    },
+    {
+      "id": "main_rotor",
+      "type": "MAIN_ROTOR",
+      "center": [
+        0,
+        2.85,
+        0.2
+      ],
+      "size": [
+        5.0,
+        0.25,
+        5.0
+      ],
+      "max_health": 88
+    },
+    {
+      "id": "tail_rotor",
+      "type": "TAIL_ROTOR",
+      "center": [
+        0.141,
+        1.57,
+        -4.617
+      ],
+      "size": [
+        0.468,
+        0.793,
+        0.793
+      ],
+      "max_health": 50
+    },
+    {
+      "id": "fuel_tank",
+      "type": "FUEL_TANK",
+      "center": [
+        0,
+        1.461,
+        -0.998
+      ],
+      "size": [
+        0.9,
+        0.5,
+        1.0
+      ],
+      "max_health": 62
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "_comment": "Default component definition for superbwarfare:truck. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "vehicle": "superbwarfare:truck",
+  "parts": [
+    {
+      "id": "wheel_left_0",
+      "type": "WHEEL",
+      "center": [
+        1.016,
+        0.547,
+        3.203
+      ],
+      "size": [
+        0.531,
+        1.094,
+        1.094
+      ],
+      "max_health": 54,
+      "side": "left",
+      "axle": 0,
+      "hide_bones": [
+        "wheelL0Turn"
+      ]
+    },
+    {
+      "id": "wheel_left_1",
+      "type": "WHEEL",
+      "center": [
+        1.016,
+        0.547,
+        -1.66
+      ],
+      "size": [
+        0.531,
+        1.094,
+        2.313
+      ],
+      "max_health": 54,
+      "side": "left",
+      "axle": 1,
+      "hide_bones": [
+        "wheelL1",
+        "wheelL2"
+      ]
+    },
+    {
+      "id": "wheel_right_0",
+      "type": "WHEEL",
+      "center": [
+        -1.016,
+        0.547,
+        3.203
+      ],
+      "size": [
+        0.531,
+        1.094,
+        1.094
+      ],
+      "max_health": 54,
+      "side": "right",
+      "axle": 0,
+      "hide_bones": [
+        "wheelR0Turn"
+      ]
+    },
+    {
+      "id": "wheel_right_1",
+      "type": "WHEEL",
+      "center": [
+        -1.016,
+        0.547,
+        -1.66
+      ],
+      "size": [
+        0.531,
+        1.094,
+        2.313
+      ],
+      "max_health": 54,
+      "side": "right",
+      "axle": 1,
+      "hide_bones": [
+        "wheelR1",
+        "wheelR2"
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "ENGINE",
+      "center": [
+        0,
+        1.288,
+        4.263
+      ],
+      "size": [
+        1.75,
+        0.8,
+        1.2
+      ],
+      "max_health": 120
+    },
+    {
+      "id": "fuel_tank",
+      "type": "FUEL_TANK",
+      "center": [
+        0.6,
+        0.9,
+        -1.0
+      ],
+      "size": [
+        0.7,
+        0.5,
+        1.0
+      ],
+      "max_health": 75
+    }
+  ]
+}

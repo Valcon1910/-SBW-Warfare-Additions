@@ -1,0 +1,144 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+evaluationDependsOn(':core')
+
+base {
+    archivesName = "${mod_id}-forge-${forge_minecraft_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    // Google's Maven Central mirror first: identical artifacts, avoids Maven Central's HTTP 429 rate limits.
+    maven { name = 'MavenCentralMirror'; url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+    mavenCentral()
+}
+
+def sbwFinal = "maven.modrinth:superb-warfare:${sbw_final_forge}"
+def sbw0892 = "maven.modrinth:superb-warfare:${sbw_0892_forge}"
+def useSbw0892 = project.property('sbw_runtime') == '0892'
+
+legacyForge {
+    version = forge_version
+
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+            // Run directory is per loader module (forge/run) so it never collides with neoforge/run.
+            gameDirectory = project.file('run')
+        }
+        client {
+            client()
+            ideName = 'Forge Client (1.20.1)'
+            // ./gradlew :<loader>:runClient -PquickPlay=MyWorld  jumps straight into a singleplayer world
+            if (project.hasProperty('quickPlay')) {
+                programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlay').toString())
+            }
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            ideName = 'Forge Server (1.20.1)'
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+mixin {
+    // Every mixin uses remap = false (SBW-named targets only), like the reference addon, so no refmap is needed.
+    config "${mod_id}.mixins.json"
+}
+
+dependencies {
+    compileOnly project(':core')
+
+    // Superb Warfare: compiled against 0.8.9-final; the dev runtime is chosen by -Psbw_runtime=final|0892
+    modCompileOnly sbwFinal
+    if (useSbw0892) {
+        modRuntimeOnly sbw0892
+    } else {
+        modRuntimeOnly sbwFinal
+    }
+
+    compileOnly "org.jetbrains.kotlin:kotlin-stdlib:${kotlin_stdlib_version}"
+
+    modCompileOnly "maven.modrinth:geckolib:${geckolib_forge}"
+
+    modRuntimeOnly "maven.modrinth:kotlin-for-forge:${kff_forge}"
+    if (!useSbw0892) {
+        modRuntimeOnly "maven.modrinth:geckolib:${geckolib_forge}"
+        modRuntimeOnly "maven.modrinth:curios:${curios_forge}"
+    }
+}
+
+tasks.named('compileJava', JavaCompile) {
+    source(project(':core').sourceSets.main.allJava)
+}
+tasks.named('processResources', ProcessResources) {
+    from(project(':core').sourceSets.main.resources)
+}
+
+tasks.named('jar', Jar) {
+    from(rootProject.file('LICENSE')) { rename { "LICENSE_${mod_id}" } }
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : mod_name,
+                'Implementation-Version'  : "${mod_version}-forge-mc${forge_minecraft_version}",
+                'Implementation-Vendor'   : mod_authors,
+                // Forge 1.20.1 loads mixin configs from the manifest (like the reference addon)
+                'MixinConfigs'            : "${mod_id}.mixins.json"
+        ])
+    }
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version_range: forge_minecraft_version_range,
+            forge_version_range    : forge_version_range,
+            loader_version_range   : forge_loader_version_range,
+            sbw_version_range      : sbw_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+legacyForge.ideSyncTask generateModMetadata
+
+// Lets you type server console commands when running `./gradlew :<loader>:runServer` from a terminal
+tasks.withType(JavaExec).matching { it.name == 'runServer' }.configureEach {
+    standardInput = System.in
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = false
+    }
+}

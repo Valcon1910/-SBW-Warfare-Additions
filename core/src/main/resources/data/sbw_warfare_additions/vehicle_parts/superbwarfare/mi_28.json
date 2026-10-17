@@ -1,0 +1,85 @@
+{
+  "_comment": "Default component definition for superbwarfare:mi_28. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "vehicle": "superbwarfare:mi_28",
+  "parts": [
+    {
+      "id": "engine",
+      "type": "ENGINE",
+      "center": [
+        0,
+        3.469,
+        0.375
+      ],
+      "size": [
+        0.938,
+        1.218,
+        0.938
+      ],
+      "max_health": 140
+    },
+    {
+      "id": "main_rotor",
+      "type": "MAIN_ROTOR",
+      "center": [
+        0,
+        3.95,
+        0.2
+      ],
+      "size": [
+        8.0,
+        0.3,
+        8.0
+      ],
+      "max_health": 122
+    },
+    {
+      "id": "tail_rotor",
+      "type": "TAIL_ROTOR",
+      "center": [
+        0,
+        2.742,
+        -8.789
+      ],
+      "size": [
+        0.562,
+        1.097,
+        2.132
+      ],
+      "max_health": 70
+    },
+    {
+      "id": "main_gun",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        0.077,
+        1.243
+      ],
+      "size": [
+        0.35,
+        0.35,
+        1.808
+      ],
+      "attached_to": "gun",
+      "max_health": 105,
+      "weapons": [
+        "Cannon"
+      ]
+    },
+    {
+      "id": "fuel_tank",
+      "type": "FUEL_TANK",
+      "center": [
+        0,
+        2.469,
+        -0.225
+      ],
+      "size": [
+        0.9,
+        0.5,
+        1.0
+      ],
+      "max_health": 88
+    }
+  ]
+}
