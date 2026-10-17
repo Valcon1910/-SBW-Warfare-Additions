@@ -99,27 +99,6 @@ public final class PlanView {
         return count;
     }
 
-    /**
-     * Footprint of points given in the hull frame itself (a model cube or polygon), optionally turned by an angle
-     * around a pivot (the turret). Same output as {@link #footprint}.
-     *
-     * @param cos cosine of the turn (1 for none)
-     * @param sin sine of the turn (0 for none)
-     */
-    public int footprintLocal(double[] xs, double[] zs, double pivotX, double pivotZ, double cos, double sin, Extents extents) {
-        int n = Math.min(xs.length, 8);
-        for (int i = 0; i < n; i++) {
-            double x = xs[i] - pivotX, z = zs[i] - pivotZ;
-            hx[i] = (float) (x * cos + z * sin + pivotX);
-            hz[i] = (float) (-x * sin + z * cos + pivotZ);
-        }
-        count = convexHull(n);
-        if (extents != null) {
-            for (int i = 0; i < count; i++) extents.include(px[i], pz[i]);
-        }
-        return count;
-    }
-
     public int count() {
         return count;
     }
