@@ -24,8 +24,8 @@ public final class MovementHandler {
     /** Terminal sink speed (blocks/tick) of a helicopter with a destroyed main rotor: a hard but survivable crash. */
     private static final double ROTOR_CRASH_TERMINAL = -0.55;
     /** Spin-out without a tail rotor: yaw speed (degrees/tick) builds up by this much per airborne tick, to the max. */
-    private static final float TAIL_SPIN_RAMP = 0.04f;
-    private static final float TAIL_SPIN_MAX = 3f;
+    private static final float TAIL_SPIN_RAMP = 0.15f;
+    private static final float TAIL_SPIN_MAX = 8f;
     /** Sink speed (blocks/tick) a helicopter without tail rotor cannot climb above. */
     private static final double TAIL_SINK = -0.06;
     /** Extra sink per tick of an airship with every gas cell gone (SBW's airship drag settles it near 10x this). */
