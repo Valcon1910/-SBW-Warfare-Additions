@@ -300,6 +300,14 @@ class CoreTest {
         assertEquals(1f, com.warfareadditions.core.effect.BoatSink.severity(1f, 100f), 1e-5);
         assertEquals(0.5, com.warfareadditions.core.effect.BoatSink.targetDepth(0.5, 2.0, 0f), 1e-9);
         assertTrue(com.warfareadditions.core.effect.BoatSink.targetDepth(0.5, 2.0, 1f) <= 2.0 * com.warfareadditions.core.effect.BoatSink.MAX_DRAFT);
+        // Easing never overshoots and settles without bobbing
+        double y = 64.0;
+        for (int t = 0; t < 400; t++) {
+            double next = com.warfareadditions.core.effect.BoatSink.ease(y, 63.0);
+            assertTrue(next <= y && next >= 63.0);
+            y = next;
+        }
+        assertEquals(63.0, y, 1e-3);
     }
 
     @Test
