@@ -33,6 +33,11 @@ public final class MovementHandler {
     /** Nose-down angle (degrees) of the lost-fan dive and ticks until it is at full strength. */
     private static final float FAN_DIVE_PITCH = 25f;
     private static final int FAN_DIVE_RAMP = 100;
+    /** Dive speeds (blocks/tick) at ground impact: from FAN_CRASH_SPEED the airship is destroyed, below it it takes
+     *  up to FAN_IMPACT_DAMAGE of its max health (scaled by speed), and below FAN_IMPACT_MIN_SPEED nothing. */
+    private static final double FAN_CRASH_SPEED = 0.8;
+    private static final double FAN_IMPACT_MIN_SPEED = 0.2;
+    private static final float FAN_IMPACT_DAMAGE = 0.3f;
     /**
      * Airship climb input, {@code VehicleEntity.liftSpeed} (SBW 0.8.9.2+, the only versions with airships). Looked up
      * once by name; null on older SBW, where the climb cap is simply skipped.
@@ -206,6 +211,20 @@ public final class MovementHandler {
             Vec3 dm = vehicle.getDeltaMovement().add(vehicle.getViewVector(1f).scale(0.02 * ramp));
             double y = Math.max(dm.y - FAN_SINK * (1 + 2 * ramp), Math.min(dm.y, FAN_SINK_TERMINAL));
             vehicle.setDeltaMovement(dm.x, y, dm.z);
+            rt.fanDiveSpeed = vehicle.getDeltaMovement().length();
+        } else if (m.fanSinking && rt.fanDiveTicks > 0 && (vehicle.onGround() || vehicle.horizontalCollision)) {
+            // Hit the ground in a dive: fast destroys it like the crash sequence, slow only deals impact damage
+            double speed = rt.fanDiveSpeed;
+            rt.fanDiveTicks = 0;
+            rt.fanDiveSpeed = 0;
+            if (vehicle.level() instanceof ServerLevel level) {
+                if (speed >= FAN_CRASH_SPEED) {
+                    AirshipCrashHandler.destroyOnImpact(vehicle, level);
+                } else if (speed > FAN_IMPACT_MIN_SPEED) {
+                    vehicle.hurt(level.damageSources().fall(),
+                            (float) (vehicle.getMaxHealth() * FAN_IMPACT_DAMAGE * speed / FAN_CRASH_SPEED));
+                }
+            }
         } else {
             rt.fanDiveTicks = climbing ? Math.max(0, rt.fanDiveTicks - 2) : 0;
         }
