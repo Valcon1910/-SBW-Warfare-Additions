@@ -383,4 +383,24 @@ class CoreTest {
         }
         assertTrue(sparks > 0);
     }
+
+    @Test
+    void balloonSplitKeepsTheVehicleAliveUntilBothHalvesAreGone() {
+        String json = """
+                {"balloon_detach": true, "parts": [
+                  {"id": "body", "type": "BODY", "center": [0, 1, 0], "size": [2, 2, 2], "max_health": 25},
+                  {"id": "balloon", "type": "GAS_CELL", "center": [0, 3.5, 0], "size": [3, 3, 3], "max_health": 6}
+                ]}
+                """;
+        VehicleDefinition def = DefinitionParser.parse("superbwarfare:air_sheep", json, s -> {});
+        assertNotNull(def);
+        VehicleParts parts = new VehicleParts(def, 1, WAConfig.get());
+        assertEquals(com.warfareadditions.core.effect.BalloonSplit.State.NONE, com.warfareadditions.core.effect.BalloonSplit.state(parts));
+        parts.damage(def.indexOf("body"), 1000);
+        assertEquals(com.warfareadditions.core.effect.BalloonSplit.State.RISING, com.warfareadditions.core.effect.BalloonSplit.state(parts));
+        assertTrue(com.warfareadditions.core.damage.DamageModel.vehicleHealthFraction(parts) > 0f, "the freed balloon lives on");
+        parts.damage(def.indexOf("balloon"), 1000);
+        assertEquals(com.warfareadditions.core.effect.BalloonSplit.State.GONE, com.warfareadditions.core.effect.BalloonSplit.state(parts));
+        assertEquals(0f, com.warfareadditions.core.damage.DamageModel.vehicleHealthFraction(parts));
+    }
 }
