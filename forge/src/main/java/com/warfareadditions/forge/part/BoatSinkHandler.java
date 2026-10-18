@@ -53,11 +53,16 @@ public final class BoatSinkHandler {
         if (severity <= 0f) {
             // Remember how deep the healthy hull rides once it has settled
             if (Math.abs(dm.y) < 0.02) rt.boatBaseDepth = depth;
+            rt.boatSurfaceY = Double.NaN;
             return;
         }
-        if (Double.isNaN(rt.boatBaseDepth)) rt.boatBaseDepth = depth;
-        double surface = rt.boatPreY + depth;
-        double wanted = surface - BoatSink.targetDepth(rt.boatBaseDepth, vehicle.getBbHeight(), severity);
+        double height = vehicle.getBbHeight();
+        if (Double.isNaN(rt.boatBaseDepth)) rt.boatBaseDepth = Math.min(depth, height * 0.5);
+        // The water height only reads true while the hull pokes out of the water; once it is nearly under, the
+        // reading stops growing and the boat would keep sinking. Keep the last good surface level instead.
+        if (depth < height * 0.9 || Double.isNaN(rt.boatSurfaceY)) rt.boatSurfaceY = rt.boatPreY + depth;
+        double surface = rt.boatSurfaceY;
+        double wanted = surface - BoatSink.targetDepth(rt.boatBaseDepth, height, severity);
         double y = BoatSink.ease(rt.boatPreY, wanted);
         vehicle.setPos(vehicle.getX(), y, vehicle.getZ());
         vehicle.setDeltaMovement(dm.x, 0, dm.z);

@@ -8,9 +8,9 @@ public final class BoatSink {
     /** Health fraction at which a boat starts to settle. */
     public static final float START = 0.30f;
     /** Extra submerged share of the hull height at 1% health. */
-    public static final float MAX_EXTRA_DRAFT = 0.45f;
+    public static final float MAX_EXTRA_DRAFT = 0.25f;
     /** Never let a living boat go deeper than this share of its height (it must not go under). */
-    public static final float MAX_DRAFT = 0.85f;
+    public static final float MAX_DRAFT = 0.75f;
     /** Share of the gap to the target height closed per tick, and the fastest a damaged hull moves (blocks/tick). */
     public static final double EASE = 0.1, MAX_EASE_SPEED = 0.02;
     /** A wreck's sinking speed (blocks/tick) and the horizontal drag on it. */
