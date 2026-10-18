@@ -47,7 +47,8 @@
       ],
       "max_health": 45,
       "hide_bones": [
-        "propeller"
+        "propeller",
+        "move_propeller"
       ]
     },
     {
@@ -65,7 +66,8 @@
       ],
       "max_health": 25,
       "hide_bones": [
-        "tailPropeller"
+        "tailPropeller",
+        "move_tailPropeller"
       ]
     },
     {

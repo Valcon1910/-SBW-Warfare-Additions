@@ -297,15 +297,16 @@ public final class WAGameTests {
     }
 
     @GameTest(template = ARENA, timeoutTicks = 100)
-    public static void tailRotorDestroyedTiltsWithoutSpinning(GameTestHelper helper) {
+    public static void tailRotorDestroyedSpiralsDown(GameTestHelper helper) {
         VehicleEntity heli = hoveringHeli(helper);
         VehicleParts parts = parts(helper, heli);
         destroy(heli, parts, "tail_rotor");
         float yaw = heli.getYRot();
+        double y = heli.getY();
         helper.runAfterDelay(30, () -> {
             float turned = Math.abs(net.minecraft.util.Mth.wrapDegrees(heli.getYRot() - yaw));
-            if (turned > 10f) helper.fail("helicopter without tail rotor spun " + turned + " degrees");
-            if (heli.getRoll() < 5f) helper.fail("helicopter without tail rotor did not lean: roll " + heli.getRoll());
+            if (turned < 5f || turned > 60f) helper.fail("tail rotor spin-out should build slowly, turned " + turned);
+            if (heli.getY() > y - 0.5) helper.fail("helicopter without tail rotor did not sink: " + (heli.getY() - y));
             helper.succeed();
         });
     }
