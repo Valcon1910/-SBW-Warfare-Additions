@@ -23,6 +23,10 @@ public final class MovementHandler {
     private static final float HELI_FULL_ROTOR = 0.12f;
     /** Terminal sink speed (blocks/tick) of a helicopter with a destroyed main rotor: a hard but survivable crash. */
     private static final double ROTOR_CRASH_TERMINAL = -0.55;
+    /** Lean (degrees) a helicopter settles into without its tail rotor, and how fast per tick it gets there. */
+    private static final float TAIL_TILT_ROLL = 15f;
+    private static final float TAIL_TILT_PITCH = 6f;
+    private static final float TAIL_TILT_RATE = 0.08f;
     /** Extra sink per tick of an airship with every gas cell gone (SBW's airship drag settles it near 10x this). */
     private static final double AIRSHIP_SINK = 0.02;
     /** Fastest sink our gas cell damage can cause (blocks/tick). */
@@ -200,8 +204,16 @@ public final class MovementHandler {
                 }
                 vehicle.setDeltaMovement(dm.x, y, dm.z);
             }
-            if (m.hasTailRotor && m.tailYawDrift > 0f && !vehicle.onGround()) {
-                vehicle.setYRot(vehicle.getYRot() + m.tailYawDrift * rotor);
+            if (m.hasTailRotor && m.tailYawControl < 1f) {
+                // Damaged tail rotor: the pilot's yaw input loses authority (none once destroyed). No spin.
+                vehicle.setDeltaRot(vehicle.getDeltaRot() * m.tailYawControl);
+                vehicle.setYRot(rt.preYRot + Mth.wrapDegrees(vehicle.getYRot() - rt.preYRot) * m.tailYawControl);
+            }
+            if (m.tailRotorDestroyed && !vehicle.onGround()) {
+                // Destroyed tail rotor: the helicopter settles into a lean (rolled right, nose slightly down)
+                float k = TAIL_TILT_RATE * Math.min(rotor, 1f);
+                vehicle.setZRot(vehicle.getRoll() + (TAIL_TILT_ROLL - vehicle.getRoll()) * k);
+                vehicle.setXRot(vehicle.getXRot() + (TAIL_TILT_PITCH - vehicle.getXRot()) * k);
             }
         }
 
