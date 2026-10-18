@@ -39,6 +39,7 @@ public final class PartDefinitionLoader extends SimpleJsonResourceReloadListener
                 VehicleDefinition def = DefinitionParser.parse(defaultId, e.getValue(),
                         msg -> LOGGER.warn("[{}] {}: {}", WAConstants.MOD_NAME, where, msg));
                 if (def == null) continue;
+                if (WAConstants.EXCLUDED_VEHICLES.contains(def.vehicleId())) continue; // no component damage by design
                 ResourceLocation vehicle = ResourceLocation.tryParse(def.vehicleId());
                 if (vehicle == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(vehicle)) {
                     // Fail soft: e.g. a definition for an addon vehicle that is not installed
