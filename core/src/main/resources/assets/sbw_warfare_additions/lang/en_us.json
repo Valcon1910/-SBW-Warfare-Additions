@@ -1,6 +1,7 @@
 {
   "item.sbw_warfare_additions.field_repair_kit": "Field Repair Kit",
   "item.sbw_warfare_additions.track.tooltip": "Hold right-click on a destroyed tank track for 5 s to fit it (stand next to the vehicle)",
+  "item.sbw_warfare_additions.propeller.tooltip": "Hold right-click on a destroyed rotor or propeller for 5 s to fit it (stand next to the vehicle). Large Propeller: main rotors and lift fans. Propeller: tail rotors and small propellers.",
   "item.sbw_warfare_additions.field_repair_kit.tooltip": "Hold right-click on a damaged vehicle to repair its components",
 
   "hud.sbw_warfare_additions.title": "Components",
@@ -14,6 +15,8 @@
   "message.sbw_warfare_additions.repair_kit_done": "Repaired %s components",
   "message.sbw_warfare_additions.track_fitting": "Fitting track... %s s",
   "message.sbw_warfare_additions.track_replaced": "Track fitted",
+  "message.sbw_warfare_additions.propeller_fitting": "Fitting propeller... %s s",
+  "message.sbw_warfare_additions.propeller_replaced": "Propeller fitted",
   "message.sbw_warfare_additions.debug_on": "Part hitboxes: shown",
   "message.sbw_warfare_additions.debug_off": "Part hitboxes: hidden",
 

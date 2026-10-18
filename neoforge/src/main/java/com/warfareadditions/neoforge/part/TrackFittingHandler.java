@@ -2,6 +2,7 @@ package com.warfareadditions.neoforge.part;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.warfareadditions.core.WAConstants;
+import com.warfareadditions.core.part.PartType;
 import com.warfareadditions.core.part.TrackFitting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -14,8 +15,9 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * Fitting a destroyed track with SBW's own Track item: hold right-click on the vehicle (standing next to it) for 5
- * seconds while looking at the destroyed track. The interaction is taken over on both sides, so the player never
+ * Fitting a destroyed track with SBW's own Track item, or a destroyed rotor/propeller with SBW's Large Propeller (main
+ * rotors, lift fans) or Propeller (tail rotors, small propellers): hold right-click on the vehicle (standing next to it)
+ * for 5 seconds while looking at the destroyed part. The interaction is taken over on both sides, so the player never
  * mounts the vehicle while doing it.
  */
 public final class TrackFittingHandler {
@@ -25,31 +27,47 @@ public final class TrackFittingHandler {
     private TrackFittingHandler() {
     }
 
+    public static final ResourceLocation SBW_PROPELLER = ResourceLocation.fromNamespaceAndPath(WAConstants.SBW_MOD_ID, "propeller");
+    public static final ResourceLocation SBW_LARGE_PROPELLER = ResourceLocation.fromNamespaceAndPath(WAConstants.SBW_MOD_ID, "large_propeller");
+
     public static boolean isTrackItem(ItemStack stack) {
         return !stack.isEmpty() && SBW_TRACK.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
+    /** Part types {@code stack} can replace, or null when it is not a fitting item. */
+    public static java.util.function.Predicate<PartType> fits(ItemStack stack) {
+        if (stack.isEmpty()) return null;
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (SBW_TRACK.equals(id)) return PartType::needsReplacement;
+        if (SBW_LARGE_PROPELLER.equals(id)) return t -> t == PartType.MAIN_ROTOR || t == PartType.LIFT_FAN;
+        if (SBW_PROPELLER.equals(id)) return t -> t == PartType.TAIL_ROTOR || t == PartType.PROPELLER;
+        return null;
+    }
+
     public static void onInteract(PlayerInteractEvent.EntityInteract event) {
-        if (!(event.getTarget() instanceof VehicleEntity vehicle) || !isTrackItem(event.getItemStack())) return;
+        if (!(event.getTarget() instanceof VehicleEntity vehicle)) return;
+        java.util.function.Predicate<PartType> types = fits(event.getItemStack());
+        if (types == null) return;
+        boolean track = isTrackItem(event.getItemStack());
         Player player = event.getEntity();
         if (player.getRootVehicle() == vehicle || vehicle.isWreck()) return;
-        int track = RepairHandler.destroyedTrack(vehicle, player.getEyePosition(), player.getLookAngle());
-        // No destroyed track: right-click works as usual (e.g. getting in)
-        if (track < 0) return;
+        int part = RepairHandler.destroyedPart(vehicle, player.getEyePosition(), player.getLookAngle(), types);
+        // No matching destroyed part: right-click works as usual (e.g. getting in)
+        if (part < 0) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (player.level().isClientSide()) return;
 
         long now = player.level().getGameTime();
-        int held = FITTING.advance(player.getUUID(), vehicle.getId(), track, now);
+        int held = FITTING.advance(player.getUUID(), vehicle.getId(), part, now);
         if (held >= TrackFitting.FIT_TICKS) {
-            RepairHandler.fitTrack(vehicle, track);
+            RepairHandler.fitTrack(vehicle, part);
             if (!player.getAbilities().instabuild) event.getItemStack().shrink(1);
-            player.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + ".track_replaced"), true);
+            player.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + (track ? ".track_replaced" : ".propeller_replaced")), true);
             return;
         }
         int seconds = (TrackFitting.FIT_TICKS - held + 19) / 20;
-        player.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + ".track_fitting", seconds), true);
+        player.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + (track ? ".track_fitting" : ".propeller_fitting"), seconds), true);
         if (held % 8 == 0) {
             vehicle.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.6f,
                     0.8f + 0.2f * held / TrackFitting.FIT_TICKS);
