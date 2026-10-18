@@ -11,7 +11,10 @@ public final class WAConstants {
     public static final java.util.Set<String> EXCLUDED_VEHICLES = java.util.Set.of(
             "superbwarfare:wheel_chair", "superbwarfare:type_63", "superbwarfare:tow",
             "superbwarfare:laser_tower", "superbwarfare:waveforce_tower",
-            "superbwarfare:tiny_speedboat", "superbwarfare:tom_6");
+            "superbwarfare:tiny_speedboat", "superbwarfare:tom_6", "superbwarfare:kv_16",
+            // fixed weapons
+            "superbwarfare:mk_42", "superbwarfare:mle_1934", "superbwarfare:bl_132",
+            "superbwarfare:annihilator", "superbwarfare:hpj_11", "superbwarfare:mortar");
 
     /** Key of our compound inside the entity's loader-managed persistent data. */
     public static final String NBT_KEY = MOD_ID;
