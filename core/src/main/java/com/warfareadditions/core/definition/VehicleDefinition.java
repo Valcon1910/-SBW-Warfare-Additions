@@ -12,6 +12,8 @@ import java.util.List;
  * @param replaceBuiltinParts when true (default), SBW's own five built-in part healths are pinned at max for this
  *                            vehicle so only this system applies
  * @param healthMultiplier    per-vehicle multiplier on every part's max health
+ * @param balloonDetach       balloon vehicles (the Air Sheep): the body (basket) and the gas cell (balloon) part
+ *                            ways when one of them is destroyed, see {@link com.warfareadditions.core.effect.BalloonSplit}
  * @param sourceJson          the original JSON text (synced to clients verbatim)
  */
 public record VehicleDefinition(
@@ -19,6 +21,7 @@ public record VehicleDefinition(
         List<PartDefinition> parts,
         boolean replaceBuiltinParts,
         double healthMultiplier,
+        boolean balloonDetach,
         String sourceJson
 ) {
     public int size() {
