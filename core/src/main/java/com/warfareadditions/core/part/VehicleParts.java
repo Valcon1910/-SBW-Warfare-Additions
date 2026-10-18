@@ -89,22 +89,45 @@ public final class VehicleParts {
         return enabled[i] ? health[i] / maxHealth[i] : 1f;
     }
 
-    /**
-     * A destroyed wheel is gone from the model, so it no longer takes hits (its box is still used to aim repairs).
-     */
-    public boolean hitboxGone(int i) {
-        return enabled[i] && health[i] <= 0 && part(i).type() == PartType.WHEEL;
+    /** Whether a turret ring is destroyed, so the turret (and everything on it) has been thrown off. */
+    public boolean turretOff() {
+        for (int i = 0; i < size(); i++) {
+            if (enabled[i] && health[i] <= 0 && part(i).type() == PartType.TURRET_RING) return true;
+        }
+        return false;
     }
 
     /**
-     * Whether a box of the vehicle's own hitbox centred at (x, y, z) belongs to a destroyed wheel: the wheel part
-     * whose centre is closest is destroyed. Boxes must be up to date.
+     * Whether part {@code i} is no longer on the vehicle and so takes no hits: a destroyed wheel, track, main gun or
+     * other part whose model is hidden, or anything mounted on a turret that has been thrown off. Its box is still
+     * used to aim repairs at the empty spot.
+     */
+    public boolean hitboxGone(int i) {
+        if (!enabled[i]) return false;
+        PartDefinition def = part(i);
+        if (health[i] <= 0 && (def.type().isLocomotion() || def.type() == PartType.MAIN_GUN || !def.hideBones().isEmpty())) {
+            return true;
+        }
+        return def.attachment() != Attachment.HULL && def.type() != PartType.TURRET_RING && turretOff();
+    }
+
+    /** Whether any part's hitbox is gone (see {@link #hitboxGone}). */
+    public boolean anyHitboxGone() {
+        for (int i = 0; i < size(); i++) {
+            if (hitboxGone(i)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Whether a wheel box of SBW's own hitbox centred at (x, y, z) belongs to a destroyed wheel or track: the
+     * wheel or track part whose centre is closest is destroyed. Boxes must be up to date.
      */
     public boolean nearestWheelGone(double x, double y, double z) {
         int best = -1;
         double bestD = Double.MAX_VALUE;
         for (int i = 0; i < size(); i++) {
-            if (!enabled[i] || part(i).type() != PartType.WHEEL) continue;
+            if (!enabled[i] || !part(i).type().isLocomotion()) continue;
             Obb b = obb(i);
             double dx = b.cx - x, dy = b.cy - y, dz = b.cz - z;
             double d = dx * dx + dy * dy + dz * dz;

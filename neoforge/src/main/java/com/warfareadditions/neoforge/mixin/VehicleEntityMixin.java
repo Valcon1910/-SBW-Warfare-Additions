@@ -57,8 +57,8 @@ public abstract class VehicleEntityMixin implements PartHolder {
     }
 
     // ---------------------------------------------------------------------------------------------------------------
-    // Hitboxes: VehicleEntity.getOBBs(). SBW's projectiles, explosions and our own hull checks all read it, so a
-    // destroyed wheel's boxes are dropped here and it can no longer be hit (repairs aim at our part box instead).
+    // Hitboxes: VehicleEntity.getOBBs(). SBW's projectiles, explosions and our own hull checks all read it, so the
+    // boxes of destroyed wheels/tracks and of a thrown-off turret are dropped here (repairs aim at our part boxes).
     // ---------------------------------------------------------------------------------------------------------------
 
     @Inject(method = "getOBBs()Ljava/util/List;", at = @At("RETURN"), cancellable = true, require = 1)
@@ -68,15 +68,15 @@ public abstract class VehicleEntityMixin implements PartHolder {
         VehicleEntity self = wa$self();
         VehicleParts parts = PartManager.peek(self);
         if (parts == null) return;
-        boolean anyGone = false;
-        for (int i = 0; i < parts.size() && !anyGone; i++) anyGone = parts.hitboxGone(i);
-        if (!anyGone) return;
+        if (!parts.anyHitboxGone()) return;
         PartManager.updateObbs(self, parts, 1f);
+        boolean turretOff = parts.turretOff();
         List<OBB> kept = null;
         for (int k = 0; k < obbs.size(); k++) {
             OBB o = obbs.get(k);
-            boolean gone = o.part.name().startsWith("WHEEL")
-                    && parts.nearestWheelGone(o.center.x, o.center.y, o.center.z);
+            String tag = o.part.name();
+            boolean gone = tag.startsWith("WHEEL") ? parts.nearestWheelGone(o.center.x, o.center.y, o.center.z)
+                    : turretOff && "TURRET".equals(tag);
             if (gone && kept == null) {
                 kept = new ArrayList<>(obbs.subList(0, k));
             } else if (!gone && kept != null) {
