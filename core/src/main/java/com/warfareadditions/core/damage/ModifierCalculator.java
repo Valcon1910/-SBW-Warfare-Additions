@@ -16,6 +16,8 @@ public final class ModifierCalculator {
     private static final float[] PROPELLER = {1f, 0.75f, 0.5f, 0f};
     private static final float[] TRACK = {1f, 0.8f, 0.6f, 0f};
     private static final float[] WHEEL = {1f, 0.85f, 0.7f, 0.35f};
+    /** Lean (degrees) of a wheeled vehicle with every wheel on one side broken. */
+    private static final float WHEEL_MAX_ROLL = 8f;
     private static final float[] ROTOR_LIFT = {1f, 0.85f, 0.65f, 0f};
     private static final float[] TAIL_YAW_CONTROL = {1f, 0.75f, 0.45f, 0f};
     private static final float[] CONTROL = {1f, 0.8f, 0.6f, 0.3f};
@@ -244,6 +246,10 @@ public final class ModifierCalculator {
             float r = wheelsRight > 0 ? wheelRightSum / wheelsRight : 1f;
             out.tractionLeft = Math.min(out.tractionLeft, l);
             out.tractionRight = Math.min(out.tractionRight, r);
+            // Broken wheels on one side drop that side: the hull leans toward the side with more of them gone
+            float deadL = wheelsLeft > 0 ? deadLeft / (float) wheelsLeft : 0f;
+            float deadR = wheelsRight > 0 ? deadRight / (float) wheelsRight : 0f;
+            out.wheelRoll = (deadR - deadL) * WHEEL_MAX_ROLL;
             if (leftAllDead || rightAllDead) {
                 out.immobilized = true;
             } else {
