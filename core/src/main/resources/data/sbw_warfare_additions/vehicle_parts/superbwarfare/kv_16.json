@@ -45,7 +45,11 @@
         1.0,
         0.2
       ],
-      "max_health": 10
+      "max_health": 10,
+      "hide_bones": [
+        "propeller",
+        "move_propeller"
+      ]
     },
     {
       "id": "control_surfaces",
