@@ -14,10 +14,10 @@ public final class TurretFlightRender {
     private TurretFlightRender() {
     }
 
-    /** True once the turret has flown off and landed (or the ring was already destroyed when the vehicle was seen). */
+    /** True once the turret has flown off and landed (or it was already off when the vehicle was first seen). */
     public static boolean gone(VehicleEntity vehicle) {
         PartRuntime rt = PartManager.runtime(vehicle);
-        if (!rt.turretRingDestroyed) return false;
+        if (!rt.turretOff()) return false;
         if (Double.isNaN(rt.turretLaunch)) return true;
         return age(vehicle, rt, 1f) >= TurretFlight.LAND_TICKS + TurretFlight.REST_TICKS;
     }
@@ -29,7 +29,7 @@ public final class TurretFlightRender {
     public static boolean flying(VehicleEntity vehicle, float partialTick, float[] pose, Quaternionf rotation) {
         if (BoneHider.showAll) return false;
         PartRuntime rt = PartManager.runtime(vehicle);
-        if (!rt.turretRingDestroyed || Double.isNaN(rt.turretLaunch)) return false;
+        if (!rt.turretOff() || Double.isNaN(rt.turretLaunch)) return false;
         if (!TurretFlight.pose(age(vehicle, rt, partialTick), vehicle.getUUID().hashCode(), pose)) return false;
         rotation.identity().rotateZ(pose[4]).rotateX(pose[3]);
         return true;

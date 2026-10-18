@@ -88,6 +88,9 @@ public final class ClientEffects {
 
         for (Entity entity : level.entitiesForRendering()) {
             if (!(entity instanceof VehicleEntity vehicle)) continue;
+            // At any distance, so a turret never pops off late when the player comes closer
+            if (vehicle.isWreck()) wreckTurret(level, vehicle, PartManager.peek(vehicle));
+            else PartManager.runtime(vehicle).seenIntact = true;
             double distSq = vehicle.distanceToSqr(camera);
             if (distSq > maxDistSq) continue;
             // Halve emission rate in the far half of the effect range
@@ -238,13 +241,12 @@ public final class ClientEffects {
             burst(level, box, spark(), n / 2, 0.4);
             play(level, box, WARegistry.ROTOR_SPIN_DOWN.get(), 2.5f, 1.0f);
         } else if (type == PartType.TURRET_RING) {
-            // The turret is blown off its ring (TurretFlightRender): a bang, metal chunks and smoke, no fire
-            PartManager.runtime(vehicle).turretLaunch = level.getGameTime();
-            burst(level, box, DEBRIS_METAL, n, 0.5);
-            burst(level, box, DEBRIS_DARK, n / 2, 0.4);
-            burst(level, box, ParticleTypes.LARGE_SMOKE, n / 2, 0.15);
-            burst(level, box, spark(), n / 2, 0.4);
-            play(level, box, WARegistry.PART_DESTROYED.get(), 3.0f, 0.7f);
+            // The turret is blown off its ring (TurretFlightRender), unless the hull already threw it off
+            PartRuntime rt = PartManager.runtime(vehicle);
+            if (!rt.wreckTurretOff) {
+                rt.turretLaunch = level.getGameTime();
+                turretPop(level, box, n);
+            }
         } else if (type == PartType.MAIN_GUN) {
             burst(level, box, spark(), n, 0.4);
             burst(level, box, ParticleTypes.LARGE_SMOKE, n / 3, 0.08);
@@ -259,6 +261,33 @@ public final class ClientEffects {
             burst(level, box, ParticleTypes.LARGE_SMOKE, n / 2, 0.1);
             burst(level, box, spark(), n / 2, 0.35);
             play(level, box, WARegistry.PART_DESTROYED.get(), 2.5f, 0.85f);
+        }
+    }
+
+    /** The bang of a turret thrown off: metal chunks, smoke and sparks, no fire. */
+    private static void turretPop(ClientLevel level, Obb box, int n) {
+        burst(level, box, DEBRIS_METAL, n, 0.5);
+        burst(level, box, DEBRIS_DARK, n / 2, 0.4);
+        burst(level, box, ParticleTypes.LARGE_SMOKE, n / 2, 0.15);
+        burst(level, box, spark(), n / 2, 0.4);
+        play(level, box, WARegistry.PART_DESTROYED.get(), 3.0f, 0.7f);
+    }
+
+    /**
+     * The hull was destroyed while the turret ring was intact: the turret pops off as well. A vehicle that was already a
+     * wreck when first seen just has no turret.
+     */
+    private static void wreckTurret(ClientLevel level, VehicleEntity vehicle, VehicleParts parts) {
+        PartRuntime rt = PartManager.runtime(vehicle);
+        if (rt.wreckTurretOff) return;
+        rt.wreckTurretOff = true;
+        if (rt.turretRingDestroyed || !rt.seenIntact || parts == null) return;
+        for (int i = 0; i < parts.size(); i++) {
+            if (parts.part(i).type() != PartType.TURRET_RING) continue;
+            PartManager.updateObbs(vehicle, parts, 1f);
+            rt.turretLaunch = level.getGameTime();
+            turretPop(level, parts.obb(i), count(Minecraft.getInstance(), 24));
+            return;
         }
     }
 
