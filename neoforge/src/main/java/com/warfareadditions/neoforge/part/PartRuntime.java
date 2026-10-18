@@ -36,6 +36,9 @@ public final class PartRuntime {
     /** Re-entrancy guard for onHurt when we re-invoke it with an adjusted hull amount. */
     public boolean reentrant;
 
+    /** Current spin-out yaw speed (degrees/tick) of a helicopter without its tail rotor. */
+    public float tailSpin;
+
     /** Game time of the last "weapon disabled" message sent to a shooter (throttling). */
     public long lastWeaponMessage = Long.MIN_VALUE;
 
