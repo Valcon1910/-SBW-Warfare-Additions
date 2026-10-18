@@ -19,6 +19,7 @@ import com.warfareadditions.core.part.VehicleParts;
 import com.warfareadditions.neoforge.part.PartGeometry;
 import com.warfareadditions.neoforge.part.PartManager;
 import com.warfareadditions.neoforge.part.PartRuntime;
+import com.warfareadditions.neoforge.part.SbwParticles;
 import com.warfareadditions.neoforge.registry.WARegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -50,8 +51,6 @@ public final class ClientEffects {
     private static final BlockParticleOption DEBRIS_METAL = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.IRON_BLOCK.defaultBlockState());
     private static final BlockParticleOption DEBRIS_DARK = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COAL_BLOCK.defaultBlockState());
 
-    private static ParticleOptions sparkParticle;
-
     private static Obb[] newBoxes(int n) {
         Obb[] boxes = new Obb[n];
         for (int i = 0; i < n; i++) boxes[i] = new Obb();
@@ -61,13 +60,8 @@ public final class ClientEffects {
     private ClientEffects() {
     }
 
-    /** SBW's spark particle if present (looked up by id, version-safe), else a vanilla stand-in. */
     private static ParticleOptions spark() {
-        if (sparkParticle == null) {
-            var type = BuiltInRegistries.PARTICLE_TYPE.get(ResourceLocation.fromNamespaceAndPath(WAConstants.SBW_MOD_ID, "fire_star"));
-            sparkParticle = type instanceof SimpleParticleType simple ? simple : ParticleTypes.ELECTRIC_SPARK;
-        }
-        return sparkParticle;
+        return SbwParticles.spark();
     }
 
     private static double particleScale(Minecraft mc) {
@@ -151,9 +145,9 @@ public final class ClientEffects {
     private static void spawn(ClientLevel level, EffectKind kind, double x, double y, double z, Vec3 carry, float fire) {
         double vx = carry.x * 0.6, vy = carry.y * 0.6, vz = carry.z * 0.6;
         switch (kind) {
-            case SMOKE_LIGHT -> level.addParticle(ParticleTypes.SMOKE, x, y, z, vx + jitter(0.02), vy + 0.06, vz + jitter(0.02));
-            case SMOKE_HEAVY -> level.addParticle(ParticleTypes.LARGE_SMOKE, x, y, z, vx + jitter(0.03), vy + 0.08, vz + jitter(0.03));
-            case SMOKE_COLUMN -> level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, x, y, z, jitter(0.01), 0.07, jitter(0.01));
+            case SMOKE_LIGHT -> level.addParticle(SbwParticles.smoke(0.55f, 30 + RANDOM.nextInt(20), 0.8f), x, y, z, vx + jitter(0.02), vy + 0.06, vz + jitter(0.02));
+            case SMOKE_HEAVY -> level.addParticle(SbwParticles.smoke(0.18f, 50 + RANDOM.nextInt(30), 1.5f), x, y, z, vx + jitter(0.03), vy + 0.08, vz + jitter(0.03));
+            case SMOKE_COLUMN -> level.addAlwaysVisibleParticle(SbwParticles.smoke(0.1f, 160 + RANDOM.nextInt(80), 2.5f), true, x, y, z, jitter(0.01), 0.07, jitter(0.01));
             case SPARK -> level.addParticle(spark(), x, y, z, jitter(0.25), RANDOM.nextDouble() * 0.25, jitter(0.25));
             case WHEEL_SPARK -> level.addParticle(spark(), x, y, z, vx + jitter(0.08), 0.04 + RANDOM.nextDouble() * 0.08, vz + jitter(0.08));
             case FIRE -> sbwFire(level, x, y, z, vx, vy, vz, fire * 0.7f, false);
@@ -258,7 +252,7 @@ public final class ClientEffects {
                 box.localPoint(RANDOM.nextDouble() * 2 - 1, 0.8, RANDOM.nextDouble() * 2 - 1, POINT);
                 sbwFire(level, POINT[0], POINT[1], POINT[2], jitter(0.05), 0.02, jitter(0.05), fire, true);
             }
-            burst(level, box, ParticleTypes.LARGE_SMOKE, n / 2, 0.1);
+            sbwSmoke(level, box, n / 2);
             burst(level, box, spark(), n / 2, 0.35);
             play(level, box, WARegistry.PART_DESTROYED.get(), 2.5f, 0.85f);
         }
@@ -278,8 +272,7 @@ public final class ClientEffects {
         for (int i = 0; i < count; i++) {
             box.localPoint(RANDOM.nextDouble() * 2 - 1, RANDOM.nextDouble() * 2 - 1, RANDOM.nextDouble() * 2 - 1, POINT);
             float grey = 0.2f + 0.1f * RANDOM.nextFloat();
-            level.addAlwaysVisibleParticle(new CustomCloudOption(grey, grey, grey, 60 + RANDOM.nextInt(40), 2.0f + RANDOM.nextFloat(),
-                    -0.02f, false, false), true, POINT[0], POINT[1], POINT[2], jitter(0.08), 0.05 + RANDOM.nextDouble() * 0.08, jitter(0.08));
+            level.addAlwaysVisibleParticle(SbwParticles.smoke(grey, 60 + RANDOM.nextInt(40), 2.0f + RANDOM.nextFloat()), true, POINT[0], POINT[1], POINT[2], jitter(0.08), 0.05 + RANDOM.nextDouble() * 0.08, jitter(0.08));
         }
     }
 

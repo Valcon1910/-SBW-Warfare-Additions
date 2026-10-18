@@ -2,7 +2,6 @@ package com.warfareadditions.forge.part;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.atsuishio.superbwarfare.tools.OBB;
-import com.atsuishio.superbwarfare.tools.ParticleTool;
 import com.warfareadditions.core.WAConstants;
 import com.warfareadditions.core.config.WAConfig;
 import com.warfareadditions.core.damage.DamageModel;
@@ -221,9 +220,7 @@ public final class PartDamageHandler {
                 && vehicle.getRandom().nextDouble() < cfg.ammoRackDetonationChance()
                 && vehicle.level() instanceof ServerLevel level) {
             Obb box = parts.obb(change.index());
-            level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, box.cx, box.cy, box.cz, 1, 0, 0, 0, 0);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, box.cx, box.cy, box.cz, 30, 0.6, 0.6, 0.6, 0.08);
-            level.playSound(null, box.cx, box.cy, box.cz, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 4f, 0.8f);
+            SbwParticles.blast(level, box.cx, box.cy, box.cz, 3.0f, 4f, 0.8f);
             PartRuntime rt = PartManager.runtime(vehicle);
             rt.reentrant = true;
             try {
@@ -236,24 +233,14 @@ public final class PartDamageHandler {
     }
 
     /**
-     * The part's own small explosion (SBW's explosion particles, sound and shake; no block or entity damage), sized by
+     * The part's own small explosion (SBW particles and an explosion sound; no block or entity damage), sized by
      * {@link PartExplosion}.
      */
     private static void explode(VehicleEntity vehicle, Obb box, PartType type) {
         int tier = PartExplosion.tier(type, box);
         if (tier == PartExplosion.NONE || !(vehicle.level() instanceof ServerLevel level)) return;
-        Vec3 pos = new Vec3(box.cx, box.cy + box.hy * 0.5, box.cz);
-        try {
-            switch (tier) {
-                case PartExplosion.MINI -> ParticleTool.spawnMiniExplosionParticles(level, pos);
-                case PartExplosion.SMALL -> ParticleTool.spawnSmallExplosionParticles(level, pos);
-                default -> ParticleTool.spawnMediumExplosionParticles(level, pos);
-            }
-        } catch (LinkageError e) {
-            // An SBW version without these helpers: a vanilla puff instead
-            level.sendParticles(ParticleTypes.EXPLOSION, pos.x, pos.y, pos.z, tier, 0.2, 0.2, 0.2, 0);
-            level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 0.8f * tier, 1.4f);
-        }
+        // SBW's ParticleTool explosions mix in vanilla explosion puffs: build the blast from SBW particles instead
+        SbwParticles.blast(level, box.cx, box.cy + box.hy * 0.5, box.cz, tier, 0.8f * tier, 1.4f - 0.15f * tier);
     }
 
     /** Used by commands: applies damage to one part as if it was hit. */
