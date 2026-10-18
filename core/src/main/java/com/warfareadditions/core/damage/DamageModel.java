@@ -2,6 +2,7 @@ package com.warfareadditions.core.damage;
 
 import com.warfareadditions.core.config.WAConfig;
 import com.warfareadditions.core.definition.PartDefinition;
+import com.warfareadditions.core.effect.BalloonSplit;
 import com.warfareadditions.core.math.Obb;
 import com.warfareadditions.core.part.PartType;
 import com.warfareadditions.core.part.VehicleParts;
@@ -58,19 +59,23 @@ public final class DamageModel {
 
     /**
      * The vehicle's health as a fraction of its max health: total health of the essential parts over their total max
-     * health, or 0 once the body is destroyed. NaN if the definition has no body part.
+     * health, or 0 once the body is destroyed. NaN if the definition has no body part. A balloon vehicle
+     * ({@link BalloonSplit}) lives on while either its basket or its balloon is left.
      */
     public static float vehicleHealthFraction(VehicleParts parts) {
         int body = bodyIndex(parts);
         if (body < 0) return Float.NaN;
-        if (parts.health(body) <= 0f) return 0f;
+        BalloonSplit.State split = BalloonSplit.state(parts);
+        if (split == BalloonSplit.State.GONE) return 0f;
+        if (split == BalloonSplit.State.NONE && parts.health(body) <= 0f) return 0f;
         double sum = 0, max = 0;
         for (int i = 0; i < parts.size(); i++) {
             if (!parts.enabled(i) || !parts.part(i).type().essential()) continue;
             sum += Math.max(0f, parts.health(i));
             max += parts.maxHealth(i);
         }
-        return max <= 0 ? 1f : (float) (sum / max);
+        float f = max <= 0 ? 1f : (float) (sum / max);
+        return split == BalloonSplit.State.NONE ? f : Math.max(f, BalloonSplit.MIN_HEALTH_FRACTION);
     }
 
     /** Damage dealt to a part by a direct hit of {@code amount} (vehicle damage after SBW's modifiers). */

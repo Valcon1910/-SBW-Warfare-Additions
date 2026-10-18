@@ -350,8 +350,8 @@ public final class WAGameTests {
         });
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 100)
-    public static void gasCellDestroyedSinks(GameTestHelper helper) {
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    public static void balloonDestroyedDropsBasketThatBlowsUp(GameTestHelper helper) {
         VehicleEntity sheep = mannedAirSheep(helper);
         if (sheep == null) {
             helper.succeed();
@@ -359,17 +359,41 @@ public final class WAGameTests {
         }
         VehicleParts parts = parts(helper, sheep);
         double[] y = new double[1];
+        double[] minDy = new double[1];
         helper.runAfterDelay(10, () -> {
             y[0] = sheep.getY();
             destroy(sheep, parts, "balloon");
         });
-        for (int t = 10; t < 40; t++) {
-            // Holding climb must not keep it up: the climb input is capped with the balloon gone
-            helper.runAfterDelay(t, () -> sheep.setUpInputDown(true));
+        helper.onEachTick(() -> {
+            if (!sheep.isRemoved()) minDy[0] = Math.min(minDy[0], sheep.getDeltaMovement().y);
+        });
+        helper.succeedWhen(() -> {
+            if (!sheep.isRemoved()) helper.fail("basket without balloon still there");
+            if (minDy[0] > -0.4) helper.fail("basket did not fall: fastest " + minDy[0]);
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 100)
+    public static void basketDestroyedFreesBalloonThatRises(GameTestHelper helper) {
+        VehicleEntity sheep = mannedAirSheep(helper);
+        if (sheep == null) {
+            helper.succeed();
+            return;
         }
-        helper.runAfterDelay(40, () -> {
-            if (sheep.getY() > y[0] - 1.0) helper.fail("airship without gas did not sink: " + (sheep.getY() - y[0]));
-            if (sheep.getDeltaMovement().y < -0.55) helper.fail("sink not limited: " + sheep.getDeltaMovement().y);
+        VehicleParts parts = parts(helper, sheep);
+        double[] y = new double[1];
+        double[] maxY = {-1e9};
+        helper.runAfterDelay(10, () -> {
+            y[0] = sheep.getY();
+            destroy(sheep, parts, "body");
+        });
+        helper.onEachTick(() -> {
+            if (!sheep.isRemoved()) maxY[0] = Math.max(maxY[0], sheep.getY());
+        });
+        helper.runAfterDelay(30, () -> {
+            if (sheep.isRemoved() && maxY[0] < y[0] + 1.0) helper.fail("balloon was destroyed instead of rising");
+            if (maxY[0] < y[0] + 3.0) helper.fail("freed balloon did not rise: " + (maxY[0] - y[0]));
+            if (!sheep.getPassengers().isEmpty()) helper.fail("pilot still on the freed balloon");
             helper.succeed();
         });
     }
