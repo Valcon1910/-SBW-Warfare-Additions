@@ -16,7 +16,8 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
 /**
  * Fitting a destroyed track with SBW's own Track item, or a destroyed rotor/propeller with SBW's Large Propeller (main
- * rotors, lift fans) or Propeller (tail rotors, small propellers), or a destroyed wheel with SBW's Wheel: hold right-click on the vehicle (standing next to it)
+ * rotors, lift fans) or Propeller (tail rotors, small propellers), or a destroyed wheel with SBW's Wheel, or a destroyed engine with SBW's Large Motor (normal engines) or Motor
+ * (small engines, see {@link com.warfareadditions.core.definition.PartDefinition#isSmallEngine}): hold right-click on the vehicle (standing next to it)
  * for 5 seconds while looking at the destroyed part. The interaction is taken over on both sides, so the player never
  * mounts the vehicle while doing it.
  */
@@ -30,28 +31,34 @@ public final class TrackFittingHandler {
     public static final ResourceLocation SBW_PROPELLER = new ResourceLocation(WAConstants.SBW_MOD_ID, "propeller");
     public static final ResourceLocation SBW_LARGE_PROPELLER = new ResourceLocation(WAConstants.SBW_MOD_ID, "large_propeller");
     public static final ResourceLocation SBW_WHEEL = new ResourceLocation(WAConstants.SBW_MOD_ID, "wheel");
+    public static final ResourceLocation SBW_MOTOR = ResourceLocation.fromNamespaceAndPath(WAConstants.SBW_MOD_ID, "motor");
+    public static final ResourceLocation SBW_LARGE_MOTOR = ResourceLocation.fromNamespaceAndPath(WAConstants.SBW_MOD_ID, "large_motor");
 
     public static boolean isTrackItem(ItemStack stack) {
         return !stack.isEmpty() && SBW_TRACK.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()));
     }
 
     /** Part types {@code stack} can replace, or null when it is not a fitting item. */
-    public static java.util.function.Predicate<PartType> fits(ItemStack stack) {
+    public static java.util.function.Predicate<com.warfareadditions.core.definition.PartDefinition> fits(ItemStack stack) {
         if (stack.isEmpty()) return null;
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        if (SBW_TRACK.equals(id)) return PartType::isTrack;
-        if (SBW_LARGE_PROPELLER.equals(id)) return t -> t == PartType.MAIN_ROTOR || t == PartType.LIFT_FAN;
-        if (SBW_WHEEL.equals(id)) return t -> t == PartType.WHEEL;
-        if (SBW_PROPELLER.equals(id)) return t -> t == PartType.TAIL_ROTOR || t == PartType.PROPELLER;
+        if (SBW_TRACK.equals(id)) return d -> d.type().isTrack();
+        if (SBW_LARGE_PROPELLER.equals(id)) return d -> d.type() == PartType.MAIN_ROTOR || d.type() == PartType.LIFT_FAN;
+        if (SBW_WHEEL.equals(id)) return d -> d.type() == PartType.WHEEL;
+        if (SBW_PROPELLER.equals(id)) return d -> d.type() == PartType.TAIL_ROTOR || d.type() == PartType.PROPELLER;
+        if (SBW_LARGE_MOTOR.equals(id)) return d -> d.type() == PartType.ENGINE && !d.isSmallEngine();
+        if (SBW_MOTOR.equals(id)) return com.warfareadditions.core.definition.PartDefinition::isSmallEngine;
         return null;
     }
 
     public static void onInteract(PlayerInteractEvent.EntityInteract event) {
         if (!(event.getTarget() instanceof VehicleEntity vehicle)) return;
-        java.util.function.Predicate<PartType> types = fits(event.getItemStack());
+        java.util.function.Predicate<com.warfareadditions.core.definition.PartDefinition> types = fits(event.getItemStack());
         if (types == null) return;
         boolean track = isTrackItem(event.getItemStack());
-        String kind = track ? "track" : SBW_WHEEL.equals(BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem())) ? "wheel" : "propeller";
+        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
+        String kind = track ? "track" : SBW_WHEEL.equals(itemId) ? "wheel"
+                : SBW_MOTOR.equals(itemId) || SBW_LARGE_MOTOR.equals(itemId) ? "engine" : "propeller";
         Player player = event.getEntity();
         if (player.getRootVehicle() == vehicle || vehicle.isWreck()) return;
         int part = RepairHandler.destroyedPart(vehicle, player.getEyePosition(), player.getLookAngle(), types);
