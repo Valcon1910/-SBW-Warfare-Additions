@@ -45,7 +45,10 @@
         0.3,
         8.0
       ],
-      "max_health": 63
+      "max_health": 63,
+      "hide_bones": [
+        "propeller"
+      ]
     },
     {
       "id": "tail_rotor",
@@ -60,7 +63,10 @@
         1.097,
         2.132
       ],
-      "max_health": 35
+      "max_health": 35,
+      "hide_bones": [
+        "tailPropeller"
+      ]
     },
     {
       "id": "main_gun",
