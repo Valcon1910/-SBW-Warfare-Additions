@@ -5,7 +5,7 @@
   "item.sbw_warfare_additions.wheel.tooltip": "Hold right-click on a destroyed wheel for 5 s to fit it (stand next to the vehicle)",
   "item.sbw_warfare_additions.field_repair_kit.tooltip": "Hold right-click on a damaged vehicle to repair its components",
   "item.sbw_warfare_additions.damage_stick_25": "Damage Stick (25%)",
-  "item.sbw_warfare_additions.damage_stick.tooltip": "Right-click a vehicle component at any range to deal %s%% of its max health",
+  "item.sbw_warfare_additions.damage_stick.tooltip": "Left-click a vehicle component at any range to deal %s%% of its max health",
 
   "hud.sbw_warfare_additions.title": "Components",
 
