@@ -36,6 +36,9 @@ public final class PartRuntime {
     /** Re-entrancy guard for onHurt when we re-invoke it with an adjusted hull amount. */
     public boolean reentrant;
 
+    /** Submerged depth of this boat while healthy (NaN = not seen yet), the reference for sinking lower when damaged. */
+    public double boatBaseDepth = Double.NaN;
+
     /** Current spin-out yaw speed (degrees/tick) of a helicopter without its tail rotor. */
     public float tailSpin;
 
