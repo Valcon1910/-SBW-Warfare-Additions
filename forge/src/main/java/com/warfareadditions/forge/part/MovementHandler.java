@@ -151,7 +151,14 @@ public final class MovementHandler {
         if (BalloonHandler.tick(vehicle)) return;
         Modifiers m = PartManager.modifiers(vehicle);
         if (m == null || !m.anyEffect()) {
-            PartManager.runtime(vehicle).deadPower = Float.NaN;
+            PartRuntime idle = PartManager.runtime(vehicle);
+            idle.deadPower = Float.NaN;
+            if (idle.wheelRoll != 0f) {
+                // Wheels repaired: ease the lean back out
+                float base = vehicle.getRoll() - idle.wheelRoll;
+                idle.wheelRoll -= Mth.clamp(idle.wheelRoll, -0.5f, 0.5f);
+                vehicle.setZRot(base + idle.wheelRoll);
+            }
             return;
         }
         PartRuntime rt = PartManager.runtime(vehicle);
@@ -191,6 +198,14 @@ public final class MovementHandler {
                     double forward = vehicle.getDeltaMovement().dot(vehicle.getViewVector(1f));
                     vehicle.setYRot(vehicle.getYRot() + m.yawPull * (float) forward);
                 }
+            }
+            // Broken wheels: lean toward the broken side. Only our own offset is eased, on top of whatever roll SBW
+            // gives the hull, so it neither stacks up nor fights SBW's terrain tilt.
+            float target = vehicle.onGround() ? m.wheelRoll : 0f;
+            if (target != 0f || rt.wheelRoll != 0f) {
+                float base = vehicle.getRoll() - rt.wheelRoll;
+                rt.wheelRoll += Mth.clamp(target - rt.wheelRoll, -0.5f, 0.5f);
+                vehicle.setZRot(base + rt.wheelRoll);
             }
         }
 

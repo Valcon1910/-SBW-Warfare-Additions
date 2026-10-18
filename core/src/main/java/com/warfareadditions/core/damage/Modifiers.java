@@ -31,6 +31,8 @@ public final class Modifiers {
     public float steering = 1f;
     /** Yaw pull per block/tick of forward speed, degrees, positive = toward the right. */
     public float yawPull;
+    /** Target lean (degrees) from broken wheels; positive when more right-side wheels are gone. */
+    public float wheelRoll;
 
     // --- rotorcraft
     public boolean hasMainRotor;
@@ -94,7 +96,7 @@ public final class Modifiers {
 
     public boolean anyEffect() {
         return powerDamping < 1f || propulsionDead || sputter || immobilized || powerCap < 1f || steering < 1f
-                || yawPull != 0f || lift < 1f || tailYawControl < 1f || tailRotorDestroyed || controlAuthority < 1f || airYawPull != 0f
+                || yawPull != 0f || wheelRoll != 0f || lift < 1f || tailYawControl < 1f || tailRotorDestroyed || controlAuthority < 1f || airYawPull != 0f
                 || buoyancy < 1f || fanLift < 1f || fansDestroyed || fanSinking || fanRoll != 0f
                 || turretTraverse < 1f || gunSpread > 0f || !disabledWeapons.isEmpty() || allWeaponsDisabled
                 || !disabledBarrels.isEmpty();
@@ -125,6 +127,7 @@ public final class Modifiers {
         powerCap = 1f;
         steering = 1f;
         yawPull = 0f;
+        wheelRoll = 0f;
         hasMainRotor = false;
         lift = 1f;
         hasTailRotor = false;
