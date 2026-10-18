@@ -17,7 +17,7 @@ public final class ModifierCalculator {
     private static final float[] TRACK = {1f, 0.8f, 0.6f, 0f};
     private static final float[] WHEEL = {1f, 0.85f, 0.7f, 0.35f};
     private static final float[] ROTOR_LIFT = {1f, 0.85f, 0.65f, 0f};
-    private static final float[] TAIL_DRIFT = {0f, 0.4f, 1.2f, 8f};
+    private static final float[] TAIL_YAW_CONTROL = {1f, 0.75f, 0.45f, 0f};
     private static final float[] CONTROL = {1f, 0.8f, 0.6f, 0.3f};
     private static final float[] TURRET = {1f, 0.6f, 0.35f, 0f};
     private static final float[] SPREAD = {0f, 1.5f, 4f, 0f};
@@ -117,7 +117,7 @@ public final class ModifierCalculator {
                 }
                 case TAIL_ROTOR -> {
                     out.hasTailRotor = true;
-                    out.tailYawDrift = Math.max(out.tailYawDrift, TAIL_DRIFT[s]);
+                    out.tailYawControl = Math.min(out.tailYawControl, TAIL_YAW_CONTROL[s]);
                     if (st == PartState.DESTROYED) out.tailRotorDestroyed = true;
                 }
                 case CONTROL_SURFACE -> {

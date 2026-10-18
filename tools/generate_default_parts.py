@@ -231,10 +231,11 @@ def helicopter(name, data):
     es, ec = eng["Size"], eng["Position"]
     parts.append(part("engine", "ENGINE", ec, (es[0] * 2, es[1] * 2, es[2] * 2), "hull", hp))
     rotor = {"ah_6": ((0, 2.85, 0.2), (5.0, 0.25, 5.0)), "mi_28": ((0, 3.95, 0.2), (8.0, 0.3, 8.0))}[name]
-    parts.append(part("main_rotor", "MAIN_ROTOR", rotor[0], rotor[1], "hull", hp))
+    parts.append(part("main_rotor", "MAIN_ROTOR", rotor[0], rotor[1], "hull", hp, hide_bones=["propeller"]))
     tail = obbs(data, "SubEngine")[0]
     ts, tc = tail["Size"], tail["Position"]
-    parts.append(part("tail_rotor", "TAIL_ROTOR", tc, (max(0.4, ts[0] * 2), ts[1] * 2.6, ts[2] * 2.6), "hull", hp))
+    parts.append(part("tail_rotor", "TAIL_ROTOR", tc, (max(0.4, ts[0] * 2), ts[1] * 2.6, ts[2] * 2.6), "hull", hp,
+                      hide_bones=["tailPropeller"]))
     gun = main_gun(name, data, hp)
     if gun and name == "mi_28":
         parts.append(gun)
