@@ -1,0 +1,79 @@
+package com.warfareadditions.forge.item;
+
+import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.warfareadditions.core.WAConstants;
+import com.warfareadditions.core.damage.DamageModel;
+import com.warfareadditions.core.part.PartLabels;
+import com.warfareadditions.core.part.VehicleParts;
+import com.warfareadditions.forge.part.PartDamageHandler;
+import com.warfareadditions.forge.part.PartManager;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+/**
+ * Debug/admin tool: right-click deals a fixed share of the looked-at component's max health, at any range up to
+ * {@link #RANGE} blocks (stops at blocks). Aiming at the hull but no component hits the body part.
+ */
+public class DamageStickItem extends Item {
+    private static final double RANGE = 512.0;
+    private static final DamageModel.SegmentHit HIT = new DamageModel.SegmentHit();
+
+    private final int percent;
+
+    public DamageStickItem(Properties properties, int percent) {
+        super(properties);
+        this.percent = percent;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (level.isClientSide()) return InteractionResultHolder.success(stack);
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(player.getLookAngle().scale(RANGE));
+        HitResult block = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        if (block.getType() != HitResult.Type.MISS) end = block.getLocation();
+        AABB area = new AABB(eye, end).inflate(1.0);
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, end, area,
+                e -> e instanceof VehicleEntity v && !v.isWreck() && v.getPassengers().stream().noneMatch(p -> p == player), 0f);
+        VehicleParts parts = hit != null && hit.getEntity() instanceof VehicleEntity v ? PartManager.get(v) : null;
+        if (parts == null) {
+            player.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + ".damage_stick_no_target"), true);
+            return InteractionResultHolder.fail(stack);
+        }
+        VehicleEntity vehicle = (VehicleEntity) hit.getEntity();
+        PartManager.updateObbs(vehicle, parts, 1f);
+        int index = DamageModel.closestPartOnSegment(parts, eye.x, eye.y, eye.z, end.x, end.y, end.z, HIT)
+                ? HIT.part : DamageModel.bodyIndex(parts);
+        if (index < 0) {
+            player.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + ".damage_stick_no_target"), true);
+            return InteractionResultHolder.fail(stack);
+        }
+        PartDamageHandler.damagePart(vehicle, parts, index, parts.maxHealth(index) * percent / 100f);
+        String id = parts.part(index).id();
+        Component name = Component.translatableWithFallback(PartLabels.key(WAConstants.MOD_ID, id), PartLabels.prettify(id));
+        player.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + ".damage_stick_hit", name,
+                Math.round(parts.fraction(index) * 100)), true);
+        player.getCooldowns().addCooldown(this, 4);
+        return InteractionResultHolder.success(stack);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Level level0, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("item." + WAConstants.MOD_ID + ".damage_stick.tooltip", percent));
+    }
+}
