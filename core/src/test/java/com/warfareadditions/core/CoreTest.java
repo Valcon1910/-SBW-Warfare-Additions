@@ -117,6 +117,29 @@ class CoreTest {
     }
 
     @Test
+    void brokenWheelsLean() {
+        VehicleDefinition def = DefinitionParser.parse("test:car", """
+                {"parts": [
+                  {"id": "wl0", "type": "WHEEL_LEFT", "center": [1, 0.5, 1], "size": [0.5, 1, 1]},
+                  {"id": "wl1", "type": "WHEEL_LEFT", "center": [1, 0.5, -1], "size": [0.5, 1, 1]},
+                  {"id": "wr0", "type": "WHEEL_RIGHT", "center": [-1, 0.5, 1], "size": [0.5, 1, 1]},
+                  {"id": "wr1", "type": "WHEEL_RIGHT", "center": [-1, 0.5, -1], "size": [0.5, 1, 1]}
+                ]}""", w -> {});
+        assertNotNull(def);
+        VehicleParts parts = new VehicleParts(def, 1, WAConfig.get());
+        Modifiers m = new Modifiers();
+        ModifierCalculator.compute(parts, 0, 0, WAConfig.get(), m);
+        assertEquals(0f, m.wheelRoll);
+        parts.damage(2, 100000); // one right wheel broken
+        ModifierCalculator.compute(parts, 0, 0, WAConfig.get(), m);
+        assertTrue(m.wheelRoll > 0, "leans toward the broken right side");
+        assertTrue(m.anyEffect());
+        parts.damage(0, 100000); // one left wheel too: level again
+        ModifierCalculator.compute(parts, 0, 0, WAConfig.get(), m);
+        assertEquals(0f, m.wheelRoll, 1e-6);
+    }
+
+    @Test
     void modifiers() {
         VehicleParts parts = tank();
         Modifiers m = new Modifiers();

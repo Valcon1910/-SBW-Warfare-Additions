@@ -45,6 +45,8 @@ public final class PartRuntime {
 
     /** Current spin-out yaw speed (degrees/tick) of a helicopter without its tail rotor. */
     public float tailSpin;
+    /** Lean (degrees) currently added to the roll for broken wheels, eased toward the target. */
+    public float wheelRoll;
 
     /** Game time of the last "weapon disabled" message sent to a shooter (throttling). */
     public long lastWeaponMessage = Long.MIN_VALUE;
