@@ -109,6 +109,7 @@ public final class MovementHandler {
             AirshipCrashHandler.tick(vehicle);
             return;
         }
+        if (BalloonHandler.tick(vehicle)) return;
         Modifiers m = PartManager.modifiers(vehicle);
         if (m == null || !m.anyEffect()) {
             PartManager.runtime(vehicle).deadPower = Float.NaN;

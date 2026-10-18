@@ -1,36 +1,41 @@
 {
-  "_comment": "Hand-made component definition for superbwarfare:air_sheep (SBW 0.8.9.2). Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length; +x is the vehicle's left.",
+  "_comment": "Hand-made component definition for superbwarfare:air_sheep (SBW 0.8.9.2). Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length; +x is the vehicle's left. balloon_detach: a destroyed balloon drops the basket (it blows up on the ground), a destroyed basket frees the balloon (it climbs 500 blocks and bursts, or bursts on whatever it hits).",
   "vehicle": "superbwarfare:air_sheep",
+  "balloon_detach": true,
   "parts": [
     {
       "id": "body",
       "type": "BODY",
       "center": [
         0,
-        2.625,
-        0.031
+        1.0,
+        0
       ],
       "size": [
-        3.375,
-        5.25,
-        3.812
+        1.625,
+        2.0,
+        1.656
       ],
-      "max_health": 25
+      "max_health": 25,
+      "hide_bones": [
+        "bone",
+        "bone2"
+      ]
     },
     {
       "id": "balloon",
       "type": "GAS_CELL",
       "center": [
         0,
-        3.688,
+        3.5,
         0.031
       ],
       "size": [
         3.375,
-        3.125,
+        3.5,
         3.812
       ],
-      "max_health": 15
+      "max_health": 6
     }
   ]
 }
