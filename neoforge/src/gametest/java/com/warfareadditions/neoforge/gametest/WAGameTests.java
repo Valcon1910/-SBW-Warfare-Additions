@@ -330,6 +330,23 @@ public final class WAGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = ARENA)
+    public static void motorItemsFitMatchingEngine(GameTestHelper helper) {
+        VehicleEntity heli = spawnVehicle(helper, "superbwarfare:ah_6", START);
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:t_90a", START);
+        VehicleParts hp = parts(helper, heli), tp = parts(helper, tank);
+        destroy(heli, hp, "engine");
+        destroy(tank, tp, "engine");
+        var motor = com.warfareadditions.neoforge.part.TrackFittingHandler.fits(item("motor"));
+        var large = com.warfareadditions.neoforge.part.TrackFittingHandler.fits(item("large_motor"));
+        if (motor == null || large == null) helper.fail("motor items not recognised");
+        if (!motor.test(hp.part(hp.definition().indexOf("engine")))) helper.fail("Motor should fit the AH-6 engine");
+        if (large.test(hp.part(hp.definition().indexOf("engine")))) helper.fail("Large Motor should not fit the AH-6 engine");
+        if (!large.test(tp.part(tp.definition().indexOf("engine")))) helper.fail("Large Motor should fit the T-90A engine");
+        if (motor.test(tp.part(tp.definition().indexOf("engine")))) helper.fail("Motor should not fit the T-90A engine");
+        helper.succeed();
+    }
+
     private static net.minecraft.world.item.ItemStack item(String sbwId) {
         return new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(WAConstants.SBW_MOD_ID, sbwId)));
