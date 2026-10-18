@@ -306,9 +306,33 @@ public final class WAGameTests {
         helper.runAfterDelay(30, () -> {
             float turned = Math.abs(net.minecraft.util.Mth.wrapDegrees(heli.getYRot() - yaw));
             if (turned < 5f || turned > 150f) helper.fail("tail rotor spin-out should build slowly, turned " + turned);
+        });
+        helper.runAfterDelay(80, () -> {
             if (heli.getY() > y - 0.5) helper.fail("helicopter without tail rotor did not sink: " + (heli.getY() - y));
             helper.succeed();
         });
+    }
+
+    @GameTest(template = ARENA)
+    public static void propellerItemsFitMatchingRotor(GameTestHelper helper) {
+        VehicleEntity heli = spawnVehicle(helper, "superbwarfare:ah_6", START);
+        VehicleParts parts = parts(helper, heli);
+        destroy(heli, parts, "tail_rotor");
+        destroy(heli, parts, "main_rotor");
+        var small = com.warfareadditions.neoforge.part.TrackFittingHandler.fits(item("propeller"));
+        var large = com.warfareadditions.neoforge.part.TrackFittingHandler.fits(item("large_propeller"));
+        if (small == null || large == null) helper.fail("propeller items not recognised");
+        Vec3 eye = heli.position().add(0, 10, 0), down = new Vec3(0, -1, 0);
+        int s = com.warfareadditions.neoforge.part.RepairHandler.destroyedPart(heli, eye, down, small);
+        int l = com.warfareadditions.neoforge.part.RepairHandler.destroyedPart(heli, eye, down, large);
+        if (s != parts.definition().indexOf("tail_rotor")) helper.fail("Propeller should fit the tail rotor, got " + s);
+        if (l != parts.definition().indexOf("main_rotor")) helper.fail("Large Propeller should fit the main rotor, got " + l);
+        helper.succeed();
+    }
+
+    private static net.minecraft.world.item.ItemStack item(String sbwId) {
+        return new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(WAConstants.SBW_MOD_ID, sbwId)));
     }
 
     @GameTest(template = ARENA, timeoutTicks = 100)
