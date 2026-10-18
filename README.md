@@ -291,7 +291,7 @@ live vehicles and syncs the new definitions to every client. Damage already done
 | `parts[].max_health` | optional, 100 | before config multipliers |
 | `parts[].armor` | optional, 0 | flat reduction per hit |
 | `parts[].side`, `axle` | wheels | `left`/`right`; axle 0 = front (HUD order) |
-| `parts[].weapons` | main gun | SBW weapon names (keys of the vehicle's `Weapons` in SBW's vehicle data) disabled when this part is destroyed |
+| `parts[].weapons` | main gun, turret ring | SBW weapon names (keys of the vehicle's `Weapons` in SBW's vehicle data) disabled when this part is destroyed |
 | `parts[].hide_bones` | optional | model bones hidden while the part is destroyed. A trailing `*` matches a prefix, so `trackMovL*` hides `trackMovL0`, `trackMovL1`, … |
 | `parts[].counts_for_vehicle_health` | optional | whether this part's health is part of the vehicle's health. Defaults to true, except fuel tanks, ammo racks and control surfaces. The speedboat's turret sets it to false so the body is 100% of its health |
 | `parts[].effects` | optional | `{"smoke": bool, "fire": bool, "debris": bool, "intensity": 1.0}` |
