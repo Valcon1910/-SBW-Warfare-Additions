@@ -70,11 +70,12 @@ public final class EffectPlanner {
                         }
                         break;
                     }
-                    // Every other destroyed part burns like an SBW vehicle that is about to die: large and campfire
+                    // Every other destroyed part (but the turret ring) burns like an SBW vehicle that is about to die: large and campfire
                     // smoke plus SBW's fire clouds (no fire under water)
                     emit(out, budget, random, EffectKind.SMOKE_HEAVY, i, 0.6 * s, 1);
                     emit(out, budget, random, EffectKind.SMOKE_COLUMN, i, 0.35 * s, 1);
-                    if (!inWater) emit(out, budget, random, EffectKind.WRECK_FIRE, i, 0.5 * s, 1);
+                    // A destroyed turret ring throws its turret off (see TurretFlight): the ring smokes, it doesn't burn
+                    if (!inWater && type != PartType.TURRET_RING) emit(out, budget, random, EffectKind.WRECK_FIRE, i, 0.5 * s, 1);
                 }
             }
         }

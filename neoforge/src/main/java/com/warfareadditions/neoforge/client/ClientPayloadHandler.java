@@ -6,6 +6,7 @@ import com.warfareadditions.core.definition.DefinitionParser;
 import com.warfareadditions.core.definition.DefinitionRegistry;
 import com.warfareadditions.core.definition.VehicleDefinition;
 import com.warfareadditions.core.part.PartState;
+import com.warfareadditions.core.part.PartType;
 import com.warfareadditions.core.part.VehicleParts;
 import com.warfareadditions.neoforge.WarfareAdditionsNeoForge;
 import com.warfareadditions.neoforge.network.DefinitionsPayload;
@@ -70,6 +71,14 @@ public final class ClientPayloadHandler {
     }
 
     private static void updateHiddenBones(VehicleEntity vehicle, VehicleParts parts) {
+        boolean ringDestroyed = false;
+        for (int i = 0; i < parts.size(); i++) {
+            if (parts.part(i).type() == PartType.TURRET_RING && parts.state(i) == PartState.DESTROYED) ringDestroyed = true;
+        }
+        PartRuntime runtime = PartManager.runtime(vehicle);
+        runtime.turretRingDestroyed = ringDestroyed;
+        // Repaired: the turret is back in its seat
+        if (!ringDestroyed) runtime.turretLaunch = Double.NaN;
         if (!parts.definition().hidesBones()) return;
         Set<String> hidden = new HashSet<>();
         List<String> prefixes = new ArrayList<>();

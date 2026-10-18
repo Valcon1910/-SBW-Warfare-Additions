@@ -25,6 +25,6 @@ public abstract class GeoVehicleRendererMixin {
             at = @At("TAIL"), require = 0)
     private void wa$hideDestroyedBones(VehicleEntity vehicle, @Coerce Object instance, PoseStack poseStack,
                                        float entityYaw, float partialTicks, CallbackInfo ci) {
-        BedrockBoneHider.apply(vehicle, instance);
+        BedrockBoneHider.apply(vehicle, instance, partialTicks);
     }
 }

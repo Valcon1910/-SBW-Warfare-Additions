@@ -237,7 +237,15 @@ public final class ClientEffects {
             burst(level, box, DEBRIS_METAL, n, 0.5);
             burst(level, box, spark(), n / 2, 0.4);
             play(level, box, WARegistry.ROTOR_SPIN_DOWN.get(), 2.5f, 1.0f);
-        } else if (type == PartType.TURRET_RING || type == PartType.MAIN_GUN) {
+        } else if (type == PartType.TURRET_RING) {
+            // The turret is blown off its ring (TurretFlightRender): a bang, metal chunks and smoke, no fire
+            PartManager.runtime(vehicle).turretLaunch = level.getGameTime();
+            burst(level, box, DEBRIS_METAL, n, 0.5);
+            burst(level, box, DEBRIS_DARK, n / 2, 0.4);
+            burst(level, box, ParticleTypes.LARGE_SMOKE, n / 2, 0.15);
+            burst(level, box, spark(), n / 2, 0.4);
+            play(level, box, WARegistry.PART_DESTROYED.get(), 3.0f, 0.7f);
+        } else if (type == PartType.MAIN_GUN) {
             burst(level, box, spark(), n, 0.4);
             burst(level, box, ParticleTypes.LARGE_SMOKE, n / 3, 0.08);
             play(level, box, WARegistry.PART_DESTROYED.get(), 1.6f, 1.3f);

@@ -56,6 +56,11 @@ public final class PartRuntime {
     /** Client: bone name prefixes hidden (from {@code hide_bones} entries ending in {@code *}). */
     public String[] hiddenPrefixes = new String[0];
 
+    /** Client: a turret ring is destroyed, so the turret has flown off (see TurretFlight). */
+    public boolean turretRingDestroyed;
+    /** Client: game time the turret was thrown off, NaN if it was already gone when this vehicle was first seen. */
+    public double turretLaunch = Double.NaN;
+
     /** Client: game time of the last fire crackle sound. */
     public long lastFireSound = Long.MIN_VALUE;
 
