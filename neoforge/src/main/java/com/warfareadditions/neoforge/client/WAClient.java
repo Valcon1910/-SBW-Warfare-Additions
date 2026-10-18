@@ -97,6 +97,8 @@ public final class WAClient {
     private static void tooltip(ItemTooltipEvent event) {
         if (TrackFittingHandler.isTrackItem(event.getItemStack())) {
             event.getToolTip().add(Component.translatable("item." + WAConstants.MOD_ID + ".track.tooltip").withStyle(ChatFormatting.GRAY));
+        } else if (TrackFittingHandler.SBW_WHEEL.equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()))) {
+            event.getToolTip().add(Component.translatable("item." + WAConstants.MOD_ID + ".wheel.tooltip").withStyle(ChatFormatting.GRAY));
         } else if (TrackFittingHandler.fits(event.getItemStack()) != null) {
             event.getToolTip().add(Component.translatable("item." + WAConstants.MOD_ID + ".propeller.tooltip").withStyle(ChatFormatting.GRAY));
         }
