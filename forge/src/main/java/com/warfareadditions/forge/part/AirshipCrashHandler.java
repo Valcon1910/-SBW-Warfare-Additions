@@ -114,9 +114,7 @@ public final class AirshipCrashHandler {
         if (!vehicle.isWreck() || !WAConfig.get().airshipCrashEnabled() || !isAirship(vehicle)) return;
         if (PartManager.runtime(vehicle).crashRemoved || !vehicle.computed().getDestroyInfo().getNoWreck()) return;
         Vec3 c = vehicle.getBoundingBox().getCenter();
-        level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 1, 0, 0, 0, 0);
-        level.sendParticles(ParticleTypes.POOF, c.x, c.y, c.z, 16, 0.6, 0.6, 0.6, 0.08);
-        level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, vehicle.getSoundSource(), 0.6f, 1.5f);
+        SbwParticles.blast(level, c.x, c.y, c.z, 1.0f, 0.6f, 1.5f);
     }
 
     /** Begins the sequence for an airship wrecked in the air; airships destroyed on the ground keep SBW's death. */
@@ -175,14 +173,14 @@ public final class AirshipCrashHandler {
         Vec3 b = hullPoint(vehicle, t + 1);
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(vehicle) > TRAIL_RANGE_SQR) continue;
-            emit(level, player, ParticleTypes.LARGE_SMOKE, a, 4, 1.2, 0.03);
-            emit(level, player, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, b, 1, 0.8, 0.01);
+            emit(level, player, SbwParticles.smoke(0.15f, 80, 3.0f), a, 4, 1.2, 0.03);
+            emit(level, player, SbwParticles.smoke(0.1f, 200, 4.0f), b, 1, 0.8, 0.01);
             if (fire) {
                 // SBW's fire clouds, sized to the burning hull box
                 float scale = FireScale.of(hullBox(vehicle, t), PartType.BODY);
-                emit(level, player, new CustomCloudOption(1.0f, 0.1f, 0.0f, FireScale.lifetime(scale, 240), FireScale.size(scale, 2.5f), -0.07f, true, true),
+                emit(level, player, SbwParticles.fireCore(FireScale.lifetime(scale, 240), FireScale.size(scale, 2.5f)),
                         a, 2, 1.0, 0.02);
-                emit(level, player, new CustomCloudOption(1.0f, 0.35f, 0.0f, FireScale.lifetime(scale, 80), FireScale.size(scale, 1.5f), -0.07f, false, true),
+                emit(level, player, SbwParticles.flame(FireScale.lifetime(scale, 80), FireScale.size(scale, 1.5f)),
                         b, 2, 0.8, 0.02);
             }
         }
