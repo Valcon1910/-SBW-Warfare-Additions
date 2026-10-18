@@ -163,6 +163,17 @@ public final class PlanRenderer {
     private static void drawTints(GuiGraphics g, VehicleEntity vehicle, VehicleParts parts, double ox, double oz, float hullYaw,
                                   float border) {
         g.flush();
+        tints(g, vehicle, parts, ox, oz, hullYaw, border, false);
+        if (parts != null) tints(g, vehicle, parts, ox, oz, hullYaw, border, true);
+    }
+
+    /**
+     * One pass of {@link #drawTints}. {@code removed}: only destroyed parts whose model bones are hidden (a broken gun
+     * that came off), drawn as a black box where they were since no model pixels are left to cut them to; tracks and wheels
+     * just vanish. Otherwise every other tinted part.
+     */
+    private static void tints(GuiGraphics g, VehicleEntity vehicle, VehicleParts parts, double ox, double oz, float hullYaw,
+                              float border, boolean removed) {
         BufferBuilder vc = Tesselator.getInstance().getBuilder();
         vc.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         Matrix4f mat = g.pose().last().pose();
@@ -174,6 +185,8 @@ public final class PlanRenderer {
                 PartDefinition def = parts.part(i);
                 // The body is the whole hull: tinting it would hide the model
                 if (def.type() == PartType.BODY) continue;
+                boolean gone = parts.state(i) == PartState.DESTROYED && !def.hideBones().isEmpty() && !def.type().name().startsWith("TRACK") && !def.type().name().startsWith("WHEEL");
+                if (gone != removed) continue;
                 int color = PlanView.tint(parts.fraction(i), parts.state(i), parts.burning(i), blink);
                 if (color != 0 && PLAN.footprint(parts.obb(i), null) > 0) part(vc, mat, color, border);
             }
@@ -194,21 +207,21 @@ public final class PlanRenderer {
             }
         }
         BufferBuilder.RenderedBuffer mesh = vc.end();
-        if (mesh.isEmpty()) {
-            mesh.release();
-            return;
-        }
-        draw(mesh);
+        if (mesh.isEmpty()) mesh.release();
+        else draw(mesh, removed);
     }
 
-    /** Uploads the tints. They lie under the model, so "farther than what is drawn" passes exactly on its pixels. */
-    private static void draw(BufferBuilder.RenderedBuffer mesh) {
+    /**
+     * Uploads the tints. They lie under the model, so "farther than what is drawn" passes exactly on its pixels;
+     * removed parts pass everywhere.
+     */
+    private static void draw(BufferBuilder.RenderedBuffer mesh, boolean removed) {
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(false);
-        RenderSystem.depthFunc(GL11.GL_GREATER);
+        RenderSystem.depthFunc(removed ? GL11.GL_ALWAYS : GL11.GL_GREATER);
         try {
             BufferUploader.drawWithShader(mesh);
         } finally {
