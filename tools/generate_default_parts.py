@@ -259,12 +259,14 @@ def airplane(name, data):
         parts.append(part("fuel_tank", "FUEL_TANK", (0, 1.8, 0.2), (0.9, 0.6, 1.6), "hull", hp))
     elif name == "ju_87":
         parts.append(part("engine", "ENGINE", (0, 1.65, 3.6), (1.0, 1.1, 1.6), "hull", hp))
-        parts.append(part("propeller", "PROPELLER", (0, 1.63, 4.85), (3.2, 3.2, 0.4), "hull", hp))
+        parts.append(part("propeller", "PROPELLER", (0, 1.63, 4.85), (3.2, 3.2, 0.4), "hull", hp,
+                              hide_bones=["propeller", "move_propeller"]))
         parts.append(part("control_surfaces", "CONTROL_SURFACE", (0, 2.3, -4.4), (4.6, 2.0, 1.4), "hull", hp))
         parts.append(part("fuel_tank", "FUEL_TANK", (0, 1.4, 1.2), (1.6, 0.4, 1.4), "hull", hp))
     elif name == "kv_16":
         parts.append(part("engine", "ENGINE", (0, 0.75, 0.3), (0.6, 0.5, 0.5), "hull", hp))
-        parts.append(part("propeller", "PROPELLER", (0, 0.82, 0.72), (1.0, 1.0, 0.2), "hull", hp))
+        parts.append(part("propeller", "PROPELLER", (0, 0.82, 0.72), (1.0, 1.0, 0.2), "hull", hp,
+                              hide_bones=["propeller", "move_propeller"]))
         parts.append(part("control_surfaces", "CONTROL_SURFACE", (0, 0.8, -0.85), (1.4, 0.7, 0.4), "hull", hp))
     return parts
 
