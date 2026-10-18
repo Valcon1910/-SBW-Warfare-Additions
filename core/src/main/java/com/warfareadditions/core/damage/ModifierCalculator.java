@@ -126,7 +126,14 @@ public final class ModifierCalculator {
                 }
                 case TURRET_RING -> {
                     out.turretTraverse = Math.min(out.turretTraverse, TURRET[s]);
-                    if (st == PartState.DESTROYED) out.turretJammed = true;
+                    if (st == PartState.DESTROYED) {
+                        out.turretJammed = true;
+                        // A one-piece turret (e.g. the speedboat's) also lists the weapons it carries
+                        for (String w : def.weapons()) {
+                            if (w.indexOf('#') >= 0) out.disabledBarrels.add(w);
+                            else out.disabledWeapons.add(w);
+                        }
+                    }
                 }
                 case MAIN_GUN -> {
                     if (st == PartState.DESTROYED) {
