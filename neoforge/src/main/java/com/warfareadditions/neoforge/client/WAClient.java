@@ -99,6 +99,9 @@ public final class WAClient {
             event.getToolTip().add(Component.translatable("item." + WAConstants.MOD_ID + ".track.tooltip").withStyle(ChatFormatting.GRAY));
         } else if (TrackFittingHandler.SBW_WHEEL.equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()))) {
             event.getToolTip().add(Component.translatable("item." + WAConstants.MOD_ID + ".wheel.tooltip").withStyle(ChatFormatting.GRAY));
+        } else if (TrackFittingHandler.SBW_MOTOR.equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()))
+                || TrackFittingHandler.SBW_LARGE_MOTOR.equals(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()))) {
+            event.getToolTip().add(Component.translatable("item." + WAConstants.MOD_ID + ".motor.tooltip").withStyle(ChatFormatting.GRAY));
         } else if (TrackFittingHandler.fits(event.getItemStack()) != null) {
             event.getToolTip().add(Component.translatable("item." + WAConstants.MOD_ID + ".propeller.tooltip").withStyle(ChatFormatting.GRAY));
         }
