@@ -12,7 +12,8 @@
   ],
   "client": [
     "client.VehicleRendererMixin",
-    "client.GeoVehicleRendererMixin"
+    "client.GeoVehicleRendererMixin",
+    "client.CrossHairOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1
