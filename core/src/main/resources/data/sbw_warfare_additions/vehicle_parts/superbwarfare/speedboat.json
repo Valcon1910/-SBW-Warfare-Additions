@@ -1,101 +1,24 @@
 {
-  "_comment": "Default component definition for superbwarfare:speedboat. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\", gun = \"Barrel\"); size is full edge length.",
+  "_comment": "superbwarfare:speedboat: only a body (100% of the vehicle's health) and the machine-gun turret, which disappears when destroyed and doesn't count toward vehicle health. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\"); size is full edge length.",
   "vehicle": "superbwarfare:speedboat",
   "parts": [
     {
       "id": "body",
       "type": "BODY",
-      "center": [
-        0.0,
-        1.5,
-        1.063
-      ],
-      "size": [
-        2.376,
-        3.0,
-        9.75
-      ],
+      "center": [0.0, 1.5, 1.063],
+      "size": [2.376, 3.0, 9.75],
       "max_health": 100
     },
     {
-      "id": "engine",
-      "type": "ENGINE",
-      "center": [
-        0,
-        1.0,
-        -3.0
-      ],
-      "size": [
-        1.4,
-        0.8,
-        1.4
-      ],
-      "max_health": 40
-    },
-    {
-      "id": "propeller",
-      "type": "PROPELLER",
-      "center": [
-        0,
-        0.25,
-        -3.2
-      ],
-      "size": [
-        1.6,
-        0.6,
-        0.6
-      ],
-      "max_health": 20
-    },
-    {
-      "id": "turret_ring",
-      "type": "TURRET_RING",
-      "center": [
-        0.098,
-        0.182,
-        0.188
-      ],
-      "size": [
-        0.812,
-        0.241,
-        1.0
-      ],
-      "attached_to": "turret",
-      "max_health": 40
-    },
-    {
-      "id": "main_gun",
+      "id": "turret",
       "type": "MAIN_GUN",
-      "center": [
-        0.098,
-        0.558,
-        0.329
-      ],
-      "size": [
-        0.812,
-        0.511,
-        1.281
-      ],
+      "center": [0.098, 0.37, 0.3],
+      "size": [0.812, 0.75, 1.281],
       "attached_to": "turret",
-      "max_health": 24,
-      "weapons": [
-        "MachineGun"
-      ]
-    },
-    {
-      "id": "fuel_tank",
-      "type": "FUEL_TANK",
-      "center": [
-        0,
-        0.7,
-        -1.6
-      ],
-      "size": [
-        1.2,
-        0.5,
-        1.0
-      ],
-      "max_health": 24
+      "max_health": 40,
+      "weapons": ["MachineGun"],
+      "hide_bones": ["weapon"],
+      "counts_for_vehicle_health": false
     }
   ]
 }
