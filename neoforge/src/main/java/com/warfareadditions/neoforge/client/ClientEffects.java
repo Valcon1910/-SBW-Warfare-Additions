@@ -249,7 +249,7 @@ public final class ClientEffects {
             }
         } else if (type == PartType.MAIN_GUN) {
             burst(level, box, spark(), n, 0.4);
-            burst(level, box, ParticleTypes.LARGE_SMOKE, n / 3, 0.08);
+            sbwSmoke(level, box, n / 3);
             play(level, box, WARegistry.PART_DESTROYED.get(), 1.6f, 1.3f);
         } else {
             // Engines, fuel tanks, ammo racks: they burst into SBW's flames
@@ -268,9 +268,19 @@ public final class ClientEffects {
     private static void turretPop(ClientLevel level, Obb box, int n) {
         burst(level, box, DEBRIS_METAL, n, 0.5);
         burst(level, box, DEBRIS_DARK, n / 2, 0.4);
-        burst(level, box, ParticleTypes.LARGE_SMOKE, n / 2, 0.15);
+        sbwSmoke(level, box, n / 2);
         burst(level, box, spark(), n / 2, 0.4);
         play(level, box, WARegistry.PART_DESTROYED.get(), 3.0f, 0.7f);
+    }
+
+    /** A puff of SBW's dark grey cloud particles over a box (no vanilla smoke or explosion). */
+    private static void sbwSmoke(ClientLevel level, Obb box, int count) {
+        for (int i = 0; i < count; i++) {
+            box.localPoint(RANDOM.nextDouble() * 2 - 1, RANDOM.nextDouble() * 2 - 1, RANDOM.nextDouble() * 2 - 1, POINT);
+            float grey = 0.2f + 0.1f * RANDOM.nextFloat();
+            level.addAlwaysVisibleParticle(new CustomCloudOption(grey, grey, grey, 60 + RANDOM.nextInt(40), 2.0f + RANDOM.nextFloat(),
+                    -0.02f, false, false), true, POINT[0], POINT[1], POINT[2], jitter(0.08), 0.05 + RANDOM.nextDouble() * 0.08, jitter(0.08));
+        }
     }
 
     /**

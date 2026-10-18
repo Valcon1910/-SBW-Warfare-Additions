@@ -439,7 +439,8 @@ class CoreTest {
                 com.warfareadditions.core.effect.FireScale.of(deck, PartType.ENGINE), "fire is the same size on a big box");
         assertEquals(com.warfareadditions.core.effect.PartExplosion.NONE, com.warfareadditions.core.effect.PartExplosion.tier(PartType.TRACK_LEFT, deck));
         assertEquals(com.warfareadditions.core.effect.PartExplosion.NONE, com.warfareadditions.core.effect.PartExplosion.tier(PartType.WHEEL, gun));
-        assertEquals(com.warfareadditions.core.effect.PartExplosion.MINI, com.warfareadditions.core.effect.PartExplosion.tier(PartType.MAIN_GUN, gun));
+        assertEquals(com.warfareadditions.core.effect.PartExplosion.NONE, com.warfareadditions.core.effect.PartExplosion.tier(PartType.MAIN_GUN, gun));
+        assertEquals(com.warfareadditions.core.effect.PartExplosion.MINI, com.warfareadditions.core.effect.PartExplosion.tier(PartType.MAIN_ROTOR, gun));
         assertEquals(com.warfareadditions.core.effect.PartExplosion.SMALL, com.warfareadditions.core.effect.PartExplosion.tier(PartType.ENGINE, deck));
         assertEquals(com.warfareadditions.core.effect.PartExplosion.MEDIUM,
                 com.warfareadditions.core.effect.PartExplosion.tier(PartType.FUEL_TANK, new Obb().setAxisAligned(0, 0, 0, 2, 1, 2)), "large parts blow harder");
