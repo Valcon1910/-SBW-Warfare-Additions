@@ -73,13 +73,19 @@ public final class RepairHandler {
      * The destroyed track SBW's Track item would replace: the one closest to where the player looks, or -1.
      */
     public static int destroyedTrack(VehicleEntity vehicle, Vec3 eye, Vec3 look) {
+        return destroyedPart(vehicle, eye, look, com.warfareadditions.core.part.PartType::needsReplacement);
+    }
+
+    /** The destroyed part of a type accepted by {@code types} closest to the look ray, or -1. */
+    public static int destroyedPart(VehicleEntity vehicle, Vec3 eye, Vec3 look,
+                                    java.util.function.Predicate<com.warfareadditions.core.part.PartType> types) {
         VehicleParts parts = PartManager.get(vehicle);
         if (parts == null || vehicle.isWreck()) return -1;
         PartManager.updateObbs(vehicle, parts, 1f);
         int best = -1;
         double bestD = Double.MAX_VALUE;
         for (int i = 0; i < parts.size(); i++) {
-            if (!parts.enabled(i) || !parts.part(i).type().needsReplacement() || parts.health(i) > 0) continue;
+            if (!parts.enabled(i) || !types.test(parts.part(i).type()) || parts.health(i) > 0) continue;
             Obb box = parts.obb(i);
             // Distance from the box centre to the look ray
             double dx = box.cx - eye.x, dy = box.cy - eye.y, dz = box.cz - eye.z;
