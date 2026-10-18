@@ -103,6 +103,27 @@ public final class PlanRenderer {
         pose.mulPose(Axis.XP.rotationDegrees(-90f));
         pose.translate(-cx, 0f, -cz);
         try {
+            if (anyRemoved(parts)) {
+                // Removed parts (a destroyed gun that came off): blacken them where the whole model's pixels would be,
+                // so they keep their own shape. The model is drawn to depth only, with nothing hidden
+                pose.pushPose();
+                pose.mulPose(Axis.YP.rotationDegrees(viewYaw));
+                BoneHider.showAll = true;
+                RenderSystem.colorMask(false, false, false, false);
+                try {
+                    drawModel(g, vehicle, hullYaw, partialTick);
+                } finally {
+                    RenderSystem.colorMask(true, true, true, true);
+                    BoneHider.showAll = false;
+                }
+                pose.popPose();
+                pose.pushPose();
+                pose.mulPose(Axis.YP.rotationDegrees(viewYaw - hullYaw));
+                g.flush();
+                tints(g, vehicle, parts, ox, oz, hullYaw, BORDER_PX / scale, true);
+                pose.popPose();
+                RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+            }
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(viewYaw));
             drawModel(g, vehicle, hullYaw, partialTick);
@@ -166,13 +187,24 @@ public final class PlanRenderer {
                                   float border) {
         g.flush();
         tints(g, vehicle, parts, ox, oz, hullYaw, border, false);
-        if (parts != null) tints(g, vehicle, parts, ox, oz, hullYaw, border, true);
+    }
+
+    private static boolean anyRemoved(VehicleParts parts) {
+        if (parts == null) return false;
+        for (int i = 0; i < parts.size(); i++) {
+            if (parts.enabled(i) && removed(parts.part(i), parts.state(i))) return true;
+        }
+        return false;
+    }
+
+    /** A destroyed part whose model bones are hidden, except tracks and wheels, which just vanish. */
+    private static boolean removed(PartDefinition def, PartState state) {
+        return state == PartState.DESTROYED && !def.hideBones().isEmpty() && !def.type().isLocomotion();
     }
 
     /**
-     * One pass of {@link #drawTints}. {@code removed}: only destroyed parts whose model bones are hidden (a broken gun
-     * that came off), drawn as a black box where they were since no model pixels are left to cut them to; tracks and wheels
-     * just vanish. Otherwise every other tinted part.
+     * One pass of the tints. {@code removed}: only the {@link #removed} parts, cut to the pixels of the whole model drawn
+     * just before (see {@link #render}). Otherwise every other tinted part.
      */
     private static void tints(GuiGraphics g, VehicleEntity vehicle, VehicleParts parts, double ox, double oz, float hullYaw,
                               float border, boolean removed) {
@@ -186,8 +218,7 @@ public final class PlanRenderer {
                 PartDefinition def = parts.part(i);
                 // The body is the whole hull: tinting it would hide the model
                 if (def.type() == PartType.BODY) continue;
-                boolean gone = parts.state(i) == PartState.DESTROYED && !def.hideBones().isEmpty() && !def.type().name().startsWith("TRACK") && !def.type().name().startsWith("WHEEL");
-                if (gone != removed) continue;
+                if (removed(def, parts.state(i)) != removed) continue;
                 int color = PlanView.tint(parts.fraction(i), parts.state(i), parts.burning(i), blink);
                 if (color != 0 && PLAN.footprint(parts.obb(i), null) > 0) part(vc, mat, color, border);
             }
@@ -212,8 +243,7 @@ public final class PlanRenderer {
     }
 
     /**
-     * Uploads the tints. They lie under the model, so "farther than what is drawn" passes exactly on its pixels;
-     * removed parts pass everywhere.
+     * Uploads the tints. They lie under the model, so "farther than what is drawn" passes exactly on its pixels.
      */
     private static void draw(MeshData mesh, boolean removed) {
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
@@ -221,7 +251,7 @@ public final class PlanRenderer {
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(false);
-        RenderSystem.depthFunc(removed ? GL11.GL_ALWAYS : GL11.GL_GREATER);
+        RenderSystem.depthFunc(GL11.GL_GREATER);
         try {
             BufferUploader.drawWithShader(mesh);
         } finally {
