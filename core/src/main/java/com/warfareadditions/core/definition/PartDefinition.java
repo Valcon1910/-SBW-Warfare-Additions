@@ -25,6 +25,8 @@ import java.util.List;
  *                   only meaningful for {@link PartType#MAIN_GUN}
  * @param hideBones  model bone names hidden while the part is destroyed (e.g. {@code TrackL})
  * @param effects    effect overrides
+ * @param essential  whether the part's health counts toward the vehicle's health (JSON {@code counts_for_vehicle_health},
+ *                   defaults to {@link PartType#essential()})
  */
 public record PartDefinition(
         String id,
@@ -41,6 +43,7 @@ public record PartDefinition(
         List<String> weapons,
         List<String> hideBones,
         EffectOverrides effects,
+        boolean essential,
         Mat3 localRotation
 ) {
     public double halfX() {

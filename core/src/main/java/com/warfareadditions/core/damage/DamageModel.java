@@ -70,7 +70,7 @@ public final class DamageModel {
         if (split == BalloonSplit.State.NONE && parts.health(body) <= 0f) return 0f;
         double sum = 0, max = 0;
         for (int i = 0; i < parts.size(); i++) {
-            if (!parts.enabled(i) || !parts.part(i).type().essential()) continue;
+            if (!parts.enabled(i) || !parts.part(i).essential()) continue;
             sum += Math.max(0f, parts.health(i));
             max += parts.maxHealth(i);
         }
