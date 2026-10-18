@@ -2,7 +2,7 @@ package com.warfareadditions.neoforge.part;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.warfareadditions.core.effect.BoatSink;
-import net.minecraft.tags.FluidTags;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -22,7 +22,7 @@ public final class BoatSinkHandler {
         if (!isBoat(vehicle)) return;
         PartRuntime rt = PartManager.runtime(vehicle);
         rt.boatPreY = vehicle.getY();
-        rt.boatPreDepth = vehicle.isInWater() ? vehicle.getFluidHeight(FluidTags.WATER) : -1;
+        rt.boatPreDepth = vehicle.isInWater() ? vehicle.getFluidTypeHeight(NeoForgeMod.WATER_TYPE.value()) : -1;
     }
 
     /**
