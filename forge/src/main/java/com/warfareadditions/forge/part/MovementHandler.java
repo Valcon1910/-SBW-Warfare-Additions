@@ -122,6 +122,7 @@ public final class MovementHandler {
     }
 
     public static void beforeTravel(VehicleEntity vehicle) {
+        BoatSinkHandler.beforeTravel(vehicle);
         PartRuntime rt = PartManager.runtime(vehicle);
         VehicleParts parts = PartManager.get(vehicle);
         if (parts == null) return;
