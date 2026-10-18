@@ -24,8 +24,8 @@ public final class BalloonSplit {
     /** Blocks the freed balloon climbs before it bursts. */
     public static final double RISE_HEIGHT = 500.0;
     /** Climb speed of the freed balloon (blocks/tick) and how fast it gets there. */
-    public static final double RISE_SPEED = 0.6;
-    public static final double RISE_ACCEL = 0.03;
+    public static final double RISE_SPEED = 1.2;
+    public static final double RISE_ACCEL = 0.06;
     /** Gravity on the falling basket (blocks/tick²) and its terminal speed. */
     public static final double FALL_ACCEL = 0.06;
     public static final double FALL_TERMINAL = -2.0;

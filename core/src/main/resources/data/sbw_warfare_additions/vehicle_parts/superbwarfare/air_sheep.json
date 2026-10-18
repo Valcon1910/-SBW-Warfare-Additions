@@ -18,8 +18,8 @@
       ],
       "max_health": 25,
       "hide_bones": [
-        "bone",
-        "bone2"
+        "move_basket",
+        "move_ropes"
       ]
     },
     {
@@ -35,7 +35,12 @@
         3.5,
         3.812
       ],
-      "max_health": 6
+      "max_health": 6,
+      "hide_bones": [
+        "move_balloon",
+        "move_ropes"
+      ]
     }
-  ]
+  ],
+  "_comment_model": "The mod ships its own copy of SBW's air_sheep.geo.json with the balloon, basket and ropes renamed to move_* so SBW's model baker keeps them as separate bones that can be hidden."
 }
