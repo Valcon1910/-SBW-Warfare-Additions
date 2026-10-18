@@ -459,4 +459,36 @@ class CoreTest {
         assertEquals(com.warfareadditions.core.effect.BalloonSplit.State.GONE, com.warfareadditions.core.effect.BalloonSplit.state(parts));
         assertEquals(0f, com.warfareadditions.core.damage.DamageModel.vehicleHealthFraction(parts));
     }
+
+    @Test
+    void destroyedTurretRingSmokesButDoesNotBurn() {
+        VehicleParts parts = tank();
+        parts.setHealth(3, 0);
+        var buffer = new com.warfareadditions.core.effect.EmissionBuffer(4096);
+        var random = new java.util.SplittableRandom(1);
+        for (int tick = 0; tick < 200; tick++) {
+            com.warfareadditions.core.effect.EffectPlanner.plan(parts, 1, 4096, false, 0, random, buffer);
+            for (int k = 0; k < buffer.size(); k++) {
+                if (buffer.part(k) != 3) continue;
+                assertNotEquals(com.warfareadditions.core.effect.EffectKind.WRECK_FIRE, buffer.kind(k), "the turret ring never burns");
+                assertNotEquals(com.warfareadditions.core.effect.EffectKind.FIRE, buffer.kind(k), "the turret ring never burns");
+            }
+        }
+    }
+
+    @Test
+    void turretFliesUpLandsAndIsGone() {
+        float[] pose = new float[5];
+        double land = com.warfareadditions.core.effect.TurretFlight.LAND_TICKS;
+        assertTrue(com.warfareadditions.core.effect.TurretFlight.pose(0, 0, pose));
+        assertEquals(0, pose[1], 1e-6);
+        assertTrue(com.warfareadditions.core.effect.TurretFlight.pose(land / 2, 0, pose));
+        assertTrue(pose[1] > 32, "high in the air halfway");
+        assertTrue(com.warfareadditions.core.effect.TurretFlight.pose(land + 1, 0, pose));
+        assertEquals(-1.2 * 16, pose[1], 0.01, "lands beside the hull");
+        assertEquals(Math.PI, pose[4], 1e-4, "upside down");
+        com.warfareadditions.core.effect.TurretFlight.pose(land + 1, 1, pose);
+        assertTrue(pose[0] < 0, "the other side for the other seed");
+        assertFalse(com.warfareadditions.core.effect.TurretFlight.pose(land + com.warfareadditions.core.effect.TurretFlight.REST_TICKS, 0, pose));
+    }
 }
