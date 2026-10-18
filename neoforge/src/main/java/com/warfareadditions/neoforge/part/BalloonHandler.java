@@ -63,7 +63,7 @@ public final class BalloonHandler {
         PartManager.runtime(vehicle).crashRemoved = true;
         vehicle.ejectPassengers();
         vehicle.discard();
-        if (balloon) level.sendParticles(ParticleTypes.POOF, c.x, c.y, c.z, 24, 1.0, 1.0, 1.0, 0.1);
+        if (balloon) level.sendParticles(SbwParticles.smoke(0.85f, 30, 2.0f), c.x, c.y, c.z, 24, 1.0, 1.0, 1.0, 0.1);
         vehicle.createCustomExplosion()
                 .position(c)
                 .radius(BalloonSplit.EXPLOSION_RADIUS)
