@@ -57,9 +57,12 @@ public enum PartType {
         return this != FUEL_TANK && this != AMMO_RACK && this != CONTROL_SURFACE;
     }
 
-    /** A destroyed part of this type can't be field-repaired: it needs a replacement (SBW's Track item). */
+    /**
+     * A destroyed part of this type can't be field-repaired (Repair Tool, Field Repair Kit): it needs a replacement
+     * item from SBW (Track, Wheel, Propeller or Large Propeller).
+     */
     public boolean needsReplacement() {
-        return isTrack();
+        return isLocomotion() || this == MAIN_ROTOR || this == TAIL_ROTOR || this == PROPELLER || this == LIFT_FAN;
     }
 
     public boolean isTrack() {

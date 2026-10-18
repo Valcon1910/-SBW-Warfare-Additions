@@ -58,13 +58,13 @@ public final class EffectPlanner {
                 }
                 case CRITICAL -> {
                     if (smokes) emit(out, budget, random, EffectKind.SMOKE_HEAVY, i, 0.45 * s, 2);
-                    if (!type.isTrack()) emit(out, budget, random, EffectKind.SPARK, i, 0.06 * s, 2);
+                    if (!type.isLocomotion()) emit(out, budget, random, EffectKind.SPARK, i, 0.06 * s, 2);
                     if (type == PartType.FUEL_TANK) emit(out, budget, random, EffectKind.OIL_DRIP, i, 0.3 * s, 1);
                 }
                 case DESTROYED -> {
-                    // Tracks just fall off (their bones are hidden): no smoke or fire, which wouldn't be realistic.
-                    // The bare road wheels grind on the ground while the vehicle moves: tiny sparks
-                    if (type.isTrack()) {
+                    // Tracks and wheels just fall off (their bones are hidden): no smoke or fire, which wouldn't be
+                    // realistic. What is left grinds on the ground while the vehicle moves: tiny sparks
+                    if (type.isLocomotion()) {
                         if (groundSpeed > 0.02) {
                             emit(out, budget, random, EffectKind.WHEEL_SPARK, i, Math.min(2.0, groundSpeed * 6) * s, 2);
                         }

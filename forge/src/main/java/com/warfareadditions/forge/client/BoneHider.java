@@ -9,15 +9,20 @@ import com.warfareadditions.forge.part.PartRuntime;
  * names or prefixes ({@code trackMovL*}).
  */
 public final class BoneHider {
+    /** Render thread: while set, nothing is hidden (the damage display draws the whole model to fit removed parts). */
+    public static boolean showAll;
+
     private BoneHider() {
     }
 
     public static boolean any(VehicleEntity vehicle) {
+        if (showAll) return false;
         PartRuntime rt = PartManager.runtime(vehicle);
         return !rt.hiddenBones.isEmpty() || rt.hiddenPrefixes.length > 0;
     }
 
     public static boolean isHidden(VehicleEntity vehicle, String bone) {
+        if (showAll) return false;
         PartRuntime rt = PartManager.runtime(vehicle);
         if (!rt.hiddenBones.isEmpty() && rt.hiddenBones.contains(bone)) return true;
         for (String prefix : rt.hiddenPrefixes) {

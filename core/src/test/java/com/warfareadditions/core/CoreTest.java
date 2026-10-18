@@ -380,6 +380,17 @@ class CoreTest {
     }
 
     @Test
+    void pickTheLookedAtPart() {
+        VehicleParts parts = tank();
+        int i = 0;
+        // A ray straight at the centre of part 0's box hits it (or the body if it is the body)
+        com.warfareadditions.core.math.Obb box = parts.obb(i);
+        int hit = parts.pick(box.cx, box.cy + 50, box.cz, box.cx, box.cy - 50, box.cz);
+        assertTrue(hit >= 0);
+        assertEquals(-1, parts.pick(1000, 1000, 1000, 1001, 1000, 1000), "a ray far away hits nothing");
+    }
+
+    @Test
     void partEffects() {
         Obb gun = new Obb().setAxisAligned(0, 0, 0, 0.3, 0.3, 1.5);
         Obb deck = new Obb().setAxisAligned(0, 0, 0, 1.5, 0.5, 1.5);

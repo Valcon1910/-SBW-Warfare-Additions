@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
  * Fitting a destroyed track with SBW's own Track item, or a destroyed rotor/propeller with SBW's Large Propeller (main
- * rotors, lift fans) or Propeller (tail rotors, small propellers): hold right-click on the vehicle (standing next to it)
+ * rotors, lift fans) or Propeller (tail rotors, small propellers), or a destroyed wheel with SBW's Wheel: hold right-click on the vehicle (standing next to it)
  * for 5 seconds while looking at the destroyed part. The interaction is taken over on both sides, so the player never
  * mounts the vehicle while doing it.
  */
@@ -29,6 +29,7 @@ public final class TrackFittingHandler {
 
     public static final ResourceLocation SBW_PROPELLER = ResourceLocation.fromNamespaceAndPath(WAConstants.SBW_MOD_ID, "propeller");
     public static final ResourceLocation SBW_LARGE_PROPELLER = ResourceLocation.fromNamespaceAndPath(WAConstants.SBW_MOD_ID, "large_propeller");
+    public static final ResourceLocation SBW_WHEEL = ResourceLocation.fromNamespaceAndPath(WAConstants.SBW_MOD_ID, "wheel");
 
     public static boolean isTrackItem(ItemStack stack) {
         return !stack.isEmpty() && SBW_TRACK.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()));
@@ -38,8 +39,9 @@ public final class TrackFittingHandler {
     public static java.util.function.Predicate<PartType> fits(ItemStack stack) {
         if (stack.isEmpty()) return null;
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        if (SBW_TRACK.equals(id)) return PartType::needsReplacement;
+        if (SBW_TRACK.equals(id)) return PartType::isTrack;
         if (SBW_LARGE_PROPELLER.equals(id)) return t -> t == PartType.MAIN_ROTOR || t == PartType.LIFT_FAN;
+        if (SBW_WHEEL.equals(id)) return t -> t == PartType.WHEEL;
         if (SBW_PROPELLER.equals(id)) return t -> t == PartType.TAIL_ROTOR || t == PartType.PROPELLER;
         return null;
     }
@@ -49,6 +51,7 @@ public final class TrackFittingHandler {
         java.util.function.Predicate<PartType> types = fits(event.getItemStack());
         if (types == null) return;
         boolean track = isTrackItem(event.getItemStack());
+        String kind = track ? "track" : SBW_WHEEL.equals(BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem())) ? "wheel" : "propeller";
         Player player = event.getEntity();
         if (player.getRootVehicle() == vehicle || vehicle.isWreck()) return;
         int part = RepairHandler.destroyedPart(vehicle, player.getEyePosition(), player.getLookAngle(), types);
@@ -63,11 +66,11 @@ public final class TrackFittingHandler {
         if (held >= TrackFitting.FIT_TICKS) {
             RepairHandler.fitTrack(vehicle, part);
             if (!player.getAbilities().instabuild) event.getItemStack().shrink(1);
-            player.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + (track ? ".track_replaced" : ".propeller_replaced")), true);
+            player.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + "." + kind + "_replaced"), true);
             return;
         }
         int seconds = (TrackFitting.FIT_TICKS - held + 19) / 20;
-        player.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + (track ? ".track_fitting" : ".propeller_fitting"), seconds), true);
+        player.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + "." + kind + "_fitting", seconds), true);
         if (held % 8 == 0) {
             vehicle.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.6f,
                     0.8f + 0.2f * held / TrackFitting.FIT_TICKS);

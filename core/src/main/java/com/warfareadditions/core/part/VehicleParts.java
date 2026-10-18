@@ -190,7 +190,7 @@ public final class VehicleParts {
     /** Picks the part a repair should work on: destroyed first, then the lowest health fraction. -1 if none. */
     /**
      * Whether a repair tool or kit may work on part {@code i}: it is damaged, and if destroyed, destroyed parts may be
-     * field-repaired and the part isn't one that needs a replacement (tracks).
+     * field-repaired and the part isn't one that needs a replacement (tracks, wheels, rotors, propellers).
      */
     public boolean fieldRepairable(int i, boolean allowDestroyed) {
         if (!enabled[i] || health[i] >= maxHealth[i]) return false;
@@ -283,6 +283,30 @@ public final class VehicleParts {
     // ---------------------------------------------------------------------------------------------------------
     // World-space boxes
     // ---------------------------------------------------------------------------------------------------------
+
+    /**
+     * The part the segment start→end enters first, preferring any part over the hull body (whose box holds the
+     * others); -1 if it hits none. Boxes must be up to date.
+     */
+    public int pick(double sx, double sy, double sz, double ex, double ey, double ez) {
+        int best = -1, body = -1;
+        double bestT = 2, bodyT = 2;
+        for (int i = 0; i < size(); i++) {
+            if (!enabled(i)) continue;
+            double t = obb(i).clip(sx, sy, sz, ex, ey, ez);
+            if (t < 0) continue;
+            if (part(i).type() == PartType.BODY) {
+                if (t < bodyT) {
+                    bodyT = t;
+                    body = i;
+                }
+            } else if (t < bestT) {
+                bestT = t;
+                best = i;
+            }
+        }
+        return best >= 0 ? best : body;
+    }
 
     public Obb obb(int i) {
         return worldObbs[i];
