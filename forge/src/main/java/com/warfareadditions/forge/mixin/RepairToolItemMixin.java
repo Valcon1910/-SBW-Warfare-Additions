@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Extends SBW's Repair Tool ({@code RepairToolItem.onRayHitEntity}): besides SBW's hull heal, each hit repairs a part
- * (the one under the crosshair, otherwise destroyed parts first). Optional feature: {@code require = 0}.
+ * Extends SBW's Repair Tool ({@code RepairToolItem.onRayHitEntity}): besides SBW's hull heal, each hit repairs the part
+ * under the crosshair. Optional feature: {@code require = 0}.
  */
 @Mixin(value = RepairToolItem.class, remap = false)
 public abstract class RepairToolItemMixin {
@@ -27,6 +27,6 @@ public abstract class RepairToolItemMixin {
         // Mirror SBW's rule: an enemy team's vehicle is damaged by the tool, not repaired
         Entity driver = vehicle.getLastDriver();
         if (driver != null && driver.getTeam() != null && !driver.isAlliedTo(shooter)) return;
-        RepairHandler.repairToolHit(vehicle, result.getHitPos());
+        RepairHandler.repairToolHit(vehicle, result.getHitPos(), shooter.getEyePosition(), shooter.getLookAngle());
     }
 }
