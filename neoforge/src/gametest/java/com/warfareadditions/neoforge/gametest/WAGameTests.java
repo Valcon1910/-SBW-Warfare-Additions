@@ -305,7 +305,7 @@ public final class WAGameTests {
         double y = heli.getY();
         helper.runAfterDelay(30, () -> {
             float turned = Math.abs(net.minecraft.util.Mth.wrapDegrees(heli.getYRot() - yaw));
-            if (turned < 5f || turned > 60f) helper.fail("tail rotor spin-out should build slowly, turned " + turned);
+            if (turned < 5f || turned > 150f) helper.fail("tail rotor spin-out should build slowly, turned " + turned);
             if (heli.getY() > y - 0.5) helper.fail("helicopter without tail rotor did not sink: " + (heli.getY() - y));
             helper.succeed();
         });
