@@ -13,19 +13,34 @@ public final class RepairHandler {
     private RepairHandler() {
     }
 
+    /** Reach of the Repair Tool's part pick, in blocks. */
+    public static final double TOOL_REACH = 16;
+
     /**
-     * One SBW Repair Tool hit: repairs the damaged part under the crosshair, otherwise the most urgent one
-     * (destroyed parts first).
+     * The part the player looks at (see {@link VehicleParts#pick}), or -1. Works on both sides from the parts the
+     * side has.
+     */
+    public static int lookedAtPart(VehicleEntity vehicle, VehicleParts parts, Vec3 eye, Vec3 look) {
+        if (parts == null) return -1;
+        PartManager.updateObbs(vehicle, parts, 1f);
+        Vec3 end = eye.add(look.scale(TOOL_REACH));
+        return parts.pick(eye.x, eye.y, eye.z, end.x, end.y, end.z);
+    }
+
+    /**
+     * One SBW Repair Tool hit: repairs the part under the crosshair (the one the shooter looks at, else the one
+     * nearest the hit point). Nothing else is repaired.
      *
      * @return true if a part was repaired
      */
-    public static boolean repairToolHit(VehicleEntity vehicle, Vec3 hitPos) {
+    public static boolean repairToolHit(VehicleEntity vehicle, Vec3 hitPos, Vec3 eye, Vec3 look) {
         VehicleParts parts = PartManager.get(vehicle);
         if (parts == null || vehicle.isWreck()) return false;
         WAConfig cfg = WAConfig.get();
         boolean allowDestroyed = cfg.fieldRepairDestroyed();
-        int target = -1;
-        if (hitPos != null) {
+        int target = eye != null && look != null ? lookedAtPart(vehicle, parts, eye, look) : -1;
+        if (target >= 0 && !parts.fieldRepairable(target, allowDestroyed)) return false;
+        if (target < 0 && hitPos != null) {
             PartManager.updateObbs(vehicle, parts, 1f);
             double best = 1.5 * 1.5;
             for (int i = 0; i < parts.size(); i++) {
@@ -37,7 +52,6 @@ public final class RepairHandler {
                 }
             }
         }
-        if (target < 0) target = parts.mostUrgentRepair(allowDestroyed);
         if (target < 0) return false;
         boolean wasDestroyed = parts.health(target) <= 0;
         parts.repair(target, (float) (parts.maxHealth(target) * cfg.repairToolPartFraction()));
@@ -73,7 +87,7 @@ public final class RepairHandler {
      * The destroyed track SBW's Track item would replace: the one closest to where the player looks, or -1.
      */
     public static int destroyedTrack(VehicleEntity vehicle, Vec3 eye, Vec3 look) {
-        return destroyedPart(vehicle, eye, look, com.warfareadditions.core.part.PartType::needsReplacement);
+        return destroyedPart(vehicle, eye, look, com.warfareadditions.core.part.PartType::isTrack);
     }
 
     /** The destroyed part of a type accepted by {@code types} closest to the look ray, or -1. */
