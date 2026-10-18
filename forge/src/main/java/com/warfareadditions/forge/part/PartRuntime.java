@@ -29,8 +29,9 @@ public final class PartRuntime {
     public boolean crashRemoved;
     /** Ticks an airship with a lost lift fan has been diving (0 while climbing or landed). */
     public int fanDiveTicks;
-    /** Speed (blocks/tick) of that dive on the previous tick, for the impact check. */
-    public double fanDiveSpeed;
+    /** Server: position on the previous tick and descent speed (blocks/tick) of a lost-fan airship, for the impact check. */
+    public net.minecraft.world.phys.Vec3 fanLastPos;
+    public double fanFallSpeed;
 
     /** Re-entrancy guard for onHurt when we re-invoke it with an adjusted hull amount. */
     public boolean reentrant;
