@@ -8,8 +8,9 @@ import com.warfareadditions.core.part.VehicleParts;
 import com.warfareadditions.forge.part.PartDamageHandler;
 import com.warfareadditions.forge.part.PartManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -25,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 /**
- * Debug/admin tool: right-click deals a fixed share of the looked-at component's max health, at any range up to
+ * Debug/admin tool: left-click (swing) deals a fixed share of the looked-at component's max health, at any range up to
  * {@link #RANGE} blocks (stops at blocks). Aiming at the hull but no component hits the body part.
  */
 public class DamageStickItem extends Item {
@@ -39,10 +41,28 @@ public class DamageStickItem extends Item {
         this.percent = percent;
     }
 
+    /** Left-click: the swing reaches the server through the vanilla swing packet, so it works aimed at air too. */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (level.isClientSide()) return InteractionResultHolder.success(stack);
+    public boolean onEntitySwing(ItemStack stack, LivingEntity entity) {
+        if (entity instanceof Player player && !entity.level().isClientSide() && player.getMainHandItem() == stack
+                && !player.getCooldowns().isOnCooldown(this)) {
+            strike(entity.level(), player);
+        }
+        return false;
+    }
+
+    /** No melee hit and no block breaking: only the ranged strike. */
+    @Override
+    public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
+        return true;
+    }
+
+    @Override
+    public boolean canAttackBlock(BlockState state, Level level, BlockPos pos, Player player) {
+        return false;
+    }
+
+    private void strike(Level level, Player player) {
         Vec3 eye = player.getEyePosition();
         Vec3 end = eye.add(player.getLookAngle().scale(RANGE));
         HitResult block = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
@@ -53,7 +73,7 @@ public class DamageStickItem extends Item {
         VehicleParts parts = hit != null && hit.getEntity() instanceof VehicleEntity v ? PartManager.get(v) : null;
         if (parts == null) {
             player.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + ".damage_stick_no_target"), true);
-            return InteractionResultHolder.fail(stack);
+            return;
         }
         VehicleEntity vehicle = (VehicleEntity) hit.getEntity();
         PartManager.updateObbs(vehicle, parts, 1f);
@@ -61,7 +81,7 @@ public class DamageStickItem extends Item {
                 ? HIT.part : DamageModel.bodyIndex(parts);
         if (index < 0) {
             player.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + ".damage_stick_no_target"), true);
-            return InteractionResultHolder.fail(stack);
+            return;
         }
         PartDamageHandler.damagePart(vehicle, parts, index, parts.maxHealth(index) * percent / 100f);
         String id = parts.part(index).id();
@@ -69,7 +89,6 @@ public class DamageStickItem extends Item {
         player.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + ".damage_stick_hit", name,
                 Math.round(parts.fraction(index) * 100)), true);
         player.getCooldowns().addCooldown(this, 4);
-        return InteractionResultHolder.success(stack);
     }
 
     @Override
