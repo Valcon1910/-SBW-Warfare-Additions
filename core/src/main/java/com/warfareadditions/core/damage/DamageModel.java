@@ -23,7 +23,7 @@ public final class DamageModel {
 
     /**
      * Finds the closest enabled part intersected by the segment start→end. The {@link PartType#BODY} is skipped: its
-     * box wraps the whole vehicle, so it only takes what misses every other part (see {@link #bodyIndex}).
+     * box wraps the whole vehicle, so it only takes what misses every other part (see {@link #bodyIndex}). Destroyed wheels are skipped too.
      *
      * @return true if a part was hit; details in {@code out}
      */
@@ -34,7 +34,7 @@ public final class DamageModel {
         out.part = -1;
         double best = Double.MAX_VALUE;
         for (int i = 0; i < parts.size(); i++) {
-            if (!parts.enabled(i) || parts.part(i).type() == PartType.BODY) continue;
+            if (!parts.enabled(i) || parts.part(i).type() == PartType.BODY || parts.hitboxGone(i)) continue;
             double t = parts.obb(i).clip(sx, sy, sz, ex, ey, ez);
             if (t >= 0 && t < best) {
                 best = t;
