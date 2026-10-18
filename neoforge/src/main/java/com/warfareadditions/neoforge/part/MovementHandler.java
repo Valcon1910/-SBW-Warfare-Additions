@@ -142,6 +142,7 @@ public final class MovementHandler {
     }
 
     public static void afterTravel(VehicleEntity vehicle) {
+        BoatSinkHandler.tick(vehicle);
         if (vehicle.isWreck()) {
             AirshipCrashHandler.tick(vehicle);
             return;
