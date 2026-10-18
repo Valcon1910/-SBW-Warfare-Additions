@@ -30,11 +30,9 @@ public final class MovementHandler {
     /** Extra sink per tick, and its speed cap, of an airship with a lost lift fan that is not climbing. */
     private static final double FAN_SINK = 0.03;
     private static final double FAN_SINK_TERMINAL = -1.4;
-    /** Nose-down angle (degrees) of the lost-fan dive, ticks until it is at full strength, and the dive length
-     *  after which touching the ground blows the airship up. */
+    /** Nose-down angle (degrees) of the lost-fan dive and ticks until it is at full strength. */
     private static final float FAN_DIVE_PITCH = 25f;
     private static final int FAN_DIVE_RAMP = 100;
-    private static final int FAN_DIVE_ARM = 20;
     /**
      * Airship climb input, {@code VehicleEntity.liftSpeed} (SBW 0.8.9.2+, the only versions with airships). Looked up
      * once by name; null on older SBW, where the climb cap is simply skipped.
@@ -208,10 +206,6 @@ public final class MovementHandler {
             Vec3 dm = vehicle.getDeltaMovement().add(vehicle.getViewVector(1f).scale(0.02 * ramp));
             double y = Math.max(dm.y - FAN_SINK * (1 + 2 * ramp), Math.min(dm.y, FAN_SINK_TERMINAL));
             vehicle.setDeltaMovement(dm.x, y, dm.z);
-        } else if (m.fanSinking && vehicle.onGround() && rt.fanDiveTicks > FAN_DIVE_ARM) {
-            // Hit the ground in a dive: blow up
-            rt.fanDiveTicks = 0;
-            if (vehicle.level() instanceof ServerLevel level) AirshipCrashHandler.destroyOnImpact(vehicle, level);
         } else {
             rt.fanDiveTicks = climbing ? Math.max(0, rt.fanDiveTicks - 2) : 0;
         }
