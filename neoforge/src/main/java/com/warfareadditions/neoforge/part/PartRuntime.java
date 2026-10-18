@@ -42,6 +42,8 @@ public final class PartRuntime {
     public double boatPreY = Double.NaN, boatPreDepth = -1;
     /** A sinking boat wreck has touched the bottom or an obstacle and no longer rises. */
     public boolean boatWreckLanded;
+    /** Water surface height a damaged boat settles under (NaN = not measured yet). */
+    public double boatSurfaceY = Double.NaN;
 
     /** Current spin-out yaw speed (degrees/tick) of a helicopter without its tail rotor. */
     public float tailSpin;
