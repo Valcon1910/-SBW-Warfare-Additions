@@ -133,6 +133,9 @@ class CoreTest {
         parts.damage(2, 100000); // one right wheel broken
         ModifierCalculator.compute(parts, 0, 0, WAConfig.get(), m);
         assertTrue(m.wheelRoll > 0, "leans toward the broken right side");
+        assertTrue(m.powerCap < 0.75f, "a missing wheel costs speed");
+        assertTrue(m.steering < 1f, "and steering");
+        assertTrue(m.yawPull != 0f, "and pulls to one side");
         assertTrue(m.anyEffect());
         parts.damage(0, 100000); // one left wheel too: level again
         ModifierCalculator.compute(parts, 0, 0, WAConfig.get(), m);
