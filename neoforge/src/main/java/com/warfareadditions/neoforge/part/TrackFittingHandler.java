@@ -39,7 +39,7 @@ public final class TrackFittingHandler {
     public static java.util.function.Predicate<PartType> fits(ItemStack stack) {
         if (stack.isEmpty()) return null;
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        if (SBW_TRACK.equals(id)) return PartType::needsReplacement;
+        if (SBW_TRACK.equals(id)) return PartType::isTrack;
         if (SBW_LARGE_PROPELLER.equals(id)) return t -> t == PartType.MAIN_ROTOR || t == PartType.LIFT_FAN;
         if (SBW_WHEEL.equals(id)) return t -> t == PartType.WHEEL;
         if (SBW_PROPELLER.equals(id)) return t -> t == PartType.TAIL_ROTOR || t == PartType.PROPELLER;
