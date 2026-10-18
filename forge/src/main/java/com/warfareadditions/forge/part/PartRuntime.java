@@ -29,6 +29,8 @@ public final class PartRuntime {
     public boolean crashRemoved;
     /** Ticks an airship with a lost lift fan has been diving (0 while climbing or landed). */
     public int fanDiveTicks;
+    /** Speed (blocks/tick) of that dive on the previous tick, for the impact check. */
+    public double fanDiveSpeed;
 
     /** Re-entrancy guard for onHurt when we re-invoke it with an adjusted hull amount. */
     public boolean reentrant;
