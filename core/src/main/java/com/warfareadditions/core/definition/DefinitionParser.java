@@ -53,6 +53,7 @@ public final class DefinitionParser {
 
         boolean replace = getBool(root, "replace_builtin_parts", true);
         double healthMul = getDouble(root, "health_multiplier", 1.0);
+        boolean balloonDetach = getBool(root, "balloon_detach", false);
 
         List<PartDefinition> parts = new ArrayList<>();
         Set<String> ids = new HashSet<>();
@@ -73,7 +74,7 @@ public final class DefinitionParser {
             warn.accept(vehicleId + ": more than 64 parts, extra parts ignored");
             parts = new ArrayList<>(parts.subList(0, 64));
         }
-        return new VehicleDefinition(vehicleId, List.copyOf(parts), replace, healthMul, root.toString());
+        return new VehicleDefinition(vehicleId, List.copyOf(parts), replace, healthMul, balloonDetach, root.toString());
     }
 
     static PartDefinition parsePart(JsonObject o) {
