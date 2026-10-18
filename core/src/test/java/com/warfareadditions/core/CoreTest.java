@@ -165,6 +165,22 @@ class CoreTest {
     }
 
     @Test
+    void thrownOffTurretLosesHitbox() {
+        VehicleDefinition def = DefinitionParser.parse("test:tank", """
+                {"parts": [
+                  {"id": "ring", "type": "TURRET_RING", "center": [0, 1, 0], "size": [2, 0.2, 2]},
+                  {"id": "gun", "type": "MAIN_GUN", "attached_to": "gun", "center": [0, 1.5, 2], "size": [0.3, 0.3, 3]}
+                ]}""", w -> {});
+        assertNotNull(def);
+        VehicleParts parts = new VehicleParts(def, 1, WAConfig.get());
+        assertFalse(parts.hitboxGone(1));
+        parts.damage(0, 100000);
+        assertTrue(parts.turretOff());
+        assertTrue(parts.hitboxGone(1), "the gun flew off with the turret");
+        assertFalse(parts.hitboxGone(0), "the ring stays on the hull");
+    }
+
+    @Test
     void modifiers() {
         VehicleParts parts = tank();
         Modifiers m = new Modifiers();
