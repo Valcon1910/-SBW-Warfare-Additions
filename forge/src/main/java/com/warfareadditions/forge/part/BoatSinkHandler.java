@@ -17,15 +17,32 @@ public final class BoatSinkHandler {
         return "BOAT".equals(vehicle.getVehicleType().name());
     }
 
+    /** Called at travel() HEAD: remember where the hull and the water surface were before SBW moves it. */
+    public static void beforeTravel(VehicleEntity vehicle) {
+        if (!isBoat(vehicle)) return;
+        PartRuntime rt = PartManager.runtime(vehicle);
+        rt.boatPreY = vehicle.getY();
+        rt.boatPreDepth = vehicle.isInWater() ? vehicle.getFluidHeight(FluidTags.WATER) : -1;
+    }
+
+    /**
+     * Called at travel() RETURN. SBW's buoyancy runs inside travel(), so instead of pushing against it (which made the
+     * hull bob) the height is set directly: a damaged boat eases toward its lower float line, a wreck goes down at a
+     * steady pace until it rests on the bottom.
+     */
     public static void tick(VehicleEntity vehicle) {
-        if (!isBoat(vehicle) || !vehicle.isInWater()) return;
+        if (!isBoat(vehicle)) return;
+        PartRuntime rt = PartManager.runtime(vehicle);
+        double depth = rt.boatPreDepth;
+        if (depth < 0 || Double.isNaN(rt.boatPreY)) return;
         Vec3 dm = vehicle.getDeltaMovement();
         if (vehicle.isWreck()) {
-            vehicle.setDeltaMovement(dm.x * BoatSink.WRECK_DRAG, Math.min(dm.y, -BoatSink.WRECK_SINK_SPEED), dm.z * BoatSink.WRECK_DRAG);
+            if (vehicle.onGround()) return;
+            double y = Math.min(vehicle.getY(), rt.boatPreY - BoatSink.WRECK_SINK_SPEED);
+            vehicle.setPos(vehicle.getX(), y, vehicle.getZ());
+            vehicle.setDeltaMovement(dm.x * BoatSink.WRECK_DRAG, -BoatSink.WRECK_SINK_SPEED, dm.z * BoatSink.WRECK_DRAG);
             return;
         }
-        PartRuntime rt = PartManager.runtime(vehicle);
-        double depth = vehicle.getFluidHeight(FluidTags.WATER);
         float severity = BoatSink.severity(vehicle.getHealth(), vehicle.getMaxHealth());
         if (severity <= 0f) {
             // Remember how deep the healthy hull rides once it has settled
@@ -33,7 +50,10 @@ public final class BoatSinkHandler {
             return;
         }
         if (Double.isNaN(rt.boatBaseDepth)) rt.boatBaseDepth = depth;
-        double target = BoatSink.targetDepth(rt.boatBaseDepth, vehicle.getBbHeight(), severity);
-        if (depth < target) vehicle.setDeltaMovement(dm.x, Math.min(dm.y, -BoatSink.SETTLE_SPEED), dm.z);
+        double surface = rt.boatPreY + depth;
+        double wanted = surface - BoatSink.targetDepth(rt.boatBaseDepth, vehicle.getBbHeight(), severity);
+        double y = BoatSink.ease(rt.boatPreY, wanted);
+        vehicle.setPos(vehicle.getX(), y, vehicle.getZ());
+        vehicle.setDeltaMovement(dm.x, 0, dm.z);
     }
 }

@@ -38,6 +38,8 @@ public final class PartRuntime {
 
     /** Submerged depth of this boat while healthy (NaN = not seen yet), the reference for sinking lower when damaged. */
     public double boatBaseDepth = Double.NaN;
+    /** Boat height and submerged depth at travel() HEAD (depth -1 = not in water). */
+    public double boatPreY = Double.NaN, boatPreDepth = -1;
 
     /** Current spin-out yaw speed (degrees/tick) of a helicopter without its tail rotor. */
     public float tailSpin;
