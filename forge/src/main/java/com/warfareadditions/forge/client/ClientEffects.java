@@ -115,7 +115,7 @@ public final class ClientEffects {
     }
 
     /**
-     * SBW burns a wreck from one point above its centre; this sets every hitbox alight too: SBW's own boxes, else our
+     * SBW burns a wreck from one point above its centre; this sets every hitbox alight too (not wheels or tracks): SBW's own boxes, else our
      * part boxes, at random points all over each box.
      */
     private static void wreckFire(ClientLevel level, VehicleEntity vehicle, VehicleParts parts, double scale) {
@@ -125,12 +125,13 @@ public final class ClientEffects {
         if (obbs != null && !obbs.isEmpty()) {
             for (OBB o : obbs) {
                 if (n == WRECK_BOXES.length) break;
-                if (PartGeometry.isHitbox(o)) PartGeometry.toObb(o, WRECK_BOXES[n++]);
+                // Wheels and tracks don't burn
+                if (PartGeometry.isHitbox(o) && !o.part.name().startsWith("WHEEL")) PartGeometry.toObb(o, WRECK_BOXES[n++]);
             }
         } else if (parts != null) {
             PartManager.updateObbs(vehicle, parts, 1f);
             for (int i = 0; i < parts.size() && n < WRECK_BOXES.length; i++) {
-                if (parts.enabled(i)) WRECK_BOXES[n++].copy(parts.obb(i));
+                if (parts.enabled(i) && !parts.part(i).type().isLocomotion()) WRECK_BOXES[n++].copy(parts.obb(i));
             }
         }
         if (n == 0) return;
