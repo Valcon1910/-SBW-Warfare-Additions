@@ -101,8 +101,7 @@ SBW removes on death, gets a small puff. Tuned in the `airship_crash` config sec
 | Tiny sparks under the bare road wheels | a track is destroyed and the vehicle moves on the ground |
 | SBW fire on every hitbox | the vehicle is a wreck: fire and smoke all over each of its hitboxes |
 
-Every fire is SBW's own fire cloud, sized to the part that burns: a gun mount gets a small, short flame, an engine deck
-a large one that rises faster, and fuel and ammunition burn a little bigger.
+Every fire is SBW's own fire cloud, one fixed size on every part: a bigger hitbox does not make bigger flames.
 
 Effects are driven by the synced part state, so every player in range sees them. They are distance-culled
 (`effect_render_distance`), scaled by the vanilla *Particles* setting and `effect_intensity`, and limited to

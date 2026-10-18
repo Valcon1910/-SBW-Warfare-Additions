@@ -338,11 +338,11 @@ class CoreTest {
     }
 
     @Test
-    void partEffectsScaleWithThePart() {
+    void partEffects() {
         Obb gun = new Obb().setAxisAligned(0, 0, 0, 0.3, 0.3, 1.5);
         Obb deck = new Obb().setAxisAligned(0, 0, 0, 1.5, 0.5, 1.5);
-        assertTrue(com.warfareadditions.core.effect.FireScale.of(gun, PartType.MAIN_GUN)
-                < com.warfareadditions.core.effect.FireScale.of(deck, PartType.ENGINE), "a big engine burns bigger than a gun");
+        assertEquals(com.warfareadditions.core.effect.FireScale.of(gun, PartType.MAIN_GUN),
+                com.warfareadditions.core.effect.FireScale.of(deck, PartType.ENGINE), "fire is the same size on a big box");
         assertEquals(com.warfareadditions.core.effect.PartExplosion.NONE, com.warfareadditions.core.effect.PartExplosion.tier(PartType.TRACK_LEFT, deck));
         assertEquals(com.warfareadditions.core.effect.PartExplosion.NONE, com.warfareadditions.core.effect.PartExplosion.tier(PartType.WHEEL, gun));
         assertEquals(com.warfareadditions.core.effect.PartExplosion.MINI, com.warfareadditions.core.effect.PartExplosion.tier(PartType.MAIN_GUN, gun));
