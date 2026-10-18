@@ -89,6 +89,33 @@ public final class VehicleParts {
         return enabled[i] ? health[i] / maxHealth[i] : 1f;
     }
 
+    /**
+     * A destroyed wheel is gone from the model, so it no longer takes hits (its box is still used to aim repairs).
+     */
+    public boolean hitboxGone(int i) {
+        return enabled[i] && health[i] <= 0 && part(i).type() == PartType.WHEEL;
+    }
+
+    /**
+     * Whether a box of the vehicle's own hitbox centred at (x, y, z) belongs to a destroyed wheel: the wheel part
+     * whose centre is closest is destroyed. Boxes must be up to date.
+     */
+    public boolean nearestWheelGone(double x, double y, double z) {
+        int best = -1;
+        double bestD = Double.MAX_VALUE;
+        for (int i = 0; i < size(); i++) {
+            if (!enabled[i] || part(i).type() != PartType.WHEEL) continue;
+            Obb b = obb(i);
+            double dx = b.cx - x, dy = b.cy - y, dz = b.cz - z;
+            double d = dx * dx + dy * dy + dz * dz;
+            if (d < bestD) {
+                bestD = d;
+                best = i;
+            }
+        }
+        return best >= 0 && health[best] <= 0;
+    }
+
     public PartState state(int i) {
         if (!enabled[i]) return PartState.HEALTHY;
         WAConfig c = WAConfig.get();

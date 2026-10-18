@@ -143,6 +143,28 @@ class CoreTest {
     }
 
     @Test
+    void destroyedWheelLosesHitbox() {
+        VehicleDefinition def = DefinitionParser.parse("test:car", """
+                {"parts": [
+                  {"id": "wl0", "type": "WHEEL_LEFT", "center": [1, 0.5, 1], "size": [0.5, 1, 1]},
+                  {"id": "wr0", "type": "WHEEL_RIGHT", "center": [-1, 0.5, 1], "size": [0.5, 1, 1]}
+                ]}""", w -> {});
+        assertNotNull(def);
+        VehicleParts parts = new VehicleParts(def, 1, WAConfig.get());
+        for (int i = 0; i < parts.size(); i++) parts.obb(i).set(IDENTITY, parts.part(i));
+        DamageModel.SegmentHit hit = new DamageModel.SegmentHit();
+        assertTrue(DamageModel.closestPartOnSegment(parts, 10, 0.5, 1, -10, 0.5, 1, hit));
+        assertEquals("wl0", parts.part(hit.part).id());
+        parts.damage(0, 100000);
+        assertTrue(parts.hitboxGone(0));
+        assertTrue(DamageModel.closestPartOnSegment(parts, 10, 0.5, 1, -10, 0.5, 1, hit));
+        assertEquals("wr0", parts.part(hit.part).id(), "the shot passes through the destroyed wheel");
+        assertTrue(parts.nearestWheelGone(1.1, 0.5, 1), "SBW's box at the left wheel is dropped");
+        assertFalse(parts.nearestWheelGone(-1.1, 0.5, 1));
+        assertEquals(0, parts.pick(1, 5, 1, 1, -5, 1), "repairs can still aim at the empty wheel spot");
+    }
+
+    @Test
     void modifiers() {
         VehicleParts parts = tank();
         Modifiers m = new Modifiers();
