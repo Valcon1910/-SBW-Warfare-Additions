@@ -78,7 +78,7 @@ public final class ClientPayloadHandler {
         PartRuntime runtime = PartManager.runtime(vehicle);
         runtime.turretRingDestroyed = ringDestroyed;
         // Repaired: the turret is back in its seat
-        if (!ringDestroyed) runtime.turretLaunch = Double.NaN;
+        if (!runtime.turretOff()) runtime.turretLaunch = Double.NaN;
         if (!parts.definition().hidesBones()) return;
         Set<String> hidden = new HashSet<>();
         List<String> prefixes = new ArrayList<>();

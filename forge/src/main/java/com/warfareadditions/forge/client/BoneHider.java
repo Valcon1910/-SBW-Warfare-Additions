@@ -18,14 +18,14 @@ public final class BoneHider {
     public static boolean any(VehicleEntity vehicle) {
         if (showAll) return false;
         PartRuntime rt = PartManager.runtime(vehicle);
-        return !rt.hiddenBones.isEmpty() || rt.hiddenPrefixes.length > 0 || rt.turretRingDestroyed;
+        return !rt.hiddenBones.isEmpty() || rt.hiddenPrefixes.length > 0 || rt.turretOff();
     }
 
     public static boolean isHidden(VehicleEntity vehicle, String bone) {
         if (showAll) return false;
         PartRuntime rt = PartManager.runtime(vehicle);
         if (!rt.hiddenBones.isEmpty() && rt.hiddenBones.contains(bone)) return true;
-        if (rt.turretRingDestroyed && bone.equals(TurretFlightRender.BONE) && TurretFlightRender.gone(vehicle)) return true;
+        if (rt.turretOff() && bone.equals(TurretFlightRender.BONE) && TurretFlightRender.gone(vehicle)) return true;
         for (String prefix : rt.hiddenPrefixes) {
             if (bone.startsWith(prefix)) return true;
         }

@@ -62,6 +62,15 @@ public final class PartRuntime {
     public boolean turretRingDestroyed;
     /** Client: game time the turret was thrown off, NaN if it was already gone when this vehicle was first seen. */
     public double turretLaunch = Double.NaN;
+    /** Client: the hull was destroyed with the turret still on, so the turret popped off too. */
+    public boolean wreckTurretOff;
+    /** Client: this vehicle was seen before it became a wreck (so its turret pops off on screen). */
+    public boolean seenIntact;
+
+    /** Client: the turret is off its seat (flying, lying beside the hull, or gone). */
+    public boolean turretOff() {
+        return turretRingDestroyed || wreckTurretOff;
+    }
 
     /** Client: game time of the last fire crackle sound. */
     public long lastFireSound = Long.MIN_VALUE;
