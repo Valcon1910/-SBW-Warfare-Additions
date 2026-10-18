@@ -28,6 +28,8 @@ public final class MovementHandler {
     private static final float TAIL_SPIN_MAX = 8f;
     /** Sink speed (blocks/tick) a helicopter without tail rotor cannot climb above. */
     private static final double TAIL_SINK = -0.06;
+    /** Extra sink speed (blocks/tick) per degree/tick of spin-out. */
+    private static final double TAIL_SINK_PER_SPIN = 0.04;
     /** Extra sink per tick of an airship with every gas cell gone (SBW's airship drag settles it near 10x this). */
     private static final double AIRSHIP_SINK = 0.02;
     /** Fastest sink our gas cell damage can cause (blocks/tick). */
@@ -215,7 +217,12 @@ public final class MovementHandler {
                 rt.tailSpin = Math.min(TAIL_SPIN_MAX, rt.tailSpin + TAIL_SPIN_RAMP * Math.min(rotor, 1f));
                 vehicle.setYRot(vehicle.getYRot() + rt.tailSpin);
                 Vec3 dm = vehicle.getDeltaMovement();
-                vehicle.setDeltaMovement(dm.x * 0.95, Math.min(dm.y, TAIL_SINK), dm.z * 0.95);
+                // The faster it spins, the faster it drops
+                double sink = TAIL_SINK - TAIL_SINK_PER_SPIN * rt.tailSpin;
+                vehicle.setDeltaMovement(dm.x * 0.95, Math.min(dm.y, sink), dm.z * 0.95);
+                // Stay level: no tilting (SBW would otherwise turn the lean into a sideways slide)
+                vehicle.setXRot(vehicle.getXRot() * 0.8f);
+                vehicle.setZRot(vehicle.getRoll() * 0.8f);
             } else {
                 rt.tailSpin = 0f;
             }
