@@ -36,8 +36,8 @@ public final class Modifiers {
     public boolean hasMainRotor;
     public float lift = 1f;
     public boolean hasTailRotor;
-    /** Yaw drift in degrees per tick at full rotor speed. */
-    public float tailYawDrift;
+    /** Multiplier on the pilot's yaw input (tail rotor damage): 0 = no yaw control at all. */
+    public float tailYawControl = 1f;
     public boolean tailRotorDestroyed;
     public boolean mainRotorDestroyed;
     /** A propeller is destroyed: the vehicle's propeller spin is frozen. */
@@ -94,7 +94,7 @@ public final class Modifiers {
 
     public boolean anyEffect() {
         return powerDamping < 1f || propulsionDead || sputter || immobilized || powerCap < 1f || steering < 1f
-                || yawPull != 0f || lift < 1f || tailYawDrift != 0f || controlAuthority < 1f || airYawPull != 0f
+                || yawPull != 0f || lift < 1f || tailYawControl < 1f || tailRotorDestroyed || controlAuthority < 1f || airYawPull != 0f
                 || buoyancy < 1f || fanLift < 1f || fansDestroyed || fanSinking || fanRoll != 0f
                 || turretTraverse < 1f || gunSpread > 0f || !disabledWeapons.isEmpty() || allWeaponsDisabled
                 || !disabledBarrels.isEmpty();
@@ -128,7 +128,7 @@ public final class Modifiers {
         hasMainRotor = false;
         lift = 1f;
         hasTailRotor = false;
-        tailYawDrift = 0f;
+        tailYawControl = 1f;
         tailRotorDestroyed = false;
         mainRotorDestroyed = false;
         propellerDestroyed = false;
