@@ -182,7 +182,7 @@ public final class PartDamageHandler {
 
         boolean any = false;
         for (int i = 0; i < parts.size(); i++) {
-            if (!parts.enabled(i)) continue;
+            if (!parts.enabled(i) || parts.hitboxGone(i)) continue;
             Obb box = parts.obb(i);
             double d = DamageModel.distanceTo(box, cx, cy, cz);
             if (d >= radius) continue;

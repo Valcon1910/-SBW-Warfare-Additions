@@ -23,6 +23,10 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.atsuishio.superbwarfare.tools.OBB;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -50,6 +54,36 @@ public abstract class VehicleEntityMixin implements PartHolder {
     @Unique
     private VehicleEntity wa$self() {
         return (VehicleEntity) (Object) this;
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Hitboxes: VehicleEntity.getOBBs(). SBW's projectiles, explosions and our own hull checks all read it, so the
+    // boxes of destroyed wheels/tracks and of a thrown-off turret are dropped here (repairs aim at our part boxes).
+    // ---------------------------------------------------------------------------------------------------------------
+
+    @Inject(method = "getOBBs()Ljava/util/List;", at = @At("RETURN"), cancellable = true, require = 1)
+    private void wa$dropDestroyedWheelBoxes(CallbackInfoReturnable<List<OBB>> cir) {
+        List<OBB> obbs = cir.getReturnValue();
+        if (obbs == null || obbs.isEmpty()) return;
+        VehicleEntity self = wa$self();
+        VehicleParts parts = PartManager.peek(self);
+        if (parts == null) return;
+        if (!parts.anyHitboxGone()) return;
+        PartManager.updateObbs(self, parts, 1f);
+        boolean turretOff = parts.turretOff();
+        List<OBB> kept = null;
+        for (int k = 0; k < obbs.size(); k++) {
+            OBB o = obbs.get(k);
+            String tag = o.part.name();
+            boolean gone = tag.startsWith("WHEEL") ? parts.nearestWheelGone(o.center.x, o.center.y, o.center.z)
+                    : turretOff && "TURRET".equals(tag);
+            if (gone && kept == null) {
+                kept = new ArrayList<>(obbs.subList(0, k));
+            } else if (!gone && kept != null) {
+                kept.add(o);
+            }
+        }
+        if (kept != null) cir.setReturnValue(kept);
     }
 
     // ---------------------------------------------------------------------------------------------------------------
