@@ -35,6 +35,10 @@
       "side": "left",
       "weapons": [
         "Cannon#1"
+      ],
+      "hide_bones": [
+        "cannon",
+        "turret"
       ]
     },
     {
@@ -55,6 +59,10 @@
       "side": "right",
       "weapons": [
         "Cannon#0"
+      ],
+      "hide_bones": [
+        "cannon4",
+        "move_turret_right"
       ]
     },
     {
