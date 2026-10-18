@@ -1,6 +1,7 @@
 package com.warfareadditions.neoforge.registry;
 
 import com.warfareadditions.core.WAConstants;
+import com.warfareadditions.neoforge.item.DamageStickItem;
 import com.warfareadditions.neoforge.item.FieldRepairKitItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -19,6 +20,9 @@ public final class WARegistry {
     public static final DeferredHolder<Item, FieldRepairKitItem> FIELD_REPAIR_KIT =
             ITEMS.register("field_repair_kit", () -> new FieldRepairKitItem(new Item.Properties().stacksTo(16)));
 
+    /** Debug sticks, /give only (not in a creative tab). Add a percentage here for another variant. */
+    public static final DeferredHolder<Item, DamageStickItem> DAMAGE_STICK_25 = damageStick(25);
+
     public static final DeferredHolder<SoundEvent, SoundEvent> PART_HIT = sound("part_hit");
     public static final DeferredHolder<SoundEvent, SoundEvent> TRACK_SNAP = sound("track_snap");
     public static final DeferredHolder<SoundEvent, SoundEvent> ENGINE_SPUTTER = sound("engine_sputter");
@@ -28,6 +32,10 @@ public final class WARegistry {
     public static final DeferredHolder<SoundEvent, SoundEvent> REPAIR = sound("repair");
 
     private WARegistry() {
+    }
+
+    private static DeferredHolder<Item, DamageStickItem> damageStick(int percent) {
+        return ITEMS.register("damage_stick_" + percent, () -> new DamageStickItem(new Item.Properties().stacksTo(1), percent));
     }
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {

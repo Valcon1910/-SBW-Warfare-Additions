@@ -4,6 +4,8 @@
   "item.sbw_warfare_additions.propeller.tooltip": "Hold right-click on a destroyed rotor or propeller for 5 s to fit it (stand next to the vehicle). Large Propeller: main rotors and lift fans. Propeller: tail rotors and small propellers.",
   "item.sbw_warfare_additions.wheel.tooltip": "Hold right-click on a destroyed wheel for 5 s to fit it (stand next to the vehicle)",
   "item.sbw_warfare_additions.field_repair_kit.tooltip": "Hold right-click on a damaged vehicle to repair its components",
+  "item.sbw_warfare_additions.damage_stick_25": "Damage Stick (25%)",
+  "item.sbw_warfare_additions.damage_stick.tooltip": "Right-click a vehicle component at any range to deal %s%% of its max health",
 
   "hud.sbw_warfare_additions.title": "Components",
 
@@ -22,6 +24,8 @@
   "message.sbw_warfare_additions.wheel_replaced": "Wheel fitted",
   "message.sbw_warfare_additions.debug_on": "Part hitboxes: shown",
   "message.sbw_warfare_additions.debug_off": "Part hitboxes: hidden",
+  "message.sbw_warfare_additions.damage_stick_hit": "%s hit, now at %s%%",
+  "message.sbw_warfare_additions.damage_stick_no_target": "No vehicle component in sight",
 
   "analyzer.sbw_warfare_additions.header": "Components hit:",
   "analyzer.sbw_warfare_additions.part": "%1$s -%2$s, %3$s/%4$s left (%5$s)",

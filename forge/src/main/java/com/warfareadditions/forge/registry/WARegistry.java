@@ -1,6 +1,7 @@
 package com.warfareadditions.forge.registry;
 
 import com.warfareadditions.core.WAConstants;
+import com.warfareadditions.forge.item.DamageStickItem;
 import com.warfareadditions.forge.item.FieldRepairKitItem;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -19,6 +20,9 @@ public final class WARegistry {
     public static final RegistryObject<FieldRepairKitItem> FIELD_REPAIR_KIT =
             ITEMS.register("field_repair_kit", () -> new FieldRepairKitItem(new Item.Properties().stacksTo(16)));
 
+    /** Debug sticks, /give only (not in a creative tab). Add a percentage here for another variant. */
+    public static final RegistryObject<DamageStickItem> DAMAGE_STICK_25 = damageStick(25);
+
     public static final RegistryObject<SoundEvent> PART_HIT = sound("part_hit");
     public static final RegistryObject<SoundEvent> TRACK_SNAP = sound("track_snap");
     public static final RegistryObject<SoundEvent> ENGINE_SPUTTER = sound("engine_sputter");
@@ -28,6 +32,10 @@ public final class WARegistry {
     public static final RegistryObject<SoundEvent> REPAIR = sound("repair");
 
     private WARegistry() {
+    }
+
+    private static RegistryObject<DamageStickItem> damageStick(int percent) {
+        return ITEMS.register("damage_stick_" + percent, () -> new DamageStickItem(new Item.Properties().stacksTo(1), percent));
     }
 
     private static RegistryObject<SoundEvent> sound(String name) {
