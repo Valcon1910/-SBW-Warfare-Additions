@@ -18,6 +18,9 @@ public final class ModifierCalculator {
     private static final float[] WHEEL = {1f, 0.85f, 0.7f, 0.35f};
     /** Lean (degrees) of a wheeled vehicle with every wheel on one side broken. */
     private static final float WHEEL_MAX_ROLL = 8f;
+    /** Extra speed and steering lost with every wheel gone (scaled by the share of wheels missing). */
+    private static final float MISSING_WHEEL_SPEED = 0.6f;
+    private static final float MISSING_WHEEL_STEERING = 0.8f;
     private static final float[] ROTOR_LIFT = {1f, 0.85f, 0.65f, 0f};
     private static final float[] TAIL_YAW_CONTROL = {1f, 0.75f, 0.45f, 0f};
     private static final float[] CONTROL = {1f, 0.8f, 0.6f, 0.3f};
@@ -253,7 +256,10 @@ public final class ModifierCalculator {
             if (leftAllDead || rightAllDead) {
                 out.immobilized = true;
             } else {
-                out.powerCap = Math.min(out.powerCap, (l + r) * 0.5f);
+                // Missing wheels drag on top of the worn ones: speed and steering drop with the share of wheels gone
+                float gone = (deadLeft + deadRight) / (float) (wheelsLeft + wheelsRight);
+                out.powerCap = Math.min(out.powerCap, (l + r) * 0.5f * (1f - MISSING_WHEEL_SPEED * gone));
+                out.steering = Math.min(out.steering, 1f - MISSING_WHEEL_STEERING * gone);
                 out.yawPull += (r - l) * -PULL_STRENGTH;
             }
         }
