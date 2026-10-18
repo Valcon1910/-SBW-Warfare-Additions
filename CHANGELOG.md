@@ -28,7 +28,7 @@
 - SBW's own vehicle damage display shows our part health.
 - Every destroyed part except tracks burns with the fire and smoke SBW shows on a dying vehicle. Tracks never smoke
   at any damage level; destroyed tracks just disappear.
-- All fire is SBW's own fire, sized and timed to the part that burns (also the airship crash trail).
+- All fire is SBW's own fire, one fixed size on every part (also the airship crash trail).
 - Main guns of tanks, IFVs and the speedboat are one hitbox covering the top of SBW's turret box and the whole
   barrel (the barrel alone was outside SBW's hitboxes and could not be hit); the turret ring is the turret's base.
 - Kirov propellers and lift fans cover their engine pods and have 300 HP each.
