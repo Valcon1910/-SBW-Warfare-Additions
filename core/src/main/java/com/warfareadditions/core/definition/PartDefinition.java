@@ -46,6 +46,14 @@ public record PartDefinition(
         boolean essential,
         Mat3 localRotation
 ) {
+    /** Largest engine box volume (m³) that counts as a small engine (fitted with SBW's Motor, not the Large Motor). */
+    public static final double SMALL_ENGINE_VOLUME = 1.0;
+
+    /** Whether this is an engine small enough for SBW's Motor (light helicopters, small boats, karts). */
+    public boolean isSmallEngine() {
+        return type() == com.warfareadditions.core.part.PartType.ENGINE && size[0] * size[1] * size[2] <= SMALL_ENGINE_VOLUME;
+    }
+
     public double halfX() {
         return size[0] * 0.5;
     }
