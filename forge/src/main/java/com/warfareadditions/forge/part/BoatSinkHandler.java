@@ -37,7 +37,13 @@ public final class BoatSinkHandler {
         if (depth < 0 || Double.isNaN(rt.boatPreY)) return;
         Vec3 dm = vehicle.getDeltaMovement();
         if (vehicle.isWreck()) {
-            if (vehicle.onGround()) return;
+            // Once it touches something it stays down: SBW's buoyancy would otherwise lift it off again
+            if (vehicle.onGround() || vehicle.verticalCollision) rt.boatWreckLanded = true;
+            if (rt.boatWreckLanded) {
+                vehicle.setPos(vehicle.getX(), Math.min(vehicle.getY(), rt.boatPreY), vehicle.getZ());
+                vehicle.setDeltaMovement(dm.x * BoatSink.WRECK_DRAG, Math.min(dm.y, 0), dm.z * BoatSink.WRECK_DRAG);
+                return;
+            }
             double y = Math.min(vehicle.getY(), rt.boatPreY - BoatSink.WRECK_SINK_SPEED);
             vehicle.setPos(vehicle.getX(), y, vehicle.getZ());
             vehicle.setDeltaMovement(dm.x * BoatSink.WRECK_DRAG, -BoatSink.WRECK_SINK_SPEED, dm.z * BoatSink.WRECK_DRAG);
