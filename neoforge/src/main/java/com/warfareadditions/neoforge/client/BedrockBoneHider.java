@@ -4,6 +4,8 @@ import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.warfareadditions.core.WAConstants;
 import com.warfareadditions.neoforge.WarfareAdditionsNeoForge;
 
+import org.joml.Quaternionf;
+
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.HashMap;
@@ -24,6 +26,9 @@ public final class BedrockBoneHider {
     private static Method boneChildren;
     private static Method getBone;
     private static Field visible;
+    private static Field posX, posY, posZ, rotation;
+    private static final float[] POSE = new float[5];
+    private static final Quaternionf TUMBLE = new Quaternionf();
     private static boolean broken;
 
     private static final class InstanceState {
@@ -32,12 +37,16 @@ public final class BedrockBoneHider {
         final Map<String, int[]> subtrees = new HashMap<>();
         int[] hidden = new int[8];
         int hiddenCount;
+        /** The turret bone we moved for a flying turret (-1 = none): its pose before and after our change. */
+        int moved = -1;
+        final float[] before = new float[3], after = new float[3];
+        final Quaternionf rotBefore = new Quaternionf(), rotAfter = new Quaternionf();
     }
 
     private BedrockBoneHider() {
     }
 
-    public static void apply(VehicleEntity vehicle, Object instance) {
+    public static void apply(VehicleEntity vehicle, Object instance, float partialTicks) {
         if (broken || instance == null) return;
         boolean wanted = BoneHider.any(vehicle);
         InstanceState state = STATES.get(instance);
@@ -54,6 +63,7 @@ public final class BedrockBoneHider {
                 setVisible(instance, state.hidden[k], true);
             }
             state.hiddenCount = 0;
+            restoreTurret(instance, state);
             if (!wanted) return;
             for (Map.Entry<String, Integer> e : state.indices.entrySet()) {
                 if (!BoneHider.isHidden(vehicle, e.getKey())) continue;
@@ -73,11 +83,47 @@ public final class BedrockBoneHider {
                     state.hidden[state.hiddenCount++] = index;
                 }
             }
+            if (TurretFlightRender.flying(vehicle, partialTicks, POSE, TUMBLE)) moveTurret(instance, state);
         } catch (ReflectiveOperationException | RuntimeException e) {
             broken = true;
             WarfareAdditionsNeoForge.LOGGER.warn("[{}] Cannot hide model bones on this SBW version ({}); destroyed tracks stay visible",
                     WAConstants.MOD_NAME, e.toString());
         }
+    }
+
+    /** Throws the turret bone off its seat (TurretFlight offsets are in model pixels, as BoneState's are). */
+    private static void moveTurret(Object instance, InstanceState state) throws ReflectiveOperationException {
+        Integer index = state.indices.get(TurretFlightRender.BONE);
+        if (index == null) return;
+        Object bone = getBone.invoke(instance, index);
+        if (bone == null) return;
+        Quaternionf rot = (Quaternionf) rotation.get(bone);
+        state.before[0] = posX.getFloat(bone);
+        state.before[1] = posY.getFloat(bone);
+        state.before[2] = posZ.getFloat(bone);
+        state.rotBefore.set(rot);
+        posX.setFloat(bone, state.after[0] = state.before[0] + POSE[0]);
+        posY.setFloat(bone, state.after[1] = state.before[1] + POSE[1]);
+        posZ.setFloat(bone, state.after[2] = state.before[2] + POSE[2]);
+        TUMBLE.mul(state.rotBefore, rot);
+        state.rotAfter.set(rot);
+        state.moved = index;
+    }
+
+    /**
+     * Undoes last frame's turret move where SBW has not set the bone again since (it re-poses some bones every frame and
+     * leaves others), so the offset never piles up and a repaired turret sits back in its seat.
+     */
+    private static void restoreTurret(Object instance, InstanceState state) throws ReflectiveOperationException {
+        if (state.moved < 0) return;
+        Object bone = getBone.invoke(instance, state.moved);
+        state.moved = -1;
+        if (bone == null) return;
+        if (posX.getFloat(bone) == state.after[0]) posX.setFloat(bone, state.before[0]);
+        if (posY.getFloat(bone) == state.after[1]) posY.setFloat(bone, state.before[1]);
+        if (posZ.getFloat(bone) == state.after[2]) posZ.setFloat(bone, state.before[2]);
+        Quaternionf rot = (Quaternionf) rotation.get(bone);
+        if (rot.equals(state.rotAfter)) rot.set(state.rotBefore);
     }
 
     private static void resolve(Object instance) throws ReflectiveOperationException {
@@ -89,6 +135,10 @@ public final class BedrockBoneHider {
         boneName = boneClass.getMethod("name");
         boneChildren = boneClass.getMethod("children");
         visible = boneClass.getField("visible");
+        posX = boneClass.getField("x");
+        posY = boneClass.getField("y");
+        posZ = boneClass.getField("z");
+        rotation = boneClass.getField("rotation");
     }
 
     private static int[] subtree(Object instance, int root) throws ReflectiveOperationException {
