@@ -7,6 +7,11 @@ public final class WAConstants {
 
     /** Datapack folder (under any namespace, canonically {@code data/sbw_warfare_additions/vehicle_parts/}). */
     public static final String DEFINITION_FOLDER = "vehicle_parts";
+    /** SBW vehicles that never get component damage, even if a definition for them exists. */
+    public static final java.util.Set<String> EXCLUDED_VEHICLES = java.util.Set.of(
+            "superbwarfare:wheel_chair", "superbwarfare:type_63", "superbwarfare:tow",
+            "superbwarfare:laser_tower", "superbwarfare:waveforce_tower",
+            "superbwarfare:tiny_speedboat", "superbwarfare:tom_6");
 
     /** Key of our compound inside the entity's loader-managed persistent data. */
     public static final String NBT_KEY = MOD_ID;
