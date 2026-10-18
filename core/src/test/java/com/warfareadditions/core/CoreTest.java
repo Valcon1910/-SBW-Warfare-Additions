@@ -292,6 +292,17 @@ class CoreTest {
     }
 
     @Test
+    void boatSinkDepth() {
+        assertEquals(0f, com.warfareadditions.core.effect.BoatSink.severity(100f, 100f));
+        assertEquals(0f, com.warfareadditions.core.effect.BoatSink.severity(30f, 100f));
+        assertTrue(com.warfareadditions.core.effect.BoatSink.severity(20f, 100f) > 0f);
+        assertTrue(com.warfareadditions.core.effect.BoatSink.severity(5f, 100f) > com.warfareadditions.core.effect.BoatSink.severity(20f, 100f));
+        assertEquals(1f, com.warfareadditions.core.effect.BoatSink.severity(1f, 100f), 1e-5);
+        assertEquals(0.5, com.warfareadditions.core.effect.BoatSink.targetDepth(0.5, 2.0, 0f), 1e-9);
+        assertTrue(com.warfareadditions.core.effect.BoatSink.targetDepth(0.5, 2.0, 1f) <= 2.0 * com.warfareadditions.core.effect.BoatSink.MAX_DRAFT);
+    }
+
+    @Test
     void airshipCrashTimeline() {
         int blasts = 0;
         for (int t = 0; t < 200; t++) if (AirshipCrash.isBlastTick(t, 4)) blasts++;
