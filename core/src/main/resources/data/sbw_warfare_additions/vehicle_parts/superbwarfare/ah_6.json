@@ -45,7 +45,10 @@
         0.25,
         5.0
       ],
-      "max_health": 45
+      "max_health": 45,
+      "hide_bones": [
+        "propeller"
+      ]
     },
     {
       "id": "tail_rotor",
@@ -60,7 +63,10 @@
         0.793,
         0.793
       ],
-      "max_health": 25
+      "max_health": 25,
+      "hide_bones": [
+        "tailPropeller"
+      ]
     },
     {
       "id": "fuel_tank",
