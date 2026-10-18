@@ -38,6 +38,8 @@ public final class MovementHandler {
     private static final double FAN_CRASH_SPEED = 0.8;
     private static final double FAN_IMPACT_MIN_SPEED = 0.2;
     private static final float FAN_IMPACT_DAMAGE = 0.3f;
+    /** Blocks below the hitbox that count as touching the ground for the lost-fan impact. */
+    private static final double FAN_GROUND_RANGE = 3.0;
     /**
      * Airship climb input, {@code VehicleEntity.liftSpeed} (SBW 0.8.9.2+, the only versions with airships). Looked up
      * once by name; null on older SBW, where the climb cap is simply skipped.
@@ -60,6 +62,35 @@ public final class MovementHandler {
         } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
         }
+    }
+
+    /**
+     * Ground impact of an airship with a lost lift fan, judged on the server from its position (the driving client
+     * moves it, so server-side motion and onGround are unreliable). An impact is a fast descent that stops near the
+     * ground, which also catches SBW pulling the airship up just before touchdown: fast destroys it like the crash
+     * sequence, slow only deals impact damage.
+     */
+    private static void fanImpact(VehicleEntity vehicle, PartRuntime rt, ServerLevel level) {
+        Vec3 pos = vehicle.position();
+        Vec3 last = rt.fanLastPos;
+        rt.fanLastPos = pos;
+        if (last == null) return;
+        Vec3 d = pos.subtract(last);
+        double fall = rt.fanFallSpeed;
+        boolean stopped = d.y > -fall * 0.5;
+        if (fall > FAN_IMPACT_MIN_SPEED && stopped && (vehicle.onGround() || vehicle.horizontalCollision
+                || !level.noCollision(vehicle, vehicle.getBoundingBox().expandTowards(0, -FAN_GROUND_RANGE, 0)))) {
+            rt.fanFallSpeed = 0;
+            rt.fanDiveTicks = 0;
+            if (fall >= FAN_CRASH_SPEED) {
+                AirshipCrashHandler.destroyOnImpact(vehicle, level);
+            } else {
+                vehicle.hurt(level.damageSources().fall(), (float) (vehicle.getMaxHealth() * FAN_IMPACT_DAMAGE * fall / FAN_CRASH_SPEED));
+            }
+            return;
+        }
+        // Speed of a descent (whole movement, so a steep dive counts its forward speed too); 0 while level or climbing
+        rt.fanFallSpeed = d.y < -0.05 && d.length() < 10 ? d.length() : 0;
     }
 
     /** The airship's climb input (positive = up), 0 when unavailable. */
@@ -212,23 +243,10 @@ public final class MovementHandler {
             Vec3 dm = vehicle.getDeltaMovement().add(vehicle.getViewVector(1f).scale(0.02 * ramp));
             double y = Math.max(dm.y - FAN_SINK * (1 + 2 * ramp), Math.min(dm.y, FAN_SINK_TERMINAL));
             vehicle.setDeltaMovement(dm.x, y, dm.z);
-            rt.fanDiveSpeed = vehicle.getDeltaMovement().length();
-        } else if (m.fanSinking && rt.fanDiveTicks > 0 && (vehicle.onGround() || vehicle.horizontalCollision)) {
-            // Hit the ground in a dive: fast destroys it like the crash sequence, slow only deals impact damage
-            double speed = rt.fanDiveSpeed;
-            rt.fanDiveTicks = 0;
-            rt.fanDiveSpeed = 0;
-            if (vehicle.level() instanceof ServerLevel level) {
-                if (speed >= FAN_CRASH_SPEED) {
-                    AirshipCrashHandler.destroyOnImpact(vehicle, level);
-                } else if (speed > FAN_IMPACT_MIN_SPEED) {
-                    vehicle.hurt(level.damageSources().fall(),
-                            (float) (vehicle.getMaxHealth() * FAN_IMPACT_DAMAGE * speed / FAN_CRASH_SPEED));
-                }
-            }
         } else {
             rt.fanDiveTicks = climbing ? Math.max(0, rt.fanDiveTicks - 2) : 0;
         }
+        if (m.fanSinking && vehicle.level() instanceof ServerLevel level) fanImpact(vehicle, rt, level);
         if (m.fanRoll != 0f && !vehicle.onGround()) {
             float roll = vehicle.getRoll();
             float target = climbing ? m.fanRoll * 1.5f : m.fanRoll;
