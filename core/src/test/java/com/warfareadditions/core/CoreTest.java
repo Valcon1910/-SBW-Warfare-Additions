@@ -516,6 +516,61 @@ class CoreTest {
     }
 
     @Test
+    void quietPartsDoNotBurnWhenDestroyed() {
+        String json = """
+                {"parts": [
+                  {"id": "body", "type": "BODY", "center": [0, 1, 0], "size": [2, 2, 4], "max_health": 50},
+                  {"id": "tail_rotor", "type": "TAIL_ROTOR", "center": [0, 1, -3], "size": [0.3, 1, 1], "max_health": 10},
+                  {"id": "main_rotor", "type": "MAIN_ROTOR", "center": [0, 3, 0], "size": [6, 0.3, 6], "max_health": 10},
+                  {"id": "prop", "type": "PROPELLER", "center": [0, 0, -2], "size": [0.5, 0.5, 0.3], "max_health": 10,
+                   "effects": {"smoke": false, "fire": false}}
+                ]}
+                """;
+        VehicleDefinition def = DefinitionParser.parse("test:heli", json, s -> {});
+        VehicleParts parts = new VehicleParts(def, 1, WAConfig.get());
+        int tail = def.indexOf("tail_rotor"), main = def.indexOf("main_rotor"), prop = def.indexOf("prop");
+        parts.setHealth(tail, 0);
+        parts.setHealth(main, 0);
+        parts.setHealth(prop, 0);
+        var buffer = new com.warfareadditions.core.effect.EmissionBuffer(4096);
+        var random = new java.util.SplittableRandom(1);
+        int mainEffects = 0;
+        for (int tick = 0; tick < 200; tick++) {
+            com.warfareadditions.core.effect.EffectPlanner.plan(parts, 1, 4096, false, 0, random, buffer);
+            for (int k = 0; k < buffer.size(); k++) {
+                assertNotEquals(tail, buffer.part(k), "a broken tail rotor neither smokes nor burns");
+                assertNotEquals(prop, buffer.part(k), "a boat propeller neither smokes nor burns");
+                if (buffer.part(k) == main) mainEffects++;
+            }
+        }
+        assertTrue(mainEffects > 0, "the main rotor still smokes and burns");
+    }
+
+    @Test
+    void freedBalloonKeepsSpeedingUp() {
+        double a = com.warfareadditions.core.effect.BalloonSplit.riseSpeed(0);
+        double b = com.warfareadditions.core.effect.BalloonSplit.riseSpeed(40);
+        double c = com.warfareadditions.core.effect.BalloonSplit.riseSpeed(100);
+        assertTrue(a < b && b < c, "faster the longer it rises");
+        assertEquals(com.warfareadditions.core.effect.BalloonSplit.RISE_SPEED,
+                com.warfareadditions.core.effect.BalloonSplit.riseSpeed(100_000), 1e-9);
+    }
+
+    @Test
+    void bigPropellersNeedTheLargePropeller() {
+        String json = """
+                {"parts": [
+                  {"id": "body", "type": "BODY", "center": [0, 1, 0], "size": [2, 2, 4], "max_health": 50},
+                  {"id": "big", "type": "PROPELLER", "center": [0, 1, -3], "size": [4.2, 1.95, 4.77], "max_health": 10},
+                  {"id": "small", "type": "PROPELLER", "center": [0, 1, 3], "size": [3.2, 3.2, 0.4], "max_health": 10}
+                ]}
+                """;
+        VehicleDefinition def = DefinitionParser.parse("test:ship", json, s -> {});
+        assertTrue(def.parts().get(def.indexOf("big")).isLargePropeller());
+        assertFalse(def.parts().get(def.indexOf("small")).isLargePropeller());
+    }
+
+    @Test
     void turretFliesUpLandsAndIsGone() {
         float[] pose = new float[5];
         double land = com.warfareadditions.core.effect.TurretFlight.LAND_TICKS;

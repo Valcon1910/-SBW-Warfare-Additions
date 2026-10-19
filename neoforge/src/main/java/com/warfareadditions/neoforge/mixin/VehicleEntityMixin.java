@@ -139,7 +139,8 @@ public abstract class VehicleEntityMixin implements PartHolder {
         self.setSubEngineDamaged(false);
         // Vehicle health follows the parts (definitions with a body part); also catches SBW's own hull heals
         float fraction = DamageModel.vehicleHealthFraction(parts);
-        if (!Float.isNaN(fraction) && !self.isWreck() && !self.level().isClientSide()) {
+        if (!Float.isNaN(fraction) && !self.isWreck() && !self.level().isClientSide()
+                && !PartManager.runtime(self).forcedDeath) {
             float target = self.getMaxHealth() * fraction;
             if (Math.abs(self.getHealth() - target) > 0.01f) self.setHealth(target);
         }
