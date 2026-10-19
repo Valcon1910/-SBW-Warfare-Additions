@@ -14,8 +14,8 @@ import java.util.WeakHashMap;
  * Model side of the track suspension: bends each track's lower run and moves its road wheels by the springs of
  * {@link Suspension}. Road wheels are the {@code wheelL<n>}/{@code wheelR<n>} bones (front to rear, the first and last
  * being the sprocket and idler, which stay put); track links are the {@code trackMovL<n>}/{@code trackMovR<n>} bones
- * that SBW slides around the track. Links are placed by where SBW put them last frame, so nothing depends on a model's
- * pivots or axis signs beyond front being -z. Render thread only.
+ * that SBW slides around the track. Links are placed by where SBW put them this frame,
+ * measured against the track's box. Render thread only.
  */
 public final class TrackBend {
     /** Share of the track's height, from the bottom, whose links follow the road wheels (fading out above). */
@@ -24,12 +24,8 @@ public final class TrackBend {
     private static final Map<VehicleEntity, State> STATES = new WeakHashMap<>();
 
     private static final class State {
-        /** Per side (0 = left, 1 = right): {min y, max y, min z, max z} of the links last frame, and this frame. */
-        final float[][] last = new float[2][], now = new float[2][];
         /** Highest road wheel index seen per side. */
         final int[] lastWheel = {-1, -1};
-        long frame = Long.MIN_VALUE;
-        float partialTick = Float.NaN;
     }
 
     private TrackBend() {
@@ -37,7 +33,7 @@ public final class TrackBend {
 
     /**
      * Vertical offset (blocks, + = up) for {@code bone} this frame; {@code y} and {@code z} are the bone's current
-     * position in model pixels (any fixed origin). 0 when the bone is not a sprung track link or road wheel.
+     * position in model pixels. 0 when the bone is not a sprung track link or road wheel.
      */
     public static float offset(VehicleEntity vehicle, String bone, float partialTick, float y, float z) {
         if (BoneHider.showAll || bone.length() < 7) return 0f;
@@ -66,15 +62,6 @@ public final class TrackBend {
         }
         if (part < 0) return 0f;
         State s = STATES.computeIfAbsent(vehicle, v -> new State());
-        long frame = vehicle.level().getGameTime();
-        if (s.frame != frame || s.partialTick != partialTick) {
-            s.frame = frame;
-            s.partialTick = partialTick;
-            for (int k = 0; k < 2; k++) {
-                if (s.now[k] != null) s.last[k] = s.now[k];
-                s.now[k] = null;
-            }
-        }
         float u;
         float weight = 1f;
         if (wheel) {
@@ -85,16 +72,13 @@ public final class TrackBend {
             if (index == 0 || last < 2 || index >= last) return 0f;
             u = index / (float) last;
         } else {
-            float[] now = s.now[side];
-            if (now == null) s.now[side] = now = new float[] {y, y, z, z};
-            now[0] = Math.min(now[0], y);
-            now[1] = Math.max(now[1], y);
-            now[2] = Math.min(now[2], z);
-            now[3] = Math.max(now[3], z);
-            float[] last = s.last[side];
-            if (last == null || last[1] - last[0] < 1e-3f || last[3] - last[2] < 1e-3f) return 0f;
-            u = (z - last[2]) / (last[3] - last[2]);
-            weight = 1f - (y - last[0]) / ((last[1] - last[0]) * LOWER_RUN);
+            // Links by where SBW put them (model pixels, same frame as the track's box): along the box, and how far
+            // above its bottom
+            com.componentdamage.core.definition.PartDefinition def = parts.part(part);
+            double[] c = def.center(), size = def.size();
+            u = (float) ((z / 16.0 - (c[2] - size[2] / 2)) / size[2]);
+            if (u < -0.1f || u > 1.1f) return 0f;
+            weight = (float) (1 - (y / 16.0 - (c[1] - size[1] / 2)) / (size[1] * LOWER_RUN));
             if (weight <= 0f) return 0f;
             weight = Math.min(weight, 1f);
         }
