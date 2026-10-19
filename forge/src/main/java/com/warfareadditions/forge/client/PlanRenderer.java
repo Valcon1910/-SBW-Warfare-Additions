@@ -106,9 +106,19 @@ public final class PlanRenderer {
         pose.mulPose(Axis.XP.rotationDegrees(-90f));
         pose.translate(-cx, 0f, -cz);
         try {
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(viewYaw));
+            drawModel(g, vehicle, hullYaw, partialTick);
+            pose.popPose();
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(viewYaw - hullYaw));
+            drawTints(g, vehicle, parts, ox, oz, hullYaw, BORDER_PX / scale);
+            pose.popPose();
             if (anyRemoved(parts)) {
-                // Removed parts (a destroyed gun that came off): blacken them where the whole model's pixels would be,
-                // so they keep their own shape. The model is drawn to depth only, with nothing hidden
+                // Removed parts (a destroyed gun or rotor that came off), drawn last so they sit in front of the hull
+                // like the part did: tinted where the whole model's pixels would be, so they keep their own shape. The
+                // model is drawn to depth only, with nothing hidden
+                RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
                 pose.pushPose();
                 pose.mulPose(Axis.YP.rotationDegrees(viewYaw));
                 BoneHider.showAll = true;
@@ -127,12 +137,6 @@ public final class PlanRenderer {
                 pose.popPose();
                 RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
             }
-            pose.pushPose();
-            pose.mulPose(Axis.YP.rotationDegrees(viewYaw));
-            drawModel(g, vehicle, hullYaw, partialTick);
-            pose.popPose();
-            pose.mulPose(Axis.YP.rotationDegrees(viewYaw - hullYaw));
-            drawTints(g, vehicle, parts, ox, oz, hullYaw, BORDER_PX / scale);
         } catch (RuntimeException | LinkageError e) {
             // Never take the HUD down with us: fall back to no display for the rest of the session
             broken = true;
