@@ -289,6 +289,20 @@ public final class ModifierCalculator {
      * (z slope). Two broken wheels on one side lean the hull that way; every wheel gone sets it down level.
      */
     static void fitWheelPose(double[] x, double[] z, double[] drop, int n, Modifiers out) {
+        float[] pose = fitPlane(x, z, drop, n);
+        if (pose[0] <= 0) return;
+        out.wheelSink = pose[0];
+        out.wheelPitch = clampTilt(pose[1]);
+        out.wheelRoll = clampTilt(pose[2]);
+    }
+
+    /**
+     * Least-squares plane through a downward displacement {@code drop} at each wheel ({@code x}, {@code z} in the
+     * hull frame). Returns {mean drop, pitch, roll} with the angles in degrees as hull-local rotations: about Z,
+     * y' = x sin(a), so dropping the +x side needs a = atan(-slopeX); about X, y' = -z sin(a), so a = atan(slopeZ).
+     */
+    public static float[] fitPlane(double[] x, double[] z, double[] drop, int n) {
+        if (n == 0) return new float[3];
         double mx = 0, mz = 0, md = 0;
         for (int i = 0; i < n; i++) {
             mx += x[i];
@@ -298,7 +312,6 @@ public final class ModifierCalculator {
         mx /= n;
         mz /= n;
         md /= n;
-        if (md <= 0) return;
         double sxx = 0, szz = 0, sxz = 0, sxd = 0, szd = 0;
         for (int i = 0; i < n; i++) {
             double dx = x[i] - mx, dz = z[i] - mz, dd = drop[i] - md;
@@ -318,11 +331,7 @@ public final class ModifierCalculator {
         } else if (szz > 1e-6) {
             slopeZ = szd / szz;
         }
-        out.wheelSink = (float) md;
-        // Hull-local rotations: about Z, y' = x sin(a), so dropping the +x side needs a = atan(-slopeX); about X,
-        // y' = -z sin(a), so a = atan(slopeZ)
-        out.wheelRoll = clampTilt((float) Math.toDegrees(Math.atan(-slopeX)));
-        out.wheelPitch = clampTilt((float) Math.toDegrees(Math.atan(slopeZ)));
+        return new float[] {(float) md, (float) Math.toDegrees(Math.atan(slopeZ)), (float) Math.toDegrees(Math.atan(-slopeX))};
     }
 
     private static float clampTilt(float deg) {

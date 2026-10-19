@@ -128,6 +128,7 @@ public final class MovementHandler {
         rt.wheelRoll += Mth.clamp(roll - rt.wheelRoll, -1f, 1f);
         rt.wheelPitch += Mth.clamp(pitch - rt.wheelPitch, -1f, 1f);
         rt.wheelSink += Mth.clamp(sink - rt.wheelSink, -0.05f, 0.05f);
+        if (Math.abs(rt.wheelSink) < 1e-4f && sink == 0f) rt.wheelSink = 0f;
     }
 
     /** Hull share lost per tick while scraping along at {@link #SCRAPE_FULL_SPEED} with every wheel gone. */
@@ -230,15 +231,20 @@ public final class MovementHandler {
             PartRuntime idle = PartManager.runtime(vehicle);
             idle.deadPower = Float.NaN;
             // Wheels repaired: ease the pose back out
-            easeWheelPose(idle, 0f, 0f, 0f);
+            Suspension.tick(vehicle, idle);
+            easeWheelPose(idle, idle.suspensionRoll, idle.suspensionPitch, idle.suspensionSink);
+            if (idle.suspensionGrip < 1f) vehicle.setPower(vehicle.getPower() * (0.2f + 0.8f * idle.suspensionGrip));
             return;
         }
         PartRuntime rt = PartManager.runtime(vehicle);
         boolean ground = m.hasTracks || m.hasWheels;
         // Broken wheels: the hull drops and leans toward the corners that lost them (see wheelPose)
-        easeWheelPose(rt, m.wheelRoll, m.wheelPitch, m.wheelSink);
+        Suspension.tick(vehicle, rt);
+        easeWheelPose(rt, m.wheelRoll + rt.suspensionRoll, m.wheelPitch + rt.suspensionPitch, m.wheelSink + rt.suspensionSink);
         scrapeHull(vehicle, rt);
         float power = vehicle.getPower();
+        // Wheels hanging in the air give no grip
+        if (rt.suspensionGrip < 1f) power *= 0.2f + 0.8f * rt.suspensionGrip;
 
         // --- propulsion
         if (m.propulsionDead || m.mainRotorDestroyed) {
