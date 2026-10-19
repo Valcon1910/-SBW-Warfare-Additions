@@ -70,9 +70,9 @@ public final class EffectPlanner {
                         }
                         break;
                     }
-                    // A broken tail rotor just stops (the main rotor keeps its smoke and fire), and parts whose
-                    // effects turn smoke or fire off (e.g. boat propellers) don't get them when destroyed either
-                    if (type == PartType.TAIL_ROTOR) break;
+                    // Broken helicopter rotors (main and tail) just stop, and parts whose effects turn smoke or fire
+                    // off (e.g. boat propellers) don't get them when destroyed either
+                    if (type == PartType.TAIL_ROTOR || type == PartType.MAIN_ROTOR) break;
                     // Every other destroyed part (but the turret ring) burns like an SBW vehicle that is about to die: large and campfire
                     // smoke plus SBW's fire clouds (no fire under water)
                     if (!Boolean.FALSE.equals(def.effects().smoke())) {
