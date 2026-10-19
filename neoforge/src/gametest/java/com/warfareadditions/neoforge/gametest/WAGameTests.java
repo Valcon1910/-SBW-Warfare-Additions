@@ -4,6 +4,7 @@ import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.warfareadditions.core.WAConstants;
 import com.warfareadditions.core.part.PartState;
 import com.warfareadditions.core.part.VehicleParts;
+import com.warfareadditions.neoforge.part.PartDamageHandler;
 import com.warfareadditions.neoforge.part.PartManager;
 import com.warfareadditions.neoforge.part.PartRuntime;
 import com.warfareadditions.neoforge.part.WeaponHandler;
@@ -245,6 +246,54 @@ public final class WAGameTests {
         float before = tank.getTurretYRot();
         traverseTurret(helper, tank, () -> {
             if (Math.abs(tank.getTurretYRot() - before) > 0.01f) helper.fail("jammed turret moved to " + tank.getTurretYRot());
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    public static void thrownOffTurretLandsAsWreck(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        VehicleParts parts = parts(helper, tank);
+        PartDamageHandler.damagePart(tank, parts, parts.definition().indexOf("turret_ring"), 1.0e6f);
+        helper.runAfterDelay((int) com.warfareadditions.core.effect.TurretFlight.LAND_TICKS + 5, () -> {
+            var wrecks = helper.getLevel().getEntitiesOfClass(com.warfareadditions.neoforge.entity.TurretWreckEntity.class,
+                    tank.getBoundingBox().inflate(12));
+            if (wrecks.size() != 1) helper.fail("turret wrecks: " + wrecks.size());
+            var wreck = wrecks.get(0);
+            if (!wreck.isPickable()) helper.fail("landed wreck has no hitbox");
+            wreck.hurt(helper.getLevel().damageSources().generic(), 1.0e6f);
+            if (!wreck.isRemoved()) helper.fail("wreck survived being shot to pieces");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 60)
+    public static void speedboatTurretStaysOn(GameTestHelper helper) {
+        VehicleEntity boat = spawnVehicle(helper, "superbwarfare:speedboat", START);
+        VehicleParts parts = parts(helper, boat);
+        destroy(boat, parts, "turret");
+        helper.runAfterDelay(2, () -> {
+            if (parts.turretOff()) helper.fail("speedboat turret was thrown off");
+            if (!WeaponHandler.disabled(boat, "MachineGun")) helper.fail("machine gun of the broken turret still fires");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 60)
+    public static void brokenWeaponLeavesLoadout(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        Zombie gunner = seatDriver(helper, tank);
+        VehicleParts parts = parts(helper, tank);
+        helper.runAfterDelay(1, () -> {
+            if (!"Cannon".equals(WeaponHandler.weaponOf(tank, gunner))) helper.fail("gunner did not start on the cannon");
+            destroy(tank, parts, "main_gun");
+        });
+        helper.runAfterDelay(4, () -> {
+            String now = WeaponHandler.weaponOf(tank, gunner);
+            if (now == null || "Cannon".equals(now)) helper.fail("broken cannon still selected: " + now);
+            int seat = tank.getSeatIndex(gunner);
+            tank.changeWeapon(seat, 1, true);
+            if ("Cannon".equals(WeaponHandler.weaponOf(tank, gunner))) helper.fail("weapon switching selected the broken cannon");
             helper.succeed();
         });
     }
