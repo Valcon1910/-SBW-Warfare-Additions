@@ -56,6 +56,11 @@ public final class PartRuntime {
      */
     public float wheelRoll, wheelPitch, wheelSink, prevWheelRoll, prevWheelPitch, prevWheelSink;
 
+    /** Suspension per part: {position, velocity, last tick's position, learned rest gap} (blocks, + = compressed); see Suspension. */
+    public double[] suspension;
+    /** Hull heave (as a drop, blocks), pitch and roll the springs give this tick, and the share of wheels with grip. */
+    public float suspensionSink, suspensionPitch, suspensionRoll, suspensionGrip = 1f;
+
     /** Game time of the last "weapon disabled" message sent to a shooter (throttling). */
     public long lastWeaponMessage = Long.MIN_VALUE;
 
