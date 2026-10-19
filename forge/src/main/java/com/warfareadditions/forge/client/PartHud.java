@@ -15,8 +15,9 @@ import net.minecraft.network.chat.Component;
 
 
 /**
- * Part status panel for the driver and gunners: one row per part with a coloured health bar
- * (green / yellow / orange / red / black), drawn in SBW's flat, translucent HUD style.
+ * Damage display for the driver and gunners: the vehicle seen from above with its damaged parts tinted on it, in
+ * SBW's land gunner view in place of its tank icon, otherwise in a small box at the configured corner. Holding the
+ * expanded view key (Tab) shows the full panel at the top of the screen, with one health bar row per part.
  */
 public final class PartHud {
     private static final int ROW = 10;
@@ -46,8 +47,34 @@ public final class PartHud {
             g.fill(gx, gy, gx + gs, gy + gs, 0x88000000);
             PlanRenderer.render(g, vehicle, gx, gy, gs, gs, true, partialTick);
         }
-        // The panel shows the plan only when the gunner view isn't already showing it
-        int planH = gunnerView ? 0 : cfg.displaySize();
+        if (WAClient.EXPANDED.isDown()) {
+            expanded(g, mc, cfg, vehicle, partialTick, sw);
+            return;
+        }
+        if (gunnerView) return;
+        // Every other seat and vehicle: the same minimal display, just the vehicle with its parts on it
+        int size = cfg.displaySize();
+        if (size <= 0) return;
+        int x = cfg.hudOffsetX();
+        int y = cfg.hudOffsetY();
+        switch (cfg.hudAnchor()) {
+            case TOP_RIGHT -> x = sw - size - x;
+            case BOTTOM_LEFT -> y = sh - size - y;
+            case BOTTOM_RIGHT -> {
+                x = sw - size - x;
+                y = sh - size - y;
+            }
+            default -> {
+            }
+        }
+        g.fill(x, y, x + size, y + size, 0x88000000);
+        PlanRenderer.render(g, vehicle, x, y, size, size, false, partialTick);
+    }
+
+    /** The full panel: the display and one row per part with a coloured health bar. */
+    private static void expanded(GuiGraphics g, Minecraft mc, WAClientConfig cfg, VehicleEntity vehicle, float partialTick, int sw) {
+        VehicleParts parts = PartManager.peek(vehicle);
+        int planH = Math.max(cfg.displaySize(), 0);
         int panelW = Math.max(MIN_PANEL_W, planH + 12);
 
         int rows = 0;
@@ -55,18 +82,10 @@ public final class PartHud {
         if (planH == 0 && rows == 0) return;
         int height = 14 + (planH > 0 ? planH + 4 : 0) + rows * ROW + 2;
 
+        // Starts at the top of the screen, on the configured side
         int x = cfg.hudOffsetX();
         int y = cfg.hudOffsetY();
-        switch (cfg.hudAnchor()) {
-            case TOP_RIGHT -> x = sw - panelW - x;
-            case BOTTOM_LEFT -> y = sh - height - y;
-            case BOTTOM_RIGHT -> {
-                x = sw - panelW - x;
-                y = sh - height - y;
-            }
-            default -> {
-            }
-        }
+        if (cfg.hudAnchor() == WAClientConfig.HudAnchor.TOP_RIGHT || cfg.hudAnchor() == WAClientConfig.HudAnchor.BOTTOM_RIGHT) x = sw - panelW - x;
 
         Font font = mc.font;
         g.fill(x, y, x + panelW, y + height, 0x88000000);
