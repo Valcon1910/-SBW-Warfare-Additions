@@ -58,6 +58,8 @@ public final class PartRuntime {
 
     /** Suspension per part: {position, velocity, last tick's position, learned rest gap} (blocks, + = compressed); see Suspension. */
     public double[] suspension;
+    /** Same four values per track road wheel, tracks in part order, front to rear. */
+    public double[] trackSuspension;
     /** Hull heave (as a drop, blocks), pitch and roll the springs give this tick, and the share of wheels with grip. */
     public float suspensionSink, suspensionPitch, suspensionRoll, suspensionGrip = 1f;
 
