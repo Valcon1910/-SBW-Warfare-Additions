@@ -34,7 +34,7 @@ public final class Suspension {
     /** Share of a spring's compression that moves the hull (the rest moves the wheel up into the hull). */
     public static final double HULL_SHARE = 0.5;
     /** Largest hull tilt (degrees) the springs alone can give. */
-    private static final float MAX_TILT = 6f;
+    private static final float MAX_TILT = 10f;
 
     /** Spacing (blocks) of a track's road wheels, and their count limits. */
     private static final double ROAD_WHEEL_PITCH = 1.1;
@@ -44,6 +44,8 @@ public final class Suspension {
     /** Spring stiffness factor and damping ratio of the end road wheels (with shock absorbers) and the middle ones. */
     /** How far a road wheel may droop into a dip, as a share of its travel: the track holds it up over gaps. */
     private static final double TRACK_SAG = 0.35;
+    /** Road wheel travel up or down from rest, as a share of the track's height. */
+    private static final double TRACK_TRAVEL = 0.45;
     private static final double END_STIFFNESS = 1.35, END_DAMPING = 0.7, MID_STIFFNESS = 0.85, MID_DAMPING = 0.3;
 
     private Suspension() {
@@ -65,6 +67,8 @@ public final class Suspension {
         }
         if (rt.trackSuspension == null || rt.trackSuspension.length != stationCount * 4) rt.trackSuspension = new double[stationCount * 4];
         double[] t = rt.trackSuspension;
+        if (rt.trackContact == null || rt.trackContact.length != stationCount) rt.trackContact = new boolean[stationCount];
+        boolean[] touched = rt.trackContact, now = new boolean[stationCount];
         int station = 0;
         int wheels = 0, grounded = 0, lastAxle = 0;
         for (int i = 0; i < n; i++) {
@@ -91,8 +95,11 @@ public final class Suspension {
                     double sz = c[2] - length / 2 + length * (j + 0.5) / count;
                     // Road wheel bottom sits at the track's bottom
                     double bottomY = c[1] - def.size()[1] * 0.5 + radius;
-                    boolean contact = spring(vehicle, def, c[0], bottomY, sz, radius, t, s4,
-                            end ? END_STIFFNESS : MID_STIFFNESS, end ? END_DAMPING : MID_DAMPING, TRACK_SAG);
+                    // The track only holds a road wheel up over a gap with ground on both sides; at the ends it hangs
+                    boolean bridged = j > 0 && j < count - 1 && touched[station - 1] && touched[station + 1];
+                    boolean contact = spring(vehicle, def, c[0], bottomY, sz, radius, def.size()[1] * TRACK_TRAVEL, t, s4,
+                            end ? END_STIFFNESS : MID_STIFFNESS, end ? END_DAMPING : MID_DAMPING, bridged ? TRACK_SAG : 1);
+                    now[station] = contact;
                     x[wheels] = c[0];
                     z[wheels] = sz;
                     drop[wheels++] = -t[s4] * HULL_SHARE;
@@ -111,13 +118,14 @@ public final class Suspension {
             double[] c = def.center();
             double rearness = lastAxle > 0 ? def.axle() / (double) lastAxle : 0;
             double zeta = DAMPING_FRONT + (DAMPING_REAR - DAMPING_FRONT) * rearness;
-            boolean contact = spring(vehicle, def, c[0], c[1], c[2], radius, w, k3, 1, zeta, 1);
+            boolean contact = spring(vehicle, def, c[0], c[1], c[2], radius, TRAVEL * radius, w, k3, 1, zeta, 1);
             x[wheels] = c[0];
             z[wheels] = c[2];
             // Compressed springs (w > 0) push the hull up there: a negative drop
             drop[wheels++] = -w[k3] * HULL_SHARE;
             if (contact) grounded++;
         }
+        rt.trackContact = now;
         rt.suspensionGrip = wheels == 0 ? 1f : grounded / (float) wheels;
         float[] pose = ModifierCalculator.fitPlane(x, z, drop, wheels);
         rt.suspensionSink = pose[0];
@@ -127,12 +135,11 @@ public final class Suspension {
 
     /**
      * Steps one spring and shock absorber: the wheel of {@code radius} centred at ({@code cx}, {@code cy}, {@code cz})
-     * in the part's frame, state {position, velocity, last position, rest gap} at {@code w[k]}. Returns whether it
+     * in the part's frame, moving up to {@code travel} either way, state {position, velocity, last position, rest gap} at {@code w[k]}. Returns whether it
      * touches the ground. {@code sag} limits how far below rest (share of the travel) it may droop.
      */
     private static boolean spring(VehicleEntity vehicle, PartDefinition def, double cx, double cy, double cz,
-                                  double radius, double[] w, int k3, double stiffness, double zeta, double sag) {
-        double travel = TRAVEL * radius;
+                                  double radius, double travel, double[] w, int k3, double stiffness, double zeta, double sag) {
         // Ground under the wheel's rest point; the transform carries the hull's current pose, and the wheel sits
         // (1 - HULL_SHARE) of its compression above that point, so contact means w = gap / (1 - HULL_SHARE)
         Vector3d bottom = vehicle.getTransformFromString(def.transform(), 1f)
@@ -150,9 +157,16 @@ public final class Suspension {
             w[k3 + 3] += (gap - w[k3 + 3]) * 0.02;
         }
         double target = Mth.clamp((gap - w[k3 + 3]) / (1 - HULL_SHARE), -travel * sag, travel);
-        double k = STIFFNESS * stiffness * 0.5 / radius;
-        w[k3 + 1] += k * (target - w[k3]) - 2 * zeta * Math.sqrt(k) * w[k3 + 1];
+        // Softer for longer travel; capped so one tick never overshoots
+        double k = Math.min(0.5, STIFFNESS * stiffness * 0.5 / Math.max(radius, travel / TRAVEL));
+        // Shock absorber applied implicitly: stable at any damping, so the wheel never chatters tick to tick
+        w[k3 + 1] = (w[k3 + 1] + k * (target - w[k3])) / (1 + 2 * zeta * Math.sqrt(k));
         w[k3] += w[k3 + 1];
+        // Settled: stop the last millimetres of motion from trembling the hull on flat ground
+        if (Math.abs(target - w[k3]) < 0.01 && Math.abs(w[k3 + 1]) < 0.003) {
+            w[k3] += (target - w[k3]) * 0.5;
+            w[k3 + 1] = 0;
+        }
         if (w[k3] > travel || w[k3] < -travel) {
             // Bump stop
             w[k3] = Mth.clamp(w[k3], -travel, travel);
