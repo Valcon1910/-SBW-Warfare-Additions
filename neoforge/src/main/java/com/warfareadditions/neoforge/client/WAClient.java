@@ -3,6 +3,7 @@ package com.warfareadditions.neoforge.client;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.warfareadditions.core.WAConstants;
+import com.warfareadditions.neoforge.registry.WARegistry;
 import com.warfareadditions.core.config.WAClientConfig;
 import com.warfareadditions.core.damage.Modifiers;
 import com.warfareadditions.core.definition.DefinitionRegistry;
@@ -33,6 +34,10 @@ public final class WAClient {
     public static final KeyMapping TOGGLE_DEBUG = new KeyMapping(
             "key." + WAConstants.MOD_ID + ".toggle_debug", InputConstants.UNKNOWN.getValue(),
             "key.categories." + WAConstants.MOD_ID);
+    /** Held: the expanded damage panel, with every part's health (see {@link PartHud}). */
+    public static final KeyMapping EXPANDED = new KeyMapping(
+            "key." + WAConstants.MOD_ID + ".expanded_display", org.lwjgl.glfw.GLFW.GLFW_KEY_TAB,
+            "key.categories." + WAConstants.MOD_ID);
 
     private WAClient() {
     }
@@ -40,6 +45,7 @@ public final class WAClient {
     public static void init(IEventBus modBus) {
         modBus.addListener(WAClient::registerLayers);
         modBus.addListener(WAClient::registerKeys);
+        modBus.addListener(WAClient::registerRenderers);
         NeoForge.EVENT_BUS.addListener(WAClient::clientTick);
         NeoForge.EVENT_BUS.addListener(WAClient::renderLevel);
         NeoForge.EVENT_BUS.addListener(WAClient::cameraAngles);
@@ -56,8 +62,14 @@ public final class WAClient {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(WAConstants.MOD_ID, "part_status"), PartHud::render);
     }
 
+    private static void registerRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        // The vehicle draws the wreck's turret itself
+        event.registerEntityRenderer(WARegistry.TURRET_WRECK.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+    }
+
     private static void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(TOGGLE_DEBUG);
+        event.register(EXPANDED);
     }
 
     private static void clientTick(ClientTickEvent.Post event) {

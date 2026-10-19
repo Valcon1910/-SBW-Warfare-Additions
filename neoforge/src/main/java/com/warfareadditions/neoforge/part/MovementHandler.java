@@ -324,6 +324,8 @@ public final class MovementHandler {
         }
         // Every lift fan gone: destroy the airship, which starts the crash sequence
         if (m.fansDestroyed && !vehicle.onGround() && !vehicle.level().isClientSide()) {
+            // Keep the part-health sync from undoing this before SBW turns it into a wreck (it would just hover)
+            rt.forcedDeath = true;
             vehicle.setHealth(0f);
         }
 

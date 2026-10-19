@@ -177,7 +177,26 @@ class CoreTest {
         parts.damage(0, 100000);
         assertTrue(parts.turretOff());
         assertTrue(parts.hitboxGone(1), "the gun flew off with the turret");
-        assertFalse(parts.hitboxGone(0), "the ring stays on the hull");
+        assertTrue(parts.hitboxGone(0), "a destroyed part takes no more hits");
+    }
+
+    @Test
+    void turretThatStaysOnKeepsItsGuns() {
+        VehicleDefinition def = DefinitionParser.parse("test:boat", """
+                {"parts": [
+                  {"id": "body", "type": "BODY", "center": [0, 1, 0], "size": [3, 2, 8]},
+                  {"id": "turret", "type": "TURRET_RING", "attached_to": "turret", "falls_off": false, "weapons": ["MachineGun"],
+                   "center": [0, 0.3, 0], "size": [0.8, 0.6, 1], "effects": {"fire": true}},
+                  {"id": "gun", "type": "MAIN_GUN", "attached_to": "gun", "center": [0, 0, 1], "size": [0.3, 0.3, 1]}
+                ]}""", w -> {});
+        assertNotNull(def);
+        VehicleParts parts = new VehicleParts(def, 1, WAConfig.get());
+        parts.damage(1, 100000);
+        assertFalse(parts.turretOff(), "falls_off false keeps the turret on");
+        assertTrue(parts.burning(1), "it burns where it is");
+        assertTrue(parts.hitboxGone(1));
+        assertFalse(parts.hitboxGone(2), "the gun on it can still be hit");
+        assertFalse(parts.hitboxGone(0), "the hull body always takes hits");
     }
 
     @Test
@@ -252,9 +271,9 @@ class CoreTest {
         assertEquals(0, com.warfareadditions.core.effect.PlanView.tint(1f, com.warfareadditions.core.part.PartState.HEALTHY, false, true),
                 "healthy parts are not tinted");
         assertTrue(com.warfareadditions.core.effect.PlanView.tint(0f, com.warfareadditions.core.part.PartState.DESTROYED, false, true) != 0);
-        assertEquals(0xFF000000,
-                com.warfareadditions.core.effect.PlanView.tint(0f, com.warfareadditions.core.part.PartState.DESTROYED, true, true),
-                "destroyed parts stay solid black while burning");
+        assertTrue(com.warfareadditions.core.effect.PlanView.isDestroyed(
+                com.warfareadditions.core.effect.PlanView.tint(0f, com.warfareadditions.core.part.PartState.DESTROYED, true, true)),
+                "destroyed parts keep the destroyed look while burning");
     }
 
     @Test
@@ -513,6 +532,59 @@ class CoreTest {
                 assertNotEquals(com.warfareadditions.core.effect.EffectKind.FIRE, buffer.kind(k), "the turret ring never burns");
             }
         }
+    }
+
+    @Test
+    void quietPartsDoNotBurnWhenDestroyed() {
+        String json = """
+                {"parts": [
+                  {"id": "body", "type": "BODY", "center": [0, 1, 0], "size": [2, 2, 4], "max_health": 50},
+                  {"id": "tail_rotor", "type": "TAIL_ROTOR", "center": [0, 1, -3], "size": [0.3, 1, 1], "max_health": 10},
+                  {"id": "main_rotor", "type": "MAIN_ROTOR", "center": [0, 3, 0], "size": [6, 0.3, 6], "max_health": 10},
+                  {"id": "prop", "type": "PROPELLER", "center": [0, 0, -2], "size": [0.5, 0.5, 0.3], "max_health": 10,
+                   "effects": {"smoke": false, "fire": false}}
+                ]}
+                """;
+        VehicleDefinition def = DefinitionParser.parse("test:heli", json, s -> {});
+        VehicleParts parts = new VehicleParts(def, 1, WAConfig.get());
+        int tail = def.indexOf("tail_rotor"), main = def.indexOf("main_rotor"), prop = def.indexOf("prop");
+        parts.setHealth(tail, 0);
+        parts.setHealth(main, 0);
+        parts.setHealth(prop, 0);
+        var buffer = new com.warfareadditions.core.effect.EmissionBuffer(4096);
+        var random = new java.util.SplittableRandom(1);
+        for (int tick = 0; tick < 200; tick++) {
+            com.warfareadditions.core.effect.EffectPlanner.plan(parts, 1, 4096, false, 0, random, buffer);
+            for (int k = 0; k < buffer.size(); k++) {
+                assertNotEquals(tail, buffer.part(k), "a broken tail rotor neither smokes nor burns");
+                assertNotEquals(prop, buffer.part(k), "a boat propeller neither smokes nor burns");
+                assertNotEquals(main, buffer.part(k), "a broken main rotor neither smokes nor burns");
+            }
+        }
+    }
+
+    @Test
+    void freedBalloonKeepsSpeedingUp() {
+        double a = com.warfareadditions.core.effect.BalloonSplit.riseSpeed(0);
+        double b = com.warfareadditions.core.effect.BalloonSplit.riseSpeed(40);
+        double c = com.warfareadditions.core.effect.BalloonSplit.riseSpeed(100);
+        assertTrue(a < b && b < c, "faster the longer it rises");
+        assertEquals(com.warfareadditions.core.effect.BalloonSplit.RISE_SPEED,
+                com.warfareadditions.core.effect.BalloonSplit.riseSpeed(100_000), 1e-9);
+    }
+
+    @Test
+    void bigPropellersNeedTheLargePropeller() {
+        String json = """
+                {"parts": [
+                  {"id": "body", "type": "BODY", "center": [0, 1, 0], "size": [2, 2, 4], "max_health": 50},
+                  {"id": "big", "type": "PROPELLER", "center": [0, 1, -3], "size": [4.2, 1.95, 4.77], "max_health": 10},
+                  {"id": "small", "type": "PROPELLER", "center": [0, 1, 3], "size": [3.2, 3.2, 0.4], "max_health": 10}
+                ]}
+                """;
+        VehicleDefinition def = DefinitionParser.parse("test:ship", json, s -> {});
+        assertTrue(def.parts().get(def.indexOf("big")).isLargePropeller());
+        assertFalse(def.parts().get(def.indexOf("small")).isLargePropeller());
     }
 
     @Test

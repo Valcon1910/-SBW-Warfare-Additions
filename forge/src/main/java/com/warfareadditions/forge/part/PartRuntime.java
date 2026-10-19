@@ -22,6 +22,8 @@ public final class PartRuntime {
     public float preXRot, preYRot, preRoll;
     /** Throttle envelope after propulsion died (spin-down / coast), NaN while propulsion works. */
     public float deadPower = Float.NaN;
+    /** Set when we killed the vehicle ourselves (every lift fan gone): health no longer follows the parts. */
+    public boolean forcedDeath;
 
     /** Airship crash sequence: ticks since it began (-1 = none), crash tick of the impact (-1 = still falling). */
     public int crashTick = -1, impactTick = -1;
@@ -64,6 +66,10 @@ public final class PartRuntime {
 
     /** Client: a turret ring is destroyed, so the turret has flown off (see TurretFlight). */
     public boolean turretRingDestroyed;
+    /** Client: a one-piece turret that stays on when destroyed (falls_off false) is destroyed, so it is drawn charred. */
+    public boolean turretCharred;
+    /** Client: the wreck of this vehicle's thrown-off turret, while it lies on the ground (null = none seen). */
+    public com.warfareadditions.forge.entity.TurretWreckEntity turretWreck;
     /** Client: game time the turret was thrown off, NaN if it was already gone when this vehicle was first seen. */
     public double turretLaunch = Double.NaN;
     /** Client: the hull was destroyed with the turret still on, so the turret popped off too. */
