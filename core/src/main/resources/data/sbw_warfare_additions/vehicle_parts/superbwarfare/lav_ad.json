@@ -213,18 +213,62 @@
       "type": "MAIN_GUN",
       "center": [
         0.0,
-        0.407,
-        0.297
+        0.12,
+        0.9
       ],
       "size": [
-        2.688,
-        0.665,
-        2.47
+        0.45,
+        0.4,
+        2.2
       ],
-      "attached_to": "turret",
+      "attached_to": "gun",
       "max_health": 36,
       "weapons": [
         "Cannon"
+      ]
+    },
+    {
+      "id": "rocket_pod_left",
+      "type": "MAIN_GUN",
+      "center": [
+        -0.055,
+        0.648,
+        0.336
+      ],
+      "size": [
+        0.546,
+        0.608,
+        2.016
+      ],
+      "attached_to": "gun",
+      "max_health": 24,
+      "weapons": [
+        "FimMissile#0",
+        "FimMissile#1",
+        "FimMissile#2",
+        "FimMissile#3"
+      ]
+    },
+    {
+      "id": "rocket_pod_right",
+      "type": "MAIN_GUN",
+      "center": [
+        -1.648,
+        0.617,
+        0.336
+      ],
+      "size": [
+        0.546,
+        0.608,
+        2.016
+      ],
+      "attached_to": "gun",
+      "max_health": 24,
+      "weapons": [
+        "FimMissile#4",
+        "FimMissile#5",
+        "FimMissile#6",
+        "FimMissile#7"
       ]
     },
     {

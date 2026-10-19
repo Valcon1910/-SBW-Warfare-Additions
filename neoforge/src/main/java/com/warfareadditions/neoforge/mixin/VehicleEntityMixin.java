@@ -209,6 +209,12 @@ public abstract class VehicleEntityMixin implements PartHolder {
         if (WeaponHandler.disabled(self, WeaponHandler.weaponOf(self, living))) cir.setReturnValue(false);
     }
 
+    /** Broken weapons drop out of the loadout: weapon switching skips them. */
+    @Inject(method = "changeWeapon(IIZ)V", at = @At("RETURN"), require = 1)
+    private void wa$skipBrokenWeapons(int seat, int value, boolean scroll, CallbackInfo ci) {
+        WeaponHandler.afterWeaponChange(wa$self(), seat, value, scroll);
+    }
+
     /** Both SBW versions: vehicleShoot(LivingEntity, UUID, Vec3), the seat's selected weapon. */
     @Inject(method = "vehicleShoot(Lnet/minecraft/world/entity/LivingEntity;Ljava/util/UUID;Lnet/minecraft/world/phys/Vec3;)V",
             at = @At("HEAD"), cancellable = true, require = 1)

@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import software.bernie.geckolib.cache.object.GeoBone;
 
@@ -65,5 +66,21 @@ public abstract class VehicleRendererMixin {
             poseStack.popPose();
             wa$pushed--;
         }
+    }
+
+    /** A destroyed one-piece turret that stays on is drawn charred; GeckoLib passes the colour on to its child bones. */
+    @ModifyVariable(method = "renderRecursively(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/atsuishio/superbwarfare/entity/vehicle/base/VehicleEntity;Lsoftware/bernie/geckolib/cache/object/GeoBone;Lnet/minecraft/client/renderer/RenderType;Lnet/minecraft/client/renderer/MultiBufferSource;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZFIIFFFF)V", at = @At("HEAD"), ordinal = 1, argsOnly = true, require = 0)
+    private float wa$charRed(float value, PoseStack poseStack, VehicleEntity vehicle, GeoBone bone) {
+        return BoneHider.isCharred(vehicle, bone.getName()) ? value * BoneHider.CHARRED : value;
+    }
+
+    @ModifyVariable(method = "renderRecursively(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/atsuishio/superbwarfare/entity/vehicle/base/VehicleEntity;Lsoftware/bernie/geckolib/cache/object/GeoBone;Lnet/minecraft/client/renderer/RenderType;Lnet/minecraft/client/renderer/MultiBufferSource;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZFIIFFFF)V", at = @At("HEAD"), ordinal = 2, argsOnly = true, require = 0)
+    private float wa$charGreen(float value, PoseStack poseStack, VehicleEntity vehicle, GeoBone bone) {
+        return BoneHider.isCharred(vehicle, bone.getName()) ? value * BoneHider.CHARRED : value;
+    }
+
+    @ModifyVariable(method = "renderRecursively(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/atsuishio/superbwarfare/entity/vehicle/base/VehicleEntity;Lsoftware/bernie/geckolib/cache/object/GeoBone;Lnet/minecraft/client/renderer/RenderType;Lnet/minecraft/client/renderer/MultiBufferSource;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZFIIFFFF)V", at = @At("HEAD"), ordinal = 3, argsOnly = true, require = 0)
+    private float wa$charBlue(float value, PoseStack poseStack, VehicleEntity vehicle, GeoBone bone) {
+        return BoneHider.isCharred(vehicle, bone.getName()) ? value * BoneHider.CHARRED : value;
     }
 }

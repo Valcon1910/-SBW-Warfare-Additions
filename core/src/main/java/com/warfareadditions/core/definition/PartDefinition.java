@@ -27,6 +27,8 @@ import java.util.List;
  * @param effects    effect overrides
  * @param essential  whether the part's health counts toward the vehicle's health (JSON {@code counts_for_vehicle_health},
  *                   defaults to {@link PartType#essential()})
+ * @param fallsOff   a destroyed {@link PartType#TURRET_RING} throws the turret off (JSON {@code falls_off}, default true);
+ *                   false keeps a one-piece turret on, jammed, blackened and burning (e.g. the speedboat's)
  */
 public record PartDefinition(
         String id,
@@ -44,7 +46,8 @@ public record PartDefinition(
         List<String> hideBones,
         EffectOverrides effects,
         boolean essential,
-        Mat3 localRotation
+        Mat3 localRotation,
+        boolean fallsOff
 ) {
     /** Largest engine box volume (m³) that counts as a small engine (fitted with SBW's Motor, not the Large Motor). */
     public static final double SMALL_ENGINE_VOLUME = 1.0;

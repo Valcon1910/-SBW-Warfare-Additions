@@ -108,6 +108,26 @@
       ]
     },
     {
+      "id": "weapon_station",
+      "type": "MAIN_GUN",
+      "center": [
+        0.0,
+        0.45,
+        0.6
+      ],
+      "size": [
+        0.7,
+        0.6,
+        1.8
+      ],
+      "attached_to": "turret",
+      "transform": "WeaponStation",
+      "max_health": 48,
+      "weapons": [
+        "PassengerCannon"
+      ]
+    },
+    {
       "id": "ammo_rack",
       "type": "AMMO_RACK",
       "center": [

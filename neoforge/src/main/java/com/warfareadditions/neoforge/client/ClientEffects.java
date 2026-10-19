@@ -234,7 +234,7 @@ public final class ClientEffects {
             burst(level, box, DEBRIS_METAL, n, 0.5);
             burst(level, box, spark(), n / 2, 0.4);
             play(level, box, WARegistry.ROTOR_SPIN_DOWN.get(), 2.5f, 1.0f);
-        } else if (type == PartType.TURRET_RING) {
+        } else if (type == PartType.TURRET_RING && def.fallsOff()) {
             // The turret is blown off its ring (TurretFlightRender), unless the hull already threw it off
             PartRuntime rt = PartManager.runtime(vehicle);
             if (!rt.wreckTurretOff) {
@@ -286,7 +286,7 @@ public final class ClientEffects {
         rt.wreckTurretOff = true;
         if (rt.turretRingDestroyed || !rt.seenIntact || parts == null) return;
         for (int i = 0; i < parts.size(); i++) {
-            if (parts.part(i).type() != PartType.TURRET_RING) continue;
+            if (parts.part(i).type() != PartType.TURRET_RING || !parts.part(i).fallsOff()) continue;
             PartManager.updateObbs(vehicle, parts, 1f);
             rt.turretLaunch = level.getGameTime();
             turretPop(level, parts.obb(i), count(Minecraft.getInstance(), 24));
