@@ -16,7 +16,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
 /**
  * Fitting a destroyed track with SBW's own Track item, or a destroyed rotor/propeller with SBW's Large Propeller (main
- * rotors, lift fans) or Propeller (tail rotors, small propellers), or a destroyed wheel with SBW's Wheel, or a destroyed engine with SBW's Large Motor (normal engines) or Motor
+ * rotors, lift fans, big propellers like the Kirov's) or Propeller (tail rotors, small propellers), or a destroyed wheel with SBW's Wheel, or a destroyed engine with SBW's Large Motor (normal engines) or Motor
  * (small engines, see {@link com.warfareadditions.core.definition.PartDefinition#isSmallEngine}): hold right-click on the vehicle (standing next to it)
  * for 5 seconds while looking at the destroyed part. The interaction is taken over on both sides, so the player never
  * mounts the vehicle while doing it.
@@ -43,9 +43,9 @@ public final class TrackFittingHandler {
         if (stack.isEmpty()) return null;
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (SBW_TRACK.equals(id)) return d -> d.type().isTrack();
-        if (SBW_LARGE_PROPELLER.equals(id)) return d -> d.type() == PartType.MAIN_ROTOR || d.type() == PartType.LIFT_FAN;
+        if (SBW_LARGE_PROPELLER.equals(id)) return d -> d.type() == PartType.MAIN_ROTOR || d.type() == PartType.LIFT_FAN || d.isLargePropeller();
         if (SBW_WHEEL.equals(id)) return d -> d.type() == PartType.WHEEL;
-        if (SBW_PROPELLER.equals(id)) return d -> d.type() == PartType.TAIL_ROTOR || d.type() == PartType.PROPELLER;
+        if (SBW_PROPELLER.equals(id)) return d -> d.type() == PartType.TAIL_ROTOR || d.type() == PartType.PROPELLER && !d.isLargePropeller();
         if (SBW_LARGE_MOTOR.equals(id)) return d -> d.type() == PartType.ENGINE && !d.isSmallEngine();
         if (SBW_MOTOR.equals(id)) return com.warfareadditions.core.definition.PartDefinition::isSmallEngine;
         return null;
