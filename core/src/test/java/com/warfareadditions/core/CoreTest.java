@@ -553,16 +553,14 @@ class CoreTest {
         parts.setHealth(prop, 0);
         var buffer = new com.warfareadditions.core.effect.EmissionBuffer(4096);
         var random = new java.util.SplittableRandom(1);
-        int mainEffects = 0;
         for (int tick = 0; tick < 200; tick++) {
             com.warfareadditions.core.effect.EffectPlanner.plan(parts, 1, 4096, false, 0, random, buffer);
             for (int k = 0; k < buffer.size(); k++) {
                 assertNotEquals(tail, buffer.part(k), "a broken tail rotor neither smokes nor burns");
                 assertNotEquals(prop, buffer.part(k), "a boat propeller neither smokes nor burns");
-                if (buffer.part(k) == main) mainEffects++;
+                assertNotEquals(main, buffer.part(k), "a broken main rotor neither smokes nor burns");
             }
         }
-        assertTrue(mainEffects > 0, "the main rotor still smokes and burns");
     }
 
     @Test
