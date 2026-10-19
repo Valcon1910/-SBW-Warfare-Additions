@@ -137,8 +137,15 @@ public final class BedrockBoneHider {
             throws ReflectiveOperationException {
         for (Map.Entry<String, Integer> e : state.indices.entrySet()) {
             float off = WheelSuspension.offset(vehicle, e.getKey(), partialTicks);
+            Object bone = null;
+            if (off == 0f && (e.getKey().startsWith("trackMov") || e.getKey().startsWith("wheel"))) {
+                // Tracks bend over their sprung road wheels
+                bone = getBone.invoke(instance, e.getValue());
+                if (bone == null) continue;
+                off = TrackBend.offset(vehicle, e.getKey(), partialTicks, posY.getFloat(bone), posZ.getFloat(bone));
+            }
             if (off == 0f) continue;
-            Object bone = getBone.invoke(instance, e.getValue());
+            if (bone == null) bone = getBone.invoke(instance, e.getValue());
             if (bone == null) continue;
             if (state.sprungCount + 3 > state.sprung.length) state.sprung = java.util.Arrays.copyOf(state.sprung, state.sprung.length * 2);
             float before = posY.getFloat(bone), after = before + off * 16f;

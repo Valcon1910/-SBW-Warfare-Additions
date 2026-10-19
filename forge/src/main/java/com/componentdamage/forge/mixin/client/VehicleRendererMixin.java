@@ -8,6 +8,7 @@ import com.componentdamage.forge.client.BoneHider;
 import com.componentdamage.forge.client.EngineFans;
 import com.componentdamage.forge.client.TurretFlightRender;
 import com.componentdamage.forge.client.WheelPoseRender;
+import com.componentdamage.forge.client.TrackBend;
 import com.componentdamage.forge.client.WheelSuspension;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -59,6 +60,9 @@ public abstract class VehicleRendererMixin {
         }
         // Suspension: intact wheels slide up or down to meet the ground
         float spring = WheelSuspension.offset(vehicle, bone.getName(), partialTick);
+        // Tracks bend over their sprung road wheels
+        if (spring == 0f) spring = TrackBend.offset(vehicle, bone.getName(), partialTick,
+                bone.getPivotY() + bone.getPosY(), bone.getPivotZ() + bone.getPosZ());
         if (spring != 0f) {
             poseStack.pushPose();
             poseStack.translate(0f, spring, 0f);
