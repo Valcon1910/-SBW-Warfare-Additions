@@ -87,6 +87,21 @@ public abstract class VehicleEntityMixin implements PartHolder {
     }
 
     // ---------------------------------------------------------------------------------------------------------------
+    // Broken-wheel pose: SBW builds hitboxes, turret, seats and shoot positions from these two transforms. SBW's own
+    // terrain tilt resets the hull rotation every tick, so the drop and lean go on top of its result here instead.
+    // ---------------------------------------------------------------------------------------------------------------
+
+    @Inject(method = "getVehicleYOffsetTransform(F)Lorg/joml/Matrix4d;", at = @At("RETURN"), require = 0)
+    private void wa$wheelPoseTransform(float partialTick, CallbackInfoReturnable<org.joml.Matrix4d> cir) {
+        if (MovementHandler.hasWheelPose(wa$self())) MovementHandler.wheelPose(wa$self(), partialTick, cir.getReturnValue());
+    }
+
+    @Inject(method = "getClientVehicleTransform(F)Lorg/joml/Matrix4d;", at = @At("RETURN"), require = 0)
+    private void wa$wheelPoseClientTransform(float partialTick, CallbackInfoReturnable<org.joml.Matrix4d> cir) {
+        if (MovementHandler.hasWheelPose(wa$self())) MovementHandler.wheelPose(wa$self(), partialTick, cir.getReturnValue());
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
     // Damage: VehicleEntity.onHurt(float, Entity, boolean). SBW's hurt() calls it with send = true after its own
     // damage modifiers and after storing lastDamageSource; it subtracts the hull health.
     // ---------------------------------------------------------------------------------------------------------------

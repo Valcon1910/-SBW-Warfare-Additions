@@ -121,6 +121,45 @@ public final class MovementHandler {
         }
     }
 
+    private static void easeWheelPose(PartRuntime rt, float roll, float pitch, float sink) {
+        rt.prevWheelRoll = rt.wheelRoll;
+        rt.prevWheelPitch = rt.wheelPitch;
+        rt.prevWheelSink = rt.wheelSink;
+        rt.wheelRoll += Mth.clamp(roll - rt.wheelRoll, -1f, 1f);
+        rt.wheelPitch += Mth.clamp(pitch - rt.wheelPitch, -1f, 1f);
+        rt.wheelSink += Mth.clamp(sink - rt.wheelSink, -0.05f, 0.05f);
+    }
+
+    /** Whether broken wheels currently move the hull (cheap check for the transform and render hooks). */
+    public static boolean hasWheelPose(VehicleEntity vehicle) {
+        PartRuntime rt = PartManager.runtime(vehicle);
+        return rt.wheelSink != 0f || rt.prevWheelSink != 0f || rt.wheelRoll != 0f || rt.prevWheelRoll != 0f
+                || rt.wheelPitch != 0f || rt.prevWheelPitch != 0f;
+    }
+
+    /**
+     * Applies the broken-wheel pose in the hull's own frame, after SBW's position, yaw, pitch and roll: drop, then
+     * pitch and lean about the hull origin (ground level, centre). Used for the vehicle transform (hitboxes, turret,
+     * seats); {@code WheelPoseRender} does the same to the model, so they stay together.
+     */
+    public static void wheelPose(VehicleEntity vehicle, float partialTick, org.joml.Matrix4d mat) {
+        float[] p = wheelPose(vehicle, partialTick);
+        // These transforms sit at SBW's rotation pivot, getRotateOffsetHeight() above the hull origin: rotate
+        // about the origin (ground level) like the model does
+        double h = vehicle.getRotateOffsetHeight();
+        mat.translate(0, -p[0] - h, 0);
+        mat.rotateX(Math.toRadians(p[1]));
+        mat.rotateZ(Math.toRadians(p[2]));
+        mat.translate(0, h, 0);
+    }
+
+    /** The broken-wheel pose at {@code partialTick}: {sink (blocks), pitch (degrees), roll (degrees)}. */
+    public static float[] wheelPose(VehicleEntity vehicle, float partialTick) {
+        PartRuntime rt = PartManager.runtime(vehicle);
+        return new float[] {Mth.lerp(partialTick, rt.prevWheelSink, rt.wheelSink),
+                Mth.lerp(partialTick, rt.prevWheelPitch, rt.wheelPitch), Mth.lerp(partialTick, rt.prevWheelRoll, rt.wheelRoll)};
+    }
+
     public static void beforeTravel(VehicleEntity vehicle) {
         BoatSinkHandler.beforeTravel(vehicle);
         PartRuntime rt = PartManager.runtime(vehicle);
@@ -153,16 +192,14 @@ public final class MovementHandler {
         if (m == null || !m.anyEffect()) {
             PartRuntime idle = PartManager.runtime(vehicle);
             idle.deadPower = Float.NaN;
-            if (idle.wheelRoll != 0f) {
-                // Wheels repaired: ease the lean back out
-                float base = vehicle.getRoll() - idle.wheelRoll;
-                idle.wheelRoll -= Mth.clamp(idle.wheelRoll, -0.5f, 0.5f);
-                vehicle.setZRot(base + idle.wheelRoll);
-            }
+            // Wheels repaired: ease the pose back out
+            easeWheelPose(idle, 0f, 0f, 0f);
             return;
         }
         PartRuntime rt = PartManager.runtime(vehicle);
         boolean ground = m.hasTracks || m.hasWheels;
+        // Broken wheels: the hull drops and leans toward the corners that lost them (see wheelPose)
+        easeWheelPose(rt, m.wheelRoll, m.wheelPitch, m.wheelSink);
         float power = vehicle.getPower();
 
         // --- propulsion
@@ -198,14 +235,6 @@ public final class MovementHandler {
                     double forward = vehicle.getDeltaMovement().dot(vehicle.getViewVector(1f));
                     vehicle.setYRot(vehicle.getYRot() + m.yawPull * (float) forward);
                 }
-            }
-            // Broken wheels: lean toward the broken side. Only our own offset is eased, on top of whatever roll SBW
-            // gives the hull, so it neither stacks up nor fights SBW's terrain tilt.
-            float target = vehicle.onGround() ? m.wheelRoll : 0f;
-            if (target != 0f || rt.wheelRoll != 0f) {
-                float base = vehicle.getRoll() - rt.wheelRoll;
-                rt.wheelRoll += Mth.clamp(target - rt.wheelRoll, -0.5f, 0.5f);
-                vehicle.setZRot(base + rt.wheelRoll);
             }
         }
 

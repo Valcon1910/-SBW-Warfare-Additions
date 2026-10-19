@@ -16,8 +16,8 @@ public final class ModifierCalculator {
     private static final float[] PROPELLER = {1f, 0.75f, 0.5f, 0f};
     private static final float[] TRACK = {1f, 0.8f, 0.6f, 0f};
     private static final float[] WHEEL = {1f, 0.85f, 0.7f, 0.35f};
-    /** Lean (degrees) of a wheeled vehicle with every wheel on one side broken. */
-    private static final float WHEEL_MAX_ROLL = 8f;
+    /** Largest lean or pitch (degrees) broken wheels can give the hull. */
+    private static final float WHEEL_MAX_TILT = 15f;
     /** Extra speed and steering lost with every wheel gone (scaled by the share of wheels missing). */
     private static final float MISSING_WHEEL_SPEED = 0.6f;
     private static final float MISSING_WHEEL_STEERING = 0.8f;
@@ -60,6 +60,9 @@ public final class ModifierCalculator {
         boolean anyTrackLeft = false, anyTrackRight = false;
 
         float wheelLeftSum = 0f, wheelRightSum = 0f;
+        // Ground contact of every wheel: x, z and how far the hull drops there (its radius when destroyed, else 0)
+        double[] wheelX = new double[parts.size()], wheelZ = new double[parts.size()], wheelDrop = new double[parts.size()];
+        int wheelCount = 0;
         int wheelsLeft = 0, wheelsRight = 0, deadLeft = 0, deadRight = 0;
 
         float controlSum = 0f;
@@ -103,6 +106,9 @@ public final class ModifierCalculator {
                     trackRight = Math.min(trackRight, TRACK[s]);
                 }
                 case WHEEL -> {
+                    wheelX[wheelCount] = def.center()[0];
+                    wheelZ[wheelCount] = def.center()[2];
+                    wheelDrop[wheelCount++] = st == PartState.DESTROYED ? def.size()[1] * 0.5 : 0.0;
                     PartSide side = def.effectiveSide();
                     if (side == PartSide.RIGHT) {
                         wheelRightSum += WHEEL[s];
@@ -249,10 +255,7 @@ public final class ModifierCalculator {
             float r = wheelsRight > 0 ? wheelRightSum / wheelsRight : 1f;
             out.tractionLeft = Math.min(out.tractionLeft, l);
             out.tractionRight = Math.min(out.tractionRight, r);
-            // Broken wheels on one side drop that side: the hull leans toward the side with more of them gone
-            float deadL = wheelsLeft > 0 ? deadLeft / (float) wheelsLeft : 0f;
-            float deadR = wheelsRight > 0 ? deadRight / (float) wheelsRight : 0f;
-            out.wheelRoll = (deadR - deadL) * WHEEL_MAX_ROLL;
+            fitWheelPose(wheelX, wheelZ, wheelDrop, wheelCount, out);
             if (leftAllDead || rightAllDead) {
                 out.immobilized = true;
             } else {
@@ -278,5 +281,51 @@ public final class ModifierCalculator {
     public static boolean sputterTick(long gameTime, int seed) {
         long phase = Math.floorMod(gameTime + (long) seed * 7919L, 40L);
         return phase < 3;
+    }
+
+    /**
+     * Broken wheels drop the hull at their corner by their radius. Fits a plane through the drop at every wheel
+     * (least squares) and turns it into the hull's sink at the wheel centroid plus a roll (x slope) and pitch
+     * (z slope). Two broken wheels on one side lean the hull that way; every wheel gone sets it down level.
+     */
+    static void fitWheelPose(double[] x, double[] z, double[] drop, int n, Modifiers out) {
+        double mx = 0, mz = 0, md = 0;
+        for (int i = 0; i < n; i++) {
+            mx += x[i];
+            mz += z[i];
+            md += drop[i];
+        }
+        mx /= n;
+        mz /= n;
+        md /= n;
+        if (md <= 0) return;
+        double sxx = 0, szz = 0, sxz = 0, sxd = 0, szd = 0;
+        for (int i = 0; i < n; i++) {
+            double dx = x[i] - mx, dz = z[i] - mz, dd = drop[i] - md;
+            sxx += dx * dx;
+            szz += dz * dz;
+            sxz += dx * dz;
+            sxd += dx * dd;
+            szd += dz * dd;
+        }
+        double slopeX = 0, slopeZ = 0;
+        double det = sxx * szz - sxz * sxz;
+        if (det > 1e-6) {
+            slopeX = (sxd * szz - szd * sxz) / det;
+            slopeZ = (szd * sxx - sxd * sxz) / det;
+        } else if (sxx > 1e-6) {
+            slopeX = sxd / sxx; // wheels on one axle: lean only
+        } else if (szz > 1e-6) {
+            slopeZ = szd / szz;
+        }
+        out.wheelSink = (float) md;
+        // Hull-local rotations: about Z, y' = x sin(a), so dropping the +x side needs a = atan(-slopeX); about X,
+        // y' = -z sin(a), so a = atan(slopeZ)
+        out.wheelRoll = clampTilt((float) Math.toDegrees(Math.atan(-slopeX)));
+        out.wheelPitch = clampTilt((float) Math.toDegrees(Math.atan(slopeZ)));
+    }
+
+    private static float clampTilt(float deg) {
+        return Math.max(-WHEEL_MAX_TILT, Math.min(WHEEL_MAX_TILT, deg));
     }
 }
