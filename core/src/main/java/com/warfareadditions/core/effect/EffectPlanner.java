@@ -70,13 +70,20 @@ public final class EffectPlanner {
                         }
                         break;
                     }
+                    // A broken tail rotor just stops (the main rotor keeps its smoke and fire), and parts whose
+                    // effects turn smoke or fire off (e.g. boat propellers) don't get them when destroyed either
+                    if (type == PartType.TAIL_ROTOR) break;
                     // Every other destroyed part (but the turret ring) burns like an SBW vehicle that is about to die: large and campfire
                     // smoke plus SBW's fire clouds (no fire under water)
-                    emit(out, budget, random, EffectKind.SMOKE_HEAVY, i, 0.6 * s, 1);
-                    emit(out, budget, random, EffectKind.SMOKE_COLUMN, i, 0.35 * s, 1);
+                    if (!Boolean.FALSE.equals(def.effects().smoke())) {
+                        emit(out, budget, random, EffectKind.SMOKE_HEAVY, i, 0.6 * s, 1);
+                        emit(out, budget, random, EffectKind.SMOKE_COLUMN, i, 0.35 * s, 1);
+                    }
                     // A destroyed turret ring throws its turret off (see TurretFlight): the ring smokes, it doesn't burn.
                     // A one-piece turret that stays on (falls_off false) burns where it is
-                    if (!inWater && (type != PartType.TURRET_RING || !def.fallsOff())) emit(out, budget, random, EffectKind.WRECK_FIRE, i, 0.5 * s, 1);
+                    if (!inWater && (type != PartType.TURRET_RING || !def.fallsOff()) && !Boolean.FALSE.equals(def.effects().fire())) {
+                        emit(out, budget, random, EffectKind.WRECK_FIRE, i, 0.5 * s, 1);
+                    }
                 }
             }
         }

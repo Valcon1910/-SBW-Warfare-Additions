@@ -46,7 +46,7 @@ public final class BalloonHandler {
         vehicle.setDeltaRot(0f);
         Vec3 dm = vehicle.getDeltaMovement();
         boolean rising = state == BalloonSplit.State.RISING;
-        double dy = rising ? BalloonSplit.riseSpeed(dm.y) : BalloonSplit.fallSpeed(dm.y);
+        double dy = rising ? BalloonSplit.riseSpeed(t) : BalloonSplit.fallSpeed(dm.y);
         vehicle.setDeltaMovement(dm.x * 0.9, dy, dm.z * 0.9);
 
         if (level == null || t < BalloonSplit.GRACE_TICKS) return true;
