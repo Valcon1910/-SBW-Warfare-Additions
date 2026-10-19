@@ -110,6 +110,11 @@
   "part.sbw_warfare_additions.id.missile_rack": "Missile Rack",
   "part.sbw_warfare_additions.id.aa_missile_rack": "AA Missile Rack",
   "part.sbw_warfare_additions.id.machine_gun": "Machine Gun",
+  "part.sbw_warfare_additions.id.gun_left": "Left Gun",
+  "part.sbw_warfare_additions.id.gun_right": "Right Gun",
+  "part.sbw_warfare_additions.id.bomb": "Bomb",
+  "part.sbw_warfare_additions.id.propeller_left": "Left Propeller",
+  "part.sbw_warfare_additions.id.propeller_right": "Right Propeller",
 
   "sbw_warfare_additions.configuration.title": "[SBW] Warfare Additions",
   "sbw_warfare_additions.configuration.parts": "Part types",

@@ -84,6 +84,42 @@
         1.0
       ],
       "max_health": 30
+    },
+    {
+      "id": "gun_left",
+      "type": "MAIN_GUN",
+      "center": [
+        0.863,
+        0.465,
+        0.0
+      ],
+      "size": [
+        0.35,
+        0.35,
+        1.2
+      ],
+      "max_health": 30,
+      "weapons": [
+        "Cannon#1"
+      ]
+    },
+    {
+      "id": "gun_right",
+      "type": "MAIN_GUN",
+      "center": [
+        -0.863,
+        0.465,
+        0.0
+      ],
+      "size": [
+        0.35,
+        0.35,
+        1.2
+      ],
+      "max_health": 30,
+      "weapons": [
+        "Cannon#0"
+      ]
     }
   ]
 }
