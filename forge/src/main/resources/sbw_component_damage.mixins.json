@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.componentdamage.forge.mixin",
+  "plugin": "com.componentdamage.forge.mixin.WAMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "VehicleEntityMixin",
+    "VehicleShootFinalMixin",
+    "VehicleShoot0892Mixin",
+    "RepairToolItemMixin"
+  ],
+  "client": [
+    "client.VehicleRendererMixin",
+    "client.GeoVehicleRendererMixin",
+    "client.PrismTankRendererMixin",
+    "client.CrossHairOverlayMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

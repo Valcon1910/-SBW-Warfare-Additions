@@ -1,0 +1,69 @@
+package com.componentdamage.neoforge;
+
+import com.mojang.logging.LogUtils;
+import com.componentdamage.core.WAConstants;
+import com.componentdamage.core.config.WAClientConfig;
+import com.componentdamage.core.config.WAConfig;
+import com.componentdamage.neoforge.client.WAClient;
+import com.componentdamage.neoforge.config.ClientConfig;
+import com.componentdamage.neoforge.config.ServerConfig;
+import com.componentdamage.neoforge.network.WANetwork;
+import com.componentdamage.neoforge.registry.WARegistry;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+
+@Mod(WAConstants.MOD_ID)
+public class ComponentDamageNeoForge {
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public ComponentDamageNeoForge(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+
+        WARegistry.register(modBus);
+        modBus.addListener(WANetwork::register);
+        modBus.addListener(ComponentDamageNeoForge::onConfigLoad);
+        modBus.addListener(ComponentDamageNeoForge::onConfigReload);
+        modBus.addListener(ComponentDamageNeoForge::onConfigUnload);
+        modBus.addListener(ComponentDamageNeoForge::commonSetup);
+
+        CommonEvents.register(NeoForge.EVENT_BUS);
+
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            WAClient.init(modBus);
+        }
+    }
+
+    private static void commonSetup(FMLCommonSetupEvent event) {
+        CompatCheck.run();
+    }
+
+    private static void onConfigLoad(ModConfigEvent.Loading event) {
+        install(event.getConfig(), true);
+    }
+
+    private static void onConfigReload(ModConfigEvent.Reloading event) {
+        install(event.getConfig(), true);
+    }
+
+    private static void onConfigUnload(ModConfigEvent.Unloading event) {
+        install(event.getConfig(), false);
+    }
+
+    /** Config values can only be read while loaded; fall back to the built-in defaults otherwise. */
+    private static void install(ModConfig config, boolean loaded) {
+        if (config.getSpec() == ServerConfig.SPEC) {
+            WAConfig.install(loaded ? ServerConfig.INSTANCE : WAConfig.Defaults.INSTANCE);
+        } else if (config.getSpec() == ClientConfig.SPEC) {
+            WAClientConfig.install(loaded ? ClientConfig.INSTANCE : WAClientConfig.Defaults.INSTANCE);
+        }
+    }
+}

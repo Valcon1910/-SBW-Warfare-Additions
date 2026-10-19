@@ -1,6 +1,6 @@
 # SETUP — IntelliJ IDEA on macOS (Apple Silicon)
 
-This guide takes a fresh Mac (M1/M2/M3) from nothing to running both loaders of **[SBW] Warfare Additions** in IntelliJ
+This guide takes a fresh Mac (M1/M2/M3) from nothing to running both loaders of **[SBW] Component Damage** in IntelliJ
 IDEA with Superb Warfare loaded, and to building the two release jars.
 
 The repository has three Gradle modules:
@@ -66,9 +66,6 @@ cd -- -SBW-Warfare-Additions
 
 (The `--` is needed because the folder name starts with a dash.)
 
-Until the work is merged into the default branch, it lives on the branch `claude/sbw-warfare-additions-damage-r1ny4d`.
-To switch to it, run `git checkout claude/sbw-warfare-additions-damage-r1ny4d`, or use the branch widget at the bottom
-right of IntelliJ → *origin/claude/… → Checkout*.
 
 ---
 
@@ -140,10 +137,10 @@ server at a time, because both use port 25565.
 ## 5. Running the game and a quick test
 
 1. Choose **NeoForge Client (1.21.1)** or **Forge Client (1.20.1)** and click ▶ (Run). In *Mods* you should see
-   *Superb Warfare* and *[SBW] Warfare Additions*.
+   *Superb Warfare* and *[SBW] Component Damage*.
 2. Create a **Creative** world with cheats on. A *Superflat* world is easiest, because a tank sitting in water has its
    engine fire put out at once.
-3. Bind the debug key: *Options → Controls → Key Binds → [SBW] Warfare Additions → Toggle part hitbox debug view*
+3. Bind the debug key: *Options → Controls → Key Binds → [SBW] Component Damage → Toggle part hitbox debug view*
    (unbound by default), for example to `F7`.
 
 Checklist:
@@ -151,26 +148,26 @@ Checklist:
 - [ ] **Spawn a tank:** `/summon superbwarfare:m_1a_2 ~ ~ ~8`, or place it from the Superb Warfare creative tab.
 - [ ] **Debug view:** press your key. Coloured boxes appear on the tracks, engine (rear), turret ring and gun; they are
   green while healthy.
-- [ ] **Parts list:** look at the tank and run `/warfareadditions parts`. Every part is listed at full health.
+- [ ] **Parts list:** look at the tank and run `/componentdamage parts`. Every part is listed at full health.
 - [ ] **Shoot a track:** take the *RPG-7* (and rockets) from the Superb Warfare tab and shoot the tank's track from the
-  side. Sparks fly, and `/warfareadditions parts` shows that only that track lost health. The hull also took normal SBW
+  side. Sparks fly, and `/componentdamage parts` shows that only that track lost health. The hull also took normal SBW
   damage. A second hit destroys the track: debris appears, the track disappears from the model, and its box turns
   black.
 - [ ] **Drive it:** get in (right-click) and drive with **W**. The HUD at the top right lists the parts. With one track
-  gone the tank crawls and veers; after `/warfareadditions damage @e[type=superbwarfare:m_1a_2,limit=1,sort=nearest]
+  gone the tank crawls and veers; after `/componentdamage damage @e[type=superbwarfare:m_1a_2,limit=1,sort=nearest]
   track_right 999` it can't move or pivot at all.
-- [ ] **Engine:** `/warfareadditions damage @e[type=superbwarfare:m_1a_2,limit=1,sort=nearest] engine 999`. The engine
+- [ ] **Engine:** `/componentdamage damage @e[type=superbwarfare:m_1a_2,limit=1,sort=nearest] engine 999`. The engine
   burns (fire, smoke) and the tank coasts to a stop.
 - [ ] **Turret and gun:** destroy `turret_ring`; the turret no longer turns. Destroy `main_gun`; the cannon can't fire,
   and the coaxial machine gun (switch weapons) still works.
 - [ ] **Helicopter:** `/summon superbwarfare:ah_6 ~ ~ ~8`, fly up, then (from chat, as the pilot)
-  `/warfareadditions damage @e[type=superbwarfare:ah_6,limit=1,sort=nearest] tail_rotor 999`. It starts spinning.
+  `/componentdamage damage @e[type=superbwarfare:ah_6,limit=1,sort=nearest] tail_rotor 999`. It starts spinning.
   Destroy `main_rotor` and it comes down.
-- [ ] **Repair:** `/give @s sbw_warfare_additions:field_repair_kit`, then hold right-click on the tank for 3 s; or use
-  SBW's Repair Tool; or run `/warfareadditions repair`. Fire and effects stop and the track comes back.
+- [ ] **Repair:** `/give @s sbw_component_damage:field_repair_kit`, then hold right-click on the tank for 3 s; or use
+  SBW's Repair Tool; or run `/componentdamage repair`. Fire and effects stop and the track comes back.
 - [ ] **Persistence:** damage a part, save and quit, and reload the world. The damage is still there.
-- [ ] **Dump:** `/warfareadditions dump` while looking at any vehicle writes a starter definition to
-  `run/sbw_warfare_additions/dumps/`.
+- [ ] **Dump:** `/componentdamage dump` while looking at any vehicle writes a starter definition to
+  `run/sbw_component_damage/dumps/`.
 
 ---
 
@@ -182,15 +179,15 @@ From Terminal in the project folder:
 ./gradlew build
 ```
 
-or in IntelliJ: *Gradle tool window → sbw-warfare-additions → Tasks → build → build*. To build only one loader, run
+or in IntelliJ: *Gradle tool window → sbw-component-damage → Tasks → build → build*. To build only one loader, run
 `./gradlew :forge:build` or `./gradlew :neoforge:build` (*forge / neoforge → Tasks → build → build*).
 
 The jars end up at:
 
 | Loader | Jar |
 |---|---|
-| Forge 1.20.1 | `forge/build/libs/sbw_warfare_additions-forge-1.20.1-1.0.0.jar` |
-| NeoForge 1.21.1 | `neoforge/build/libs/sbw_warfare_additions-neoforge-1.21.1-1.0.0.jar` |
+| Forge 1.20.1 | `forge/build/libs/sbw_component_damage-forge-1.20.1-1.0.0.jar` |
+| NeoForge 1.21.1 | `neoforge/build/libs/sbw_component_damage-neoforge-1.21.1-1.0.0.jar` |
 
 The version comes from `mod_version` in `gradle.properties`. The Forge jar is already reobfuscated to SRG names by
 the build (`reobfJar`), so it is the one to ship. To install, put the jar into the `mods` folder next to Superb
@@ -220,8 +217,8 @@ and not part of the jar.
   *Build → Recompile* ⇧⌘F9). Plain method-body changes hot-swap. New methods or fields, and anything in a mixin or a
   config spec, need a restart.
 - **Part JSON without restarting:** the fastest loop is a world datapack. Copy a file from
-  `core/src/main/resources/data/sbw_warfare_additions/vehicle_parts/superbwarfare/` (or a `/warfareadditions dump`)
-  into `run/saves/<world>/datapacks/wa_dev/data/sbw_warfare_additions/vehicle_parts/superbwarfare/` and add a
+  `core/src/main/resources/data/sbw_component_damage/vehicle_parts/superbwarfare/` (or a `/componentdamage dump`)
+  into `run/saves/<world>/datapacks/wa_dev/data/sbw_component_damage/vehicle_parts/superbwarfare/` and add a
   `run/saves/<world>/datapacks/wa_dev/pack.mcmeta`:
 
   ```json
@@ -230,7 +227,7 @@ and not part of the jar.
 
   (`pack_format` 48 for 1.21.1, 15 for 1.20.1.) Edit the JSON, run **`/reload`** in-game, and with the debug view on the
   boxes move at once. Live vehicles are rebound, and existing damage is kept per part id. Problems with a file are
-  logged as `[[SBW] Warfare Additions] ...` warnings in `run/logs/latest.log`. To change the shipped defaults, edit the
+  logged as `[[SBW] Component Damage] ...` warnings in `run/logs/latest.log`. To change the shipped defaults, edit the
   file under `core/src/main/resources/...` and restart the run.
 - **Logs:** `run/logs/latest.log` and `run/logs/debug.log` in the loader's run folder; crash reports go to
   `run/crash-reports/`.
@@ -247,11 +244,11 @@ and not part of the jar.
 | `Could not GET … 429 Too Many Requests` from Maven Central | Temporary rate limit. The build already tries a Maven Central mirror first; wait a minute and sync again |
 | Game says `Mod superbwarfare requires kotlinforforge` or another missing SBW dependency | Reload Gradle so the run configurations get the current runtime classpath. If you edited `gradle.properties`, check that the Modrinth version ids are unchanged |
 | Run configurations missing from the dropdown | Reload Gradle; they are written during sync. Check that the sync finished without errors and that *Build and run using* is set to **Gradle** |
-| `Mixin apply failed` / `InvalidInjectionException` naming `sbw_warfare_additions.mixins.json` | The SBW version doesn't match what the mixins expect. Use SBW 0.8.9-final or 0.8.9.2. Methods that exist in only one SBW version are filtered out automatically, so this only happens on an unsupported SBW version |
+| `Mixin apply failed` / `InvalidInjectionException` naming `sbw_component_damage.mixins.json` | The SBW version doesn't match what the mixins expect. Use SBW 0.8.9-final or 0.8.9.2. Methods that exist in only one SBW version are filtered out automatically, so this only happens on an unsupported SBW version |
 | `refmap` warnings | This mod has no refmap and doesn't need one: every mixin uses `remap = false` and only targets SBW methods. `Remapping refMap …` lines for other mods are normal |
 | Dedicated server log: `Attempted to load class net/minecraft/client/multiplayer/ClientLevel for invalid dist DEDICATED_SERVER` / `mixins.superbwarfare.json:ClientLevelMixin` | Comes from Superb Warfare's own mixin config, not this mod. Harmless |
 | Many `WARNING:` lines at launch: `sun.misc.Unsafe`, `A restricted method in java.lang.System has been called`, `--enable-native-access`, `Final field … mutated reflectively`, `[LWJGL] Unsupported JNI version detected` | The game is running on a JDK newer than 21 (the log line `JVM identified as …` shows which). Minecraft 1.21.1 and its libraries are built for Java 21; newer JDKs warn about them and may break them in future releases. Set *File → Project Structure… → Project → SDK* to **21** and check *Edit Configurations… → (run) → JRE* is 21, then reload Gradle. The Gradle tasks (`./gradlew :neoforge:runClient`) already use Java 21 through the toolchain. Don't add `--enable-final-field-mutation` or similar flags to the VM options: Java 21 doesn't know them and won't start |
-| `Configuration file … sbw_warfare_additions-client.toml is not correct. Correcting` (or `-server.toml`) | NeoForge adds new options to a config file written by an older version of the mod, and fills in values that are missing or out of range. It keeps your other values and only appears on the first launch after an update |
+| `Configuration file … sbw_component_damage-client.toml is not correct. Correcting` (or `-server.toml`) | NeoForge adds new options to a config file written by an older version of the mod, and fills in values that are missing or out of range. It keeps your other values and only appears on the first launch after an update |
 | Server exits right away | Accept the EULA in `run/eula.txt` (section 4) |
 | Client crashes or black window right after start on M1 | You are running an **x64 JDK**. Check *Edit Configurations… → (run) → JRE*, the Gradle JVM and `/usr/libexec/java_home -V`; all must be **aarch64**. Remove x64 JDKs from Project Structure if in doubt |
 | `GLFW error 65543` / `Failed to locate library: liblwjgl.dylib` | Same cause (x64 JDK) or a corrupted download: switch to an aarch64 JDK and delete `~/.gradle/caches/` entries for `lwjgl` (or run `./gradlew --refresh-dependencies`) |
@@ -269,8 +266,8 @@ and not part of the jar.
 2. If `build.gradle`, `settings.gradle` or `gradle.properties` changed, IntelliJ shows the elephant **Sync Gradle
    Changes** icon; click it, or use *Gradle → Reload All Gradle Projects*. The run configurations are regenerated.
 3. Rebuild with `./gradlew clean build`. The new jars are in the same `build/libs` folders as in section 6.
-4. If a release changed config defaults, delete `run/config/sbw_warfare_additions-client.toml` and
-   `run/saves/<world>/serverconfig/sbw_warfare_additions-server.toml` (or `run/world/serverconfig/…` for the dedicated
+4. If a release changed config defaults, delete `run/config/sbw_component_damage-client.toml` and
+   `run/saves/<world>/serverconfig/sbw_component_damage-server.toml` (or `run/world/serverconfig/…` for the dedicated
    server) to get the new defaults. Otherwise your existing values are kept.
 5. If anything acts strangely after an update: `./gradlew --stop`, then *File → Invalidate Caches… → Invalidate and
    Restart*, then reload Gradle.

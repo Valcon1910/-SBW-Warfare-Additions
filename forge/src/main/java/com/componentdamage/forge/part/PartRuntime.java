@@ -1,0 +1,93 @@
+package com.componentdamage.forge.part;
+
+import com.componentdamage.core.damage.Modifiers;
+import com.componentdamage.core.part.VehicleParts;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Everything this mod keeps per vehicle instance. One object per vehicle, created lazily by the mixin.
+ */
+public final class PartRuntime {
+    /** Bound part state, or null if the vehicle has no definition. */
+    public VehicleParts parts;
+    /** Definition registry generation {@link #parts} was bound against (-1 = never). */
+    public int generation = -1;
+
+    public final Modifiers modifiers = new Modifiers();
+    public long modifiersTime = Long.MIN_VALUE;
+
+    /** Snapshot taken at travel() HEAD. */
+    public float preXRot, preYRot, preRoll;
+    /** Throttle envelope after propulsion died (spin-down / coast), NaN while propulsion works. */
+    public float deadPower = Float.NaN;
+    /** Set when we killed the vehicle ourselves (every lift fan gone): health no longer follows the parts. */
+    public boolean forcedDeath;
+
+    /** Airship crash sequence: ticks since it began (-1 = none), crash tick of the impact (-1 = still falling). */
+    public int crashTick = -1, impactTick = -1;
+    /** The crash sequence removed the wreck (no extra death puff). */
+    public boolean crashRemoved;
+    /** Ticks an airship with a lost lift fan has been diving (0 while climbing or landed). */
+    public int fanDiveTicks;
+    /** Server: position on the previous tick and descent speed (blocks/tick) of a lost-fan airship, for the impact check. */
+    public net.minecraft.world.phys.Vec3 fanLastPos;
+    public double fanFallSpeed;
+
+    /** Re-entrancy guard for onHurt when we re-invoke it with an adjusted hull amount. */
+    public boolean reentrant;
+
+    /** Submerged depth of this boat while healthy (NaN = not seen yet), the reference for sinking lower when damaged. */
+    public double boatBaseDepth = Double.NaN;
+    /** Boat height and submerged depth at travel() HEAD (depth -1 = not in water). */
+    public double boatPreY = Double.NaN, boatPreDepth = -1;
+    /** A sinking boat wreck has touched the bottom or an obstacle and no longer rises. */
+    public boolean boatWreckLanded;
+    /** Water surface height a damaged boat settles under (NaN = not measured yet). */
+    public double boatSurfaceY = Double.NaN;
+
+    /** Current spin-out yaw speed (degrees/tick) of a helicopter without its tail rotor. */
+    public float tailSpin;
+    /**
+     * Hull pose from broken wheels, eased toward the target each tick: lean (degrees about Z), pitch (degrees about X)
+     * and drop (blocks). Applied on top of SBW's own pose to the vehicle transform and the model, so it neither
+     * fights SBW's terrain tilt nor moves the collision box. {@code prev*} are last tick's values for interpolation.
+     */
+    public float wheelRoll, wheelPitch, wheelSink, prevWheelRoll, prevWheelPitch, prevWheelSink;
+
+    /** Game time of the last "weapon disabled" message sent to a shooter (throttling). */
+    public long lastWeaponMessage = Long.MIN_VALUE;
+
+    /** Client: model bones hidden because their part is destroyed (empty = none). */
+    public java.util.Set<String> hiddenBones = java.util.Set.of();
+    /** Client: bone name prefixes hidden (from {@code hide_bones} entries ending in {@code *}). */
+    public String[] hiddenPrefixes = new String[0];
+
+    /** Client: a turret ring is destroyed, so the turret has flown off (see TurretFlight). */
+    public boolean turretRingDestroyed;
+    /** Client: a one-piece turret that stays on when destroyed (falls_off false) is destroyed, so it is drawn charred. */
+    public boolean turretCharred;
+    /** Client: the wreck of this vehicle's thrown-off turret, while it lies on the ground (null = none seen). */
+    public com.componentdamage.forge.entity.TurretWreckEntity turretWreck;
+    /** Client: game time the turret was thrown off, NaN if it was already gone when this vehicle was first seen. */
+    public double turretLaunch = Double.NaN;
+    /** Client: the hull was destroyed with the turret still on, so the turret popped off too. */
+    public boolean wreckTurretOff;
+    /** Client: this vehicle was seen before it became a wreck (so its turret pops off on screen). */
+    public boolean seenIntact;
+
+    /** Client: the turret is off its seat (flying, lying beside the hull, or gone). */
+    public boolean turretOff() {
+        return turretRingDestroyed || wreckTurretOff;
+    }
+
+    /** Client: game time of the last fire crackle sound. */
+    public long lastFireSound = Long.MIN_VALUE;
+
+    /** Reused buffer for SBW's built-in part slots (see BuiltinPartMirror). */
+    public final float[] builtinFractions = new float[com.componentdamage.core.part.BuiltinPartMirror.SLOTS];
+
+    /** Reused transform matrices (column-major) keyed by SBW transform name. */
+    public final Map<String, double[]> matrices = new HashMap<>(4);
+}

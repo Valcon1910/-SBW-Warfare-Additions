@@ -1,4 +1,4 @@
-# ANALYSIS — [SBW] Warfare Additions
+# ANALYSIS — [SBW] Component Damage
 
 This is the pre-implementation analysis. It covers the reference addon jar, the Superb Warfare (SBW) jars, and the design
 that follows from them. Every SBW class and member named here was checked in the official SBW sources jars (see 2.1).
@@ -256,6 +256,6 @@ silent regeneration. Vehicles **without** a definition are untouched and behave 
 | Gun barrel droop | ⚠️ **Not implemented.** Barrel pitch is rendered from `turretXRot`. Freezing it is covered by "turret jammed", but drooping would fight SBW's camera/aim code, so destroyed main guns just lock and smoke |
 | Sputter sound / camera shake | ✅ client side, sound plus a small camera shake only for occupants of the affected vehicle |
 | Repair via SBW tool | ✅ mixin into `RepairToolItem.onRayHitEntity`; the Field Repair Kit is an extra |
-| Data-driven parts, `/reload` | ✅ `data/sbw_warfare_additions/vehicle_parts/<namespace>/<path>.json`, synced to clients |
+| Data-driven parts, `/reload` | ✅ `data/sbw_component_damage/vehicle_parts/<namespace>/<path>.json`, synced to clients |
 | Default definitions for every base SBW vehicle | ✅ for all *driveable* vehicles (tanks, APCs, cars, boats, helicopters, planes). Fixed emplacements (Mk42, Mle1934, Bl132, Annihilator, Hpj11, laser/waveforce tower, TOW, Type 63) get turret ring + main gun only. Mortar, drone, wheel chair and assembling table are skipped (no meaningful parts) |
 | Data components (1.21) vs NBT | NBT via `getPersistentData()` on both versions, same format, so saves are stable |

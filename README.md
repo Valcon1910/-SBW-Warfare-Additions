@@ -1,4 +1,4 @@
-# [SBW] Warfare Additions
+# [SBW] Component Damage
 
 A component-based damage model for [Superb Warfare](https://modrinth.com/mod/superb-warfare) vehicles. Tracks, wheels,
 engines, rotors, propellers, turret rings and guns get their own hitboxes and their own health. Shooting a tank's track
@@ -6,8 +6,8 @@ breaks the track, not just the tank's health bar.
 
 | Jar | Minecraft | Loader | Java |
 |---|---|---|---|
-| `sbw_warfare_additions-forge-1.20.1-<version>.jar` | 1.20.1 | Forge 47.4.x | 17 |
-| `sbw_warfare_additions-neoforge-1.21.1-<version>.jar` | 1.21.1 | NeoForge 21.1.x | 21 |
+| `sbw_component_damage-forge-1.20.1-<version>.jar` | 1.20.1 | Forge 47.4.x | 17 |
+| `sbw_component_damage-neoforge-1.21.1-<version>.jar` | 1.21.1 | NeoForge 21.1.x | 21 |
 
 **Requires** Superb Warfare **0.8.9-final or 0.8.9.2** (declared as `[0.8.9,)`, loads after SBW), plus whatever SBW
 itself needs (Kotlin for Forge; on 0.8.9-final also Curios and GeckoLib). The mod is required on both the server and the
@@ -123,7 +123,7 @@ offset can be changed in the client config.
 
 ### Debug view
 
-The keybind **Toggle part hitbox debug view** (category *[SBW] Warfare Additions*, **unbound by default**) or the
+The keybind **Toggle part hitbox debug view** (category *[SBW] Component Damage*, **unbound by default**) or the
 client config option `debug_render` draws every part's hitbox in the world, coloured by state
 (green → yellow → orange → red, black when destroyed).
 
@@ -143,7 +143,7 @@ client config option `debug_render` draws every part's hitbox in the world, colo
   L R L    L = leather, R = redstone
   ```
 - A repaired destroyed part comes back with at least 30 % health. Its fire goes out and its effects stop.
-- Field repair of destroyed parts can be turned off (`field_repair_destroyed = false`), so only `/warfareadditions
+- Field repair of destroyed parts can be turned off (`field_repair_destroyed = false`), so only `/componentdamage
   repair` can fix them.
 
 ### Commands
@@ -153,14 +153,14 @@ or look at is used.
 
 | Command | |
 |---|---|
-| `/warfareadditions parts [<vehicle>]` | lists every part with health, state and fire |
-| `/warfareadditions damage <vehicle> <part> <amount>` | damages one part |
-| `/warfareadditions repair [<vehicle>] [<part>]` | fully repairs one part or all parts |
-| `/warfareadditions dump [<vehicle>]` | writes a starter definition for that vehicle to `<game dir>/sbw_warfare_additions/dumps/<ns>_<path>.json` (click the chat message to copy it) |
+| `/componentdamage parts [<vehicle>]` | lists every part with health, state and fire |
+| `/componentdamage damage <vehicle> <part> <amount>` | damages one part |
+| `/componentdamage repair [<vehicle>] [<part>]` | fully repairs one part or all parts |
+| `/componentdamage dump [<vehicle>]` | writes a starter definition for that vehicle to `<game dir>/sbw_component_damage/dumps/<ns>_<path>.json` (click the chat message to copy it) |
 
 ### Persistence and networking
 
-Part health and fire are saved in the vehicle's NBT (`ForgeData` / `NeoForgeData` → `sbw_warfare_additions`). They
+Part health and fire are saved in the vehicle's NBT (`ForgeData` / `NeoForgeData` → `sbw_component_damage`). They
 survive saving, restarting and chunk unload/reload. State is sent to clients only when it changes (coalesced to at most
 one packet per vehicle per tick) and when a player starts tracking the vehicle. There are no per-tick packets.
 
@@ -168,7 +168,7 @@ one packet per vehicle per tick) and when a player starts tracking the vehicle. 
 
 ## Configuration
 
-### Server: `<world>/serverconfig/sbw_warfare_additions-server.toml`
+### Server: `<world>/serverconfig/sbw_component_damage-server.toml`
 
 Synced to clients, so both sides simulate movement with the same values.
 
@@ -204,9 +204,9 @@ Synced to clients, so both sides simulate movement with the same values.
 | `airship_crash.airship_crash_dive_angle` | 40 | nose-down angle of the dive (degrees) |
 | `airship_crash.airship_crash_remove_on_impact` | true | false: leave SBW's wreck after the impact |
 
-### Client: `config/sbw_warfare_additions-client.toml`
+### Client: `config/sbw_component_damage-client.toml`
 
-On NeoForge this can also be edited in-game via *Mods → [SBW] Warfare Additions → Config*.
+On NeoForge this can also be edited in-game via *Mods → [SBW] Component Damage → Config*.
 
 | Key | Default | |
 |---|---|---|
@@ -228,10 +228,10 @@ On NeoForge this can also be edited in-game via *Mods → [SBW] Warfare Addition
 Definitions are datapack JSON files at
 
 ```
-data/sbw_warfare_additions/vehicle_parts/<vehicle namespace>/<vehicle path>.json
+data/sbw_component_damage/vehicle_parts/<vehicle namespace>/<vehicle path>.json
 ```
 
-For example, `superbwarfare:m_1a_2` uses `data/sbw_warfare_additions/vehicle_parts/superbwarfare/m_1a_2.json`. The mod
+For example, `superbwarfare:m_1a_2` uses `data/sbw_component_damage/vehicle_parts/superbwarfare/m_1a_2.json`. The mod
 ships defaults for every base SBW vehicle in `core/src/main/resources/data/...`, including the SBW 0.8.9.2 additions
 (Kirov, AC-130H, J-16, FH-77BW, Happiest Ghast, Air Sheep; on 0.8.9-final their files are skipped with a warning). A datapack (or another mod) can override
 one by providing a file at the same path, or add one for a vehicle from another addon. `/reload` re-reads them, rebinds
@@ -239,12 +239,12 @@ live vehicles and syncs the new definitions to every client. Damage already done
 
 ### Adding a vehicle
 
-1. Spawn the vehicle and run `/warfareadditions dump` while looking at it. This writes a starter file built from SBW's
+1. Spawn the vehicle and run `/componentdamage dump` while looking at it. This writes a starter file built from SBW's
    own hitboxes.
-2. Copy it into a datapack: `<world>/datapacks/<pack>/data/sbw_warfare_additions/vehicle_parts/<ns>/<path>.json`
+2. Copy it into a datapack: `<world>/datapacks/<pack>/data/sbw_component_damage/vehicle_parts/<ns>/<path>.json`
    (add a `pack.mcmeta`).
 3. `/reload`, turn on the debug view, and adjust `center` / `size` until the boxes sit on the model.
-4. `/warfareadditions damage @e[type=<id>,limit=1,sort=nearest] <part> 999` checks each part's function.
+4. `/componentdamage damage @e[type=<id>,limit=1,sort=nearest] <part> 999` checks each part's function.
 
 ### Format
 

@@ -71,10 +71,10 @@ First release, for Forge 1.20.1 (47.4.x) and NeoForge 1.21.1 (21.1.x), with Supe
   Effects are distance-culled, follow the Particles setting and have a per-vehicle particle budget.
 - Part status HUD while driving or gunning (top-right by default, configurable).
 - Debug hitbox view, toggled by an unbound-by-default keybind or the client config.
-- Commands `/warfareadditions parts | damage | repair | dump` (op level 2). `dump` writes a starter definition from
+- Commands `/componentdamage parts | damage | repair | dump` (op level 2). `dump` writes a starter definition from
   SBW's own hitboxes.
 - Repair: the SBW Repair Tool repairs parts too. New Field Repair Kit item (hold right-click, 3 s).
-- Datapack part definitions at `data/sbw_warfare_additions/vehicle_parts/<ns>/<path>.json`, reloadable with
+- Datapack part definitions at `data/sbw_component_damage/vehicle_parts/<ns>/<path>.json`, reloadable with
   `/reload`. Includes defaults for 33 base SBW vehicles.
 - Server config (synced) and client config. On NeoForge the client config can be edited in-game.
 - NBT persistence. Clients are synced on change and when they start tracking a vehicle, never every tick.

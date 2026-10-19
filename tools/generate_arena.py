@@ -1,6 +1,6 @@
 """Writes the GameTest arena structure (stone floor at y=0, air above).
 
-Usage: python3 tools/generate_arena.py neoforge/src/gametest/resources/data/sbw_warfare_additions/structure/arena.nbt 16 10 48 3955
+Usage: python3 tools/generate_arena.py neoforge/src/gametest/resources/data/sbw_component_damage/structure/arena.nbt 16 10 48 3955
 """
 import gzip, struct, sys
 

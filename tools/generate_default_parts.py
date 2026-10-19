@@ -4,7 +4,7 @@ Generates the default part definitions for the base Superb Warfare vehicles.
 
 Input: an extracted SBW 0.8.9-final sources/jar directory (NOT committed: SBW is proprietary), e.g.
     python3 tools/generate_default_parts.py /path/to/extracted/superbwarfare-0.8.9-final
-Output: core/src/main/resources/data/sbw_warfare_additions/vehicle_parts/superbwarfare/*.json
+Output: core/src/main/resources/data/sbw_component_damage/vehicle_parts/superbwarfare/*.json
 
 Geometry comes from SBW's own vehicle JSON (OBB entries tagged WheelLeft/WheelRight/MainEngine/SubEngine/Turret
 and weapon ShootPos), so parts line up with SBW's hitboxes. Parts SBW does not tag (rotors, propellers, control
@@ -295,7 +295,7 @@ def main():
     sbw = sys.argv[1]
     vdir = os.path.join(sbw, "data", "superbwarfare", "sbw", "vehicles")
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "core", "src", "main", "resources",
-                       "data", "sbw_warfare_additions", "vehicle_parts", "superbwarfare")
+                       "data", "sbw_component_damage", "vehicle_parts", "superbwarfare")
     os.makedirs(out, exist_ok=True)
     chassis = json.load(open(os.path.join(vdir, "sodayo_pick_up.json")))
     written = []
