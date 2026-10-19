@@ -3,6 +3,7 @@ package com.componentdamage.neoforge.client;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.componentdamage.core.WAConstants;
 import com.componentdamage.neoforge.ComponentDamageNeoForge;
+import com.componentdamage.neoforge.part.PartManager;
 
 import org.joml.Quaternionf;
 
@@ -41,6 +42,9 @@ public final class BedrockBoneHider {
         int moved = -1;
         final float[] before = new float[3], after = new float[3];
         final Quaternionf rotBefore = new Quaternionf(), rotAfter = new Quaternionf();
+        /** Wheel bones shifted for suspension: index, y before, y after (repeated). */
+        float[] sprung = new float[12];
+        int sprungCount;
     }
 
     private BedrockBoneHider() {
@@ -51,7 +55,7 @@ public final class BedrockBoneHider {
         boolean wanted = BoneHider.any(vehicle);
         InstanceState state = STATES.get(instance);
         if (state == null) {
-            if (!wanted) return;
+            if (!wanted && PartManager.peek(vehicle) == null) return;
             state = new InstanceState();
             STATES.put(instance, state);
         }
@@ -64,6 +68,8 @@ public final class BedrockBoneHider {
             }
             state.hiddenCount = 0;
             restoreTurret(instance, state);
+            restoreSprung(instance, state);
+            spring(vehicle, instance, state, partialTicks);
             if (!wanted) return;
             for (Map.Entry<String, Integer> e : state.indices.entrySet()) {
                 if (!BoneHider.isHidden(vehicle, e.getKey())) continue;
@@ -124,6 +130,32 @@ public final class BedrockBoneHider {
         if (posZ.getFloat(bone) == state.after[2]) posZ.setFloat(bone, state.before[2]);
         Quaternionf rot = (Quaternionf) rotation.get(bone);
         if (rot.equals(state.rotAfter)) rot.set(state.rotBefore);
+    }
+
+    /** Suspension: moves intact wheel bones up or down to meet the ground (BoneState positions are in model pixels). */
+    private static void spring(VehicleEntity vehicle, Object instance, InstanceState state, float partialTicks)
+            throws ReflectiveOperationException {
+        for (Map.Entry<String, Integer> e : state.indices.entrySet()) {
+            float off = WheelSuspension.offset(vehicle, e.getKey(), partialTicks);
+            if (off == 0f) continue;
+            Object bone = getBone.invoke(instance, e.getValue());
+            if (bone == null) continue;
+            if (state.sprungCount + 3 > state.sprung.length) state.sprung = java.util.Arrays.copyOf(state.sprung, state.sprung.length * 2);
+            float before = posY.getFloat(bone), after = before + off * 16f;
+            posY.setFloat(bone, after);
+            state.sprung[state.sprungCount++] = e.getValue();
+            state.sprung[state.sprungCount++] = before;
+            state.sprung[state.sprungCount++] = after;
+        }
+    }
+
+    /** Undoes last frame's suspension shift where SBW has not re-posed the bone since. */
+    private static void restoreSprung(Object instance, InstanceState state) throws ReflectiveOperationException {
+        for (int k = 0; k < state.sprungCount; k += 3) {
+            Object bone = getBone.invoke(instance, (int) state.sprung[k]);
+            if (bone != null && posY.getFloat(bone) == state.sprung[k + 2]) posY.setFloat(bone, state.sprung[k + 1]);
+        }
+        state.sprungCount = 0;
     }
 
     private static void resolve(Object instance) throws ReflectiveOperationException {
