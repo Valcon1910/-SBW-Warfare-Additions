@@ -1,0 +1,61 @@
+package com.componentdamage.forge.part;
+
+import com.atsuishio.superbwarfare.entity.vehicle.TurretWreckEntity;
+import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
+import com.atsuishio.superbwarfare.entity.vehicle.utils.VehicleVecUtils;
+import com.atsuishio.superbwarfare.tools.VectorTool;
+import com.componentdamage.core.part.VehicleParts;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaterniond;
+
+/**
+ * A turret thrown off its destroyed ring becomes SBW's own {@code superbwarfare:turret_wreck}, the same wreck SBW throws
+ * off a hull that explodes: its own health, hitbox and model. Spawned the way SBW's destroy code spawns it, and SBW's
+ * sympathetic-detonation flag hides the turret on the hull. Only one per vehicle (see {@link #alreadyThrown}).
+ */
+public final class SbwTurretWreck {
+    /** Launch force (SBW uses the vehicle's SympatheticDetonationForce, 1.8 by default, for an exploding hull). */
+    private static final double FORCE = 1.0;
+
+    private SbwTurretWreck() {
+    }
+
+    public static void spawn(VehicleEntity vehicle) {
+        if (!(vehicle.level() instanceof ServerLevel level) || vehicle.getSympatheticDetonated()) return;
+        if (!(EntityType.byString("superbwarfare:turret_wreck").map(t -> t.create(level)).orElse(null) instanceof TurretWreckEntity wreck)) return;
+        Vec3 turret = vehicle.getTurretPos();
+        Vec3 pos = turret != null ? vehicle.position().add(turret) : new Vec3(vehicle.getX(), vehicle.getEyeY(), vehicle.getZ());
+        wreck.setPos(pos.x, pos.y, pos.z);
+        var random = vehicle.getRandom();
+        Vec3 up = vehicle.getUpVec(1f).add(vehicle.getDeltaMovement()).normalize()
+                .add(random.triangle(0, 0.20673), random.triangle(0, 0.20673), random.triangle(0, 0.20673));
+        wreck.setDeltaMovement(up.scale(FORCE * (1 + (Math.random() - 0.5) * 0.4)));
+        Quaterniond rotation = VectorTool.combineRotationsTurret(1f, vehicle);
+        wreck.setVehicleName(BuiltInRegistries.ENTITY_TYPE.getKey(vehicle.getType()).toString());
+        wreck.setXRot(vehicle.getTurretPitch(1f));
+        wreck.setYRot((float) -VehicleVecUtils.getYRotFromVector(vehicle.getBarrelVector(1f)));
+        wreck.setQuaternion0(rotation);
+        wreck.setQuaternion(rotation);
+        vehicle.setSympatheticDetonated(true);
+        PartManager.runtime(vehicle).ringThrewTurret = true;
+        level.addFreshEntity(wreck);
+    }
+
+    /** Server: the ring was repaired, so the hull gets its turret back (the wreck on the ground stays). */
+    public static void afterCommit(VehicleEntity vehicle, VehicleParts parts) {
+        PartRuntime rt = PartManager.runtime(vehicle);
+        if (rt.ringThrewTurret && !parts.turretOff() && !vehicle.isWreck()) {
+            rt.ringThrewTurret = false;
+            vehicle.setSympatheticDetonated(false);
+        }
+    }
+
+    /** Server: the turret already left on a wreck (its ring was destroyed), so a dying hull must not throw another. */
+    public static boolean alreadyThrown(VehicleEntity vehicle) {
+        VehicleParts parts = PartManager.peek(vehicle);
+        return parts != null && parts.turretOff();
+    }
+}
