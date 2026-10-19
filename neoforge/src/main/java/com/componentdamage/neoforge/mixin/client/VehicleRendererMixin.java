@@ -68,8 +68,11 @@ public abstract class VehicleRendererMixin {
             poseStack.translate(0f, spring, 0f);
             wa$sprung.push(bone);
         }
-        // Engine-driven fans (Prism Tank) stop with the engine
-        if (EngineFans.isFan(bone.getName()) && EngineFans.stopped(vehicle)) bone.setRotY(0f);
+        // Engine-driven fans (Prism Tank) coast to a stop with the engine and spin back up after a repair
+        if (EngineFans.isFan(bone.getName())) {
+            float angle = EngineFans.angle(vehicle, bone.getRotY());
+            if (!Float.isNaN(angle)) bone.setRotY(angle);
+        }
         // A turret blown off its destroyed ring: move and tumble it (and the gun under it) around its pivot
         if (bone.getName().equals(TurretFlightRender.BONE) && TurretFlightRender.flying(vehicle, partialTick, WA_POSE, WA_TUMBLE)) {
             poseStack.pushPose();
