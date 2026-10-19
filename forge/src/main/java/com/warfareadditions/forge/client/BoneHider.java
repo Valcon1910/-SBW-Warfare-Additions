@@ -21,6 +21,14 @@ public final class BoneHider {
         return !rt.hiddenBones.isEmpty() || rt.hiddenPrefixes.length > 0 || rt.turretOff();
     }
 
+    /** Brightness a charred bone (and the bones under it) is drawn with. */
+    public static final float CHARRED = 0.16f;
+
+    /** Whether {@code bone} is a destroyed one-piece turret that stays on, drawn blackened. */
+    public static boolean isCharred(VehicleEntity vehicle, String bone) {
+        return !showAll && PartManager.runtime(vehicle).turretCharred && bone.equals(TurretFlightRender.BONE);
+    }
+
     public static boolean isHidden(VehicleEntity vehicle, String bone) {
         if (showAll) return false;
         PartRuntime rt = PartManager.runtime(vehicle);

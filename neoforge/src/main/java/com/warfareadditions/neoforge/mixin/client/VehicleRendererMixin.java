@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import software.bernie.geckolib.cache.object.GeoBone;
 
@@ -62,5 +63,13 @@ public abstract class VehicleRendererMixin {
             poseStack.popPose();
             wa$pushed--;
         }
+    }
+
+    /** A destroyed one-piece turret that stays on is drawn charred; GeckoLib passes the colour on to its child bones. */
+    @ModifyVariable(method = "renderRecursively(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/atsuishio/superbwarfare/entity/vehicle/base/VehicleEntity;Lsoftware/bernie/geckolib/cache/object/GeoBone;Lnet/minecraft/client/renderer/RenderType;Lnet/minecraft/client/renderer/MultiBufferSource;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZFIII)V", at = @At("HEAD"), ordinal = 2, argsOnly = true, require = 0)
+    private int wa$charTurret(int color, PoseStack poseStack, VehicleEntity vehicle, GeoBone bone) {
+        if (!BoneHider.isCharred(vehicle, bone.getName())) return color;
+        int c = Math.round(255 * BoneHider.CHARRED);
+        return (color & 0xFF000000) | (c << 16) | (c << 8) | c;
     }
 }

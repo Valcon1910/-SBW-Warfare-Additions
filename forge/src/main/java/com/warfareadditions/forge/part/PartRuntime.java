@@ -60,6 +60,8 @@ public final class PartRuntime {
 
     /** Client: a turret ring is destroyed, so the turret has flown off (see TurretFlight). */
     public boolean turretRingDestroyed;
+    /** Client: a one-piece turret that stays on when destroyed (falls_off false) is destroyed, so it is drawn charred. */
+    public boolean turretCharred;
     /** Client: game time the turret was thrown off, NaN if it was already gone when this vehicle was first seen. */
     public double turretLaunch = Double.NaN;
     /** Client: the hull was destroyed with the turret still on, so the turret popped off too. */
