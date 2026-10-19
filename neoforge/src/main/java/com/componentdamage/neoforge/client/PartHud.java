@@ -24,6 +24,9 @@ public final class PartHud {
     private static final int ROW = 10;
     private static final int BAR_W = 34;
     private static final int MIN_PANEL_W = 128;
+    /** Smallest the expanded panel's display gets, and the smallest its rows and names are scaled to fit. */
+    private static final int MIN_PLAN = 48;
+    private static final float MIN_SCALE = 0.5f;
     /** Centre of SBW's tank icon in its land vehicle gunner view, from the bottom middle of the screen. */
     private static final int GUNNER_ICON_X = 112, GUNNER_ICON_Y = 56;
 
@@ -41,16 +44,17 @@ public final class PartHud {
         // SBW's land vehicle gunner view: our plan replaces its generic tank icon, in the same place, turret up
         boolean gunnerView = mc.options.getCameraType().isFirstPerson() && "@Land".equals(vehicle.computed().getHudType())
                 && vehicle.getSeatIndex(mc.player) == vehicle.computed().getTurretControllerIndex();
+        // Held Tab: only the expanded panel, the small displays step aside until it is let go
+        if (WAClient.EXPANDED.isDown()) {
+            expanded(g, mc, cfg, vehicle, partialTick, sw, sh);
+            return;
+        }
         int gs = cfg.gunnerDisplaySize();
         if (gunnerView && gs > 0) {
             int gx = sw / 2 + GUNNER_ICON_X - gs / 2, gy = sh - GUNNER_ICON_Y - gs / 2;
             // Backdrop: covers SBW's own icon underneath
             g.fill(gx, gy, gx + gs, gy + gs, 0x88000000);
             PlanRenderer.render(g, vehicle, gx, gy, gs, gs, true, partialTick);
-        }
-        if (WAClient.EXPANDED.isDown()) {
-            expanded(g, mc, cfg, vehicle, partialTick, sw);
-            return;
         }
         if (gunnerView) return;
         // Every other seat and vehicle: the same minimal display, just the vehicle with its parts on it
@@ -73,15 +77,18 @@ public final class PartHud {
     }
 
     /** The full panel: the display and one row per part with a coloured health bar. */
-    private static void expanded(GuiGraphics g, Minecraft mc, WAClientConfig cfg, VehicleEntity vehicle, float partialTick, int sw) {
+    private static void expanded(GuiGraphics g, Minecraft mc, WAClientConfig cfg, VehicleEntity vehicle, float partialTick, int sw, int sh) {
         VehicleParts parts = PartManager.peek(vehicle);
-        int planH = Math.max(cfg.displaySize(), 0);
-        int panelW = Math.max(MIN_PANEL_W, planH + 12);
-
         int rows = 0;
         if (parts != null) for (int i = 0; i < parts.size(); i++) if (parts.enabled(i)) rows++;
+        // Fit the screen: the display gives up height first (down to MIN_PLAN), then the rows shrink
+        int room = sh - 2 * Math.max(cfg.hudOffsetY(), 0) - 16;
+        int planH = Math.max(cfg.displaySize(), 0);
+        if (planH > 0) planH = Math.max(Math.min(planH, room - 4 - rows * ROW), Math.min(planH, MIN_PLAN));
+        float rowScale = rows == 0 ? 1f : Math.min(1f, Math.max(MIN_SCALE, (room - (planH > 0 ? planH + 4 : 0)) / (float) (rows * ROW)));
+        int panelW = Math.max(MIN_PANEL_W, planH + 12);
         if (planH == 0 && rows == 0) return;
-        int height = 14 + (planH > 0 ? planH + 4 : 0) + rows * ROW + 2;
+        int height = 14 + (planH > 0 ? planH + 4 : 0) + (int) Math.ceil(rows * ROW * rowScale) + 2;
 
         // Starts at the top of the screen, on the configured side
         int x = cfg.hudOffsetX();
@@ -99,6 +106,12 @@ public final class PartHud {
         }
         if (parts == null) return;
 
+        g.pose().pushPose();
+        g.pose().translate(x, y + 14, 0f);
+        g.pose().scale(rowScale, rowScale, 1f);
+        int w = Math.round(panelW / rowScale);
+        x = 0;
+        y = -14;
         int row = 0;
         for (int i = 0; i < parts.size(); i++) {
             if (!parts.enabled(i)) continue;
@@ -110,7 +123,7 @@ public final class PartHud {
             int textColor = state == PartState.DESTROYED ? HudColors.DESTROYED_TEXT : 0xFFFFFFFF;
 
             // Health bar
-            int bx = x + panelW - BAR_W - 4;
+            int bx = x + w - BAR_W - 4;
             g.fill(bx, ry + 1, bx + BAR_W, ry + 7, 0xFF303030);
             int filled = Math.round(BAR_W * Math.max(0f, Math.min(1f, frac)));
             g.fill(bx, ry + 1, bx + Math.max(filled, state == PartState.DESTROYED ? BAR_W : 0), ry + 7, color);
@@ -122,8 +135,20 @@ public final class PartHud {
                 label = label + " !";
                 if ((mc.level.getGameTime() / 8) % 2 == 0) textColor = HudColors.ORANGE;
             }
-            g.drawString(font, font.plainSubstrByWidth(label, panelW - BAR_W - 18), x + 11, ry, textColor, false);
+            // Long names shrink to fit their space instead of being cut off
+            int space = w - BAR_W - 18, lw = font.width(label);
+            if (lw <= space) {
+                g.drawString(font, label, x + 11, ry, textColor, false);
+            } else {
+                float k = Math.max(MIN_SCALE, space / (float) lw);
+                g.pose().pushPose();
+                g.pose().translate(x + 11, ry + font.lineHeight * (1f - k) / 2f, 0f);
+                g.pose().scale(k, k, 1f);
+                g.drawString(font, font.plainSubstrByWidth(label, Math.round(space / k)), 0, 0, textColor, false);
+                g.pose().popPose();
+            }
         }
+        g.pose().popPose();
     }
 
     /** {@code part.<modid>.id.<id>} if a translation exists, else the id prettified ("wheel_left_0" → "Wheel Left 0"). */
