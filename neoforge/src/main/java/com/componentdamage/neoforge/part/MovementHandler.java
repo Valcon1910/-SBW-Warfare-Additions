@@ -370,7 +370,9 @@ public final class MovementHandler {
             // Nose dive that gets steeper and faster the longer it lasts
             rt.fanDiveTicks++;
             float ramp = Math.min(rt.fanDiveTicks / (float) FAN_DIVE_RAMP, 1f);
-            vehicle.setXRot(vehicle.getXRot() + Mth.clamp(FAN_DIVE_PITCH * ramp - vehicle.getXRot(), -0.5f, 0.5f));
+            if (vehicle.isControlledByLocalInstance()) {
+                vehicle.setXRot(vehicle.getXRot() + Mth.clamp(FAN_DIVE_PITCH * ramp - vehicle.getXRot(), -0.5f, 0.5f));
+            }
             Vec3 dm = vehicle.getDeltaMovement().add(vehicle.getViewVector(1f).scale(0.02 * ramp));
             double y = Math.max(dm.y - FAN_SINK * (1 + 2 * ramp), Math.min(dm.y, FAN_SINK_TERMINAL));
             vehicle.setDeltaMovement(dm.x, y, dm.z);
@@ -378,7 +380,9 @@ public final class MovementHandler {
             rt.fanDiveTicks = climbing ? Math.max(0, rt.fanDiveTicks - 2) : 0;
         }
         if (m.fanSinking && vehicle.level() instanceof ServerLevel level) fanImpact(vehicle, rt, level);
-        if (m.fanRoll != 0f && !vehicle.onGround()) {
+        // Only the side that moves the airship (the driver's client, or the server when nobody drives) tilts and
+        // turns it: the server doing it as well fights the driver's own rotation and makes turning jitter
+        if (m.fanRoll != 0f && !vehicle.onGround() && vehicle.isControlledByLocalInstance()) {
             float roll = vehicle.getRoll();
             float target = climbing ? m.fanRoll * 1.5f : m.fanRoll;
             vehicle.setZRot(roll + Mth.clamp(target - roll, -1.5f, 1.5f));
