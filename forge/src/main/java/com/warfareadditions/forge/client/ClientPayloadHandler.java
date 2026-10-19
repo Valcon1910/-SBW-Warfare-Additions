@@ -71,12 +71,15 @@ public final class ClientPayloadHandler {
     }
 
     private static void updateHiddenBones(VehicleEntity vehicle, VehicleParts parts) {
-        boolean ringDestroyed = false;
+        boolean ringDestroyed = false, charred = false;
         for (int i = 0; i < parts.size(); i++) {
-            if (parts.part(i).type() == PartType.TURRET_RING && parts.state(i) == PartState.DESTROYED) ringDestroyed = true;
+            if (parts.part(i).type() != PartType.TURRET_RING || parts.state(i) != PartState.DESTROYED) continue;
+            if (parts.part(i).fallsOff()) ringDestroyed = true;
+            else charred = true;
         }
         PartRuntime runtime = PartManager.runtime(vehicle);
         runtime.turretRingDestroyed = ringDestroyed;
+        runtime.turretCharred = charred;
         // Repaired: the turret is back in its seat
         if (!runtime.turretOff()) runtime.turretLaunch = Double.NaN;
         if (!parts.definition().hidesBones()) return;

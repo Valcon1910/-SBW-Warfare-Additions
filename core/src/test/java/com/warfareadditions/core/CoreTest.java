@@ -177,7 +177,26 @@ class CoreTest {
         parts.damage(0, 100000);
         assertTrue(parts.turretOff());
         assertTrue(parts.hitboxGone(1), "the gun flew off with the turret");
-        assertFalse(parts.hitboxGone(0), "the ring stays on the hull");
+        assertTrue(parts.hitboxGone(0), "a destroyed part takes no more hits");
+    }
+
+    @Test
+    void turretThatStaysOnKeepsItsGuns() {
+        VehicleDefinition def = DefinitionParser.parse("test:boat", """
+                {"parts": [
+                  {"id": "body", "type": "BODY", "center": [0, 1, 0], "size": [3, 2, 8]},
+                  {"id": "turret", "type": "TURRET_RING", "attached_to": "turret", "falls_off": false, "weapons": ["MachineGun"],
+                   "center": [0, 0.3, 0], "size": [0.8, 0.6, 1], "effects": {"fire": true}},
+                  {"id": "gun", "type": "MAIN_GUN", "attached_to": "gun", "center": [0, 0, 1], "size": [0.3, 0.3, 1]}
+                ]}""", w -> {});
+        assertNotNull(def);
+        VehicleParts parts = new VehicleParts(def, 1, WAConfig.get());
+        parts.damage(1, 100000);
+        assertFalse(parts.turretOff(), "falls_off false keeps the turret on");
+        assertTrue(parts.burning(1), "it burns where it is");
+        assertTrue(parts.hitboxGone(1));
+        assertFalse(parts.hitboxGone(2), "the gun on it can still be hit");
+        assertFalse(parts.hitboxGone(0), "the hull body always takes hits");
     }
 
     @Test

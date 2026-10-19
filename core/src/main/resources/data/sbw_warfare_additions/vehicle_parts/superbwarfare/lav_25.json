@@ -224,7 +224,27 @@
       "attached_to": "turret",
       "max_health": 36,
       "weapons": [
-        "Cannon"
+        "Cannon",
+        "MainMachineGun"
+      ]
+    },
+    {
+      "id": "missile_launcher",
+      "type": "MAIN_GUN",
+      "center": [
+        1.188,
+        0.844,
+        -0.125
+      ],
+      "size": [
+        0.376,
+        0.562,
+        1.626
+      ],
+      "attached_to": "turret",
+      "max_health": 24,
+      "weapons": [
+        "Missile"
       ]
     },
     {
