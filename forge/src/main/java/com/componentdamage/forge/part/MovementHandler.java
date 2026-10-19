@@ -130,6 +130,43 @@ public final class MovementHandler {
         rt.wheelSink += Mth.clamp(sink - rt.wheelSink, -0.05f, 0.05f);
     }
 
+    /** Hull share lost per tick while scraping along at {@link #SCRAPE_FULL_SPEED} with every wheel gone. */
+    private static final float SCRAPE_DAMAGE = 0.0015f;
+    private static final double SCRAPE_FULL_SPEED = 0.3;
+
+    /**
+     * A hull dropped onto the ground by broken wheels and still driven along grinds on it: it loses health with
+     * speed and depth and throws sparks where it drags (the low side, or the whole belly when level).
+     */
+    private static void scrapeHull(VehicleEntity vehicle, PartRuntime rt) {
+        if (!(vehicle.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        if (rt.wheelSink < 0.05f || !vehicle.onGround()) return;
+        double speed = vehicle.getDeltaMovement().horizontalDistance();
+        if (speed < 0.05) return;
+        float depth = Mth.clamp(rt.wheelSink / 0.5f, 0.2f, 1f);
+        float damage = (float) (vehicle.getMaxHealth() * SCRAPE_DAMAGE * depth * Math.min(speed / SCRAPE_FULL_SPEED, 1.5));
+        com.componentdamage.core.part.VehicleParts parts = PartManager.peek(vehicle);
+        int body = parts == null ? -1 : com.componentdamage.core.damage.DamageModel.bodyIndex(parts);
+        if (body >= 0) {
+            parts.damage(body, damage);
+            PartManager.commit(vehicle, parts);
+        } else {
+            rt.reentrant = true;
+            try {
+                vehicle.onHurt(damage, null, false);
+            } finally {
+                rt.reentrant = false;
+            }
+        }
+        // Sparks along the dragging edge: toward the lean (roll > 0 drops the hull's -x side), centre when level
+        double side = Mth.clamp(-rt.wheelRoll / 10f, -1f, 1f) * vehicle.getBbWidth() * 0.45;
+        float yaw = vehicle.getYRot() * Mth.DEG_TO_RAD;
+        double x = vehicle.getX() + side * Mth.cos(yaw), z = vehicle.getZ() + side * Mth.sin(yaw);
+        double along = vehicle.getBbWidth() * 0.4;
+        level.sendParticles(SbwParticles.spark(), x, vehicle.getY() + 0.1, z, 2 + (int) (depth * 4),
+                Math.abs(Mth.sin(yaw)) * along + 0.2, 0.05, Math.abs(Mth.cos(yaw)) * along + 0.2, 0.15);
+    }
+
     /** Whether broken wheels currently move the hull (cheap check for the transform and render hooks). */
     public static boolean hasWheelPose(VehicleEntity vehicle) {
         PartRuntime rt = PartManager.runtime(vehicle);
@@ -200,6 +237,7 @@ public final class MovementHandler {
         boolean ground = m.hasTracks || m.hasWheels;
         // Broken wheels: the hull drops and leans toward the corners that lost them (see wheelPose)
         easeWheelPose(rt, m.wheelRoll, m.wheelPitch, m.wheelSink);
+        scrapeHull(vehicle, rt);
         float power = vehicle.getPower();
 
         // --- propulsion
