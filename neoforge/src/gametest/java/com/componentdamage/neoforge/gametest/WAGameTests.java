@@ -535,4 +535,31 @@ public final class WAGameTests {
             helper.succeed();
         });
     }
+
+    @GameTest(template = ARENA, timeoutTicks = 260)
+    public static void wheellessHullTipsOffEdge(GameTestHelper helper) {
+        VehicleEntity lav = spawnVehicle(helper, "superbwarfare:lav_150", START);
+        double[] start = new double[2];
+        helper.runAfterDelay(40, () -> {
+            VehicleParts parts = parts(helper, lav);
+            for (int i = 0; i < parts.size(); i++) {
+                if (parts.part(i).type() == com.componentdamage.core.part.PartType.WHEEL) destroy(lav, parts, parts.part(i).id());
+            }
+        });
+        helper.runAfterDelay(100, () -> {
+            start[0] = lav.getX();
+            start[1] = lav.getY();
+            // Take the floor away under the vehicle's +x half (the floor is the layer under START)
+            BlockPos floor = START.below();
+            for (int dx = 1; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
+                for (int dy = 0; dy >= -1; dy--) helper.setBlock(floor.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR);
+            }
+        });
+        helper.runAfterDelay(250, () -> {
+            System.out.println("WA-DIAG edge x " + start[0] + " -> " + lav.getX() + " y " + start[1] + " -> " + lav.getY()
+                    + " roll=" + PartManager.runtime(lav).edgeRoll + " pitch=" + PartManager.runtime(lav).edgePitch);
+            if (lav.getY() > start[1] - 0.5 && Math.abs(lav.getX() - start[0]) < 0.5) helper.fail("hull stayed on the edge");
+            helper.succeed();
+        });
+    }
 }
