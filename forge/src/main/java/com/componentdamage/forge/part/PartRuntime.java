@@ -69,6 +69,8 @@ public final class PartRuntime {
     public boolean[] trackContact;
     /** Hull heave (as a drop, blocks), pitch and roll the springs give this tick, and the share of wheels with grip. */
     public float suspensionSink, suspensionPitch, suspensionRoll, suspensionGrip = 1f;
+    /** Tilt (degrees) of a wheelless hull tipping over an unsupported edge; see MovementHandler.tipOverEdge. */
+    public float edgePitch, edgeRoll;
 
     /** Game time of the last "weapon disabled" message sent to a shooter (throttling). */
     public long lastWeaponMessage = Long.MIN_VALUE;
