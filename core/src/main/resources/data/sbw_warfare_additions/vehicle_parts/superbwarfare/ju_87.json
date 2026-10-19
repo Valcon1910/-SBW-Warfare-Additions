@@ -67,6 +67,38 @@
       "max_health": 30
     },
     {
+      "id": "aileron_left",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        5.108,
+        1.75,
+        0.878
+      ],
+      "size": [
+        2.7,
+        0.4,
+        0.6
+      ],
+      "max_health": 22,
+      "side": "left"
+    },
+    {
+      "id": "aileron_right",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        -5.108,
+        1.75,
+        0.878
+      ],
+      "size": [
+        2.7,
+        0.4,
+        0.6
+      ],
+      "max_health": 22,
+      "side": "right"
+    },
+    {
       "id": "fuel_tank",
       "type": "FUEL_TANK",
       "center": [

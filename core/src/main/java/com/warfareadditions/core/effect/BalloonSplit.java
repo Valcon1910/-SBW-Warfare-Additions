@@ -23,9 +23,10 @@ public final class BalloonSplit {
 
     /** Blocks the freed balloon climbs before it bursts. */
     public static final double RISE_HEIGHT = 500.0;
-    /** Climb speed of the freed balloon (blocks/tick) and how fast it gets there. */
-    public static final double RISE_SPEED = 1.2;
-    public static final double RISE_ACCEL = 0.06;
+    /** Climb speed of the freed balloon (blocks/tick): it starts slow and keeps speeding up to the top speed. */
+    public static final double RISE_START = 0.2;
+    public static final double RISE_ACCEL = 0.025;
+    public static final double RISE_SPEED = 4.0;
     /** Gravity on the falling basket (blocks/tick²) and its terminal speed. */
     public static final double FALL_ACCEL = 0.06;
     public static final double FALL_TERMINAL = -2.0;
@@ -61,9 +62,9 @@ public final class BalloonSplit {
         return -1;
     }
 
-    /** Next vertical speed of the freed balloon. */
-    public static double riseSpeed(double dy) {
-        return Math.min(Math.max(dy, 0.0) + RISE_ACCEL, RISE_SPEED);
+    /** Vertical speed of the freed balloon {@code ticks} after the split: faster the higher it gets. */
+    public static double riseSpeed(int ticks) {
+        return Math.min(RISE_START + RISE_ACCEL * Math.max(ticks, 0), RISE_SPEED);
     }
 
     /** Next vertical speed of the falling basket. */
