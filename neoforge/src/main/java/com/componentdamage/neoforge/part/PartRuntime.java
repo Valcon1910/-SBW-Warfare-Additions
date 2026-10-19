@@ -62,6 +62,8 @@ public final class PartRuntime {
     public boolean suppressWheelPose;
     /** Same four values per track road wheel, tracks in part order, front to rear. */
     public double[] trackSuspension;
+    /** Whether each track road wheel touched the ground last tick. */
+    public boolean[] trackContact;
     /** Hull heave (as a drop, blocks), pitch and roll the springs give this tick, and the share of wheels with grip. */
     public float suspensionSink, suspensionPitch, suspensionRoll, suspensionGrip = 1f;
 
