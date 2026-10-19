@@ -122,21 +122,19 @@ public final class MovementHandler {
     }
 
     /**
-     * Keeps the collision box in step with the drop. A shrinking box lets the vehicle fall onto its hull; a growing
-     * one (wheels repaired) would reach into the ground, so the vehicle is lifted by the same amount first.
+     * The drop is real: SBW's collision box loses its bottom (floorLift) and the vehicle falls onto its hull. When it
+     * grows back (wheels repaired) it would reach into the ground, so the vehicle is lifted by the same amount first.
      */
     private static void updateBox(VehicleEntity vehicle, PartRuntime rt) {
         float before = Math.max(0f, rt.prevWheelSink), after = Math.max(0f, rt.wheelSink);
         if (after < before && !vehicle.level().isClientSide) {
             vehicle.setPos(vehicle.getX(), vehicle.getY() + (before - after), vehicle.getZ());
         }
-        if (after <= 0f) return;
-        // Every move rebuilds the box from the entity's size, so raise its floor again after each travel(); the
-        // next tick's collision then uses it
-        net.minecraft.world.phys.AABB box = vehicle.getBoundingBox();
-        double floor = Math.min(vehicle.getY() + after, box.maxY - 0.1);
-        if (box.minY < floor) vehicle.setBoundingBox(new net.minecraft.world.phys.AABB(box.minX, floor, box.minZ, box.maxX, box.maxY, box.maxZ));
     }
+
+    /** How far the floor of SBW's collision box is raised (see the getOBBs hook): the hull's drop. */
+    public static double floorLift(VehicleEntity vehicle) {
+        return Math.max(0f, PartManager.runtime(vehicle).wheelSink);    }
 
     private static void easeWheelPose(PartRuntime rt, float roll, float pitch, float sink) {
         rt.prevWheelRoll = rt.wheelRoll;

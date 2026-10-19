@@ -70,6 +70,22 @@ public abstract class VehicleEntityMixin implements PartHolder {
         VehicleEntity self = wa$self();
         VehicleParts parts = PartManager.peek(self);
         if (parts == null) return;
+        // Wheels gone: the collision box loses its bottom down to the hull's underside, so the vehicle settles
+        double lift = MovementHandler.floorLift(self);
+        if (lift > 0) {
+            obbs = new ArrayList<>(obbs);
+            for (int k = 0; k < obbs.size(); k++) {
+                OBB o = obbs.get(k);
+                if (!"COLLISION".equals(o.part.name())) continue;
+                org.joml.Vector3d ext = new org.joml.Vector3d(o.extents());
+                double cut = Math.min(lift, ext.y * 2 - 0.2) * 0.5;
+                if (cut <= 0) continue;
+                ext.y -= cut;
+                org.joml.Vector3d up = o.rotation().transform(new org.joml.Vector3d(0, cut, 0));
+                obbs.set(k, new OBB(new org.joml.Vector3d(o.center).add(up), ext, new org.joml.Quaterniond(o.rotation()), o.part));
+            }
+            cir.setReturnValue(obbs);
+        }
         if (!parts.anyHitboxGone()) return;
         PartManager.updateObbs(self, parts, 1f);
         boolean turretOff = parts.turretOff();
