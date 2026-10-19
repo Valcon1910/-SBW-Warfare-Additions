@@ -235,12 +235,9 @@ public final class ClientEffects {
             burst(level, box, spark(), n / 2, 0.4);
             play(level, box, WARegistry.ROTOR_SPIN_DOWN.get(), 2.5f, 1.0f);
         } else if (type == PartType.TURRET_RING && def.fallsOff()) {
-            // The turret is blown off its ring (TurretFlightRender), unless the hull already threw it off
+            // The turret is blown off its ring as SBW's own turret wreck (SbwTurretWreck), unless the hull already threw it off
             PartRuntime rt = PartManager.runtime(vehicle);
-            if (!rt.wreckTurretOff) {
-                rt.turretLaunch = level.getGameTime();
-                turretPop(level, box, n);
-            }
+            if (!rt.wreckTurretOff) turretPop(level, box, n);
         } else if (type == PartType.MAIN_GUN) {
             burst(level, box, spark(), n, 0.4);
             sbwSmoke(level, box, n / 3);

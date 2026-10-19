@@ -10,6 +10,7 @@ import com.componentdamage.forge.part.PartDamageHandler;
 import com.componentdamage.forge.part.PartHolder;
 import com.componentdamage.forge.part.PartManager;
 import com.componentdamage.forge.part.PartRuntime;
+import com.componentdamage.forge.part.SbwTurretWreck;
 import com.componentdamage.forge.part.WeaponHandler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -20,6 +21,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -99,6 +101,13 @@ public abstract class VehicleEntityMixin implements PartHolder {
     @Inject(method = "getClientVehicleTransform(F)Lorg/joml/Matrix4d;", at = @At("RETURN"), require = 0)
     private void wa$wheelPoseClientTransform(float partialTick, CallbackInfoReturnable<org.joml.Matrix4d> cir) {
         if (MovementHandler.hasWheelPose(wa$self())) MovementHandler.wheelPose(wa$self(), partialTick, cir.getReturnValue());
+    }
+
+    /** SBW 0.8.9-final: a hull that explodes throws no second turret wreck when the ring already threw the turret off. */
+    @Redirect(method = "destroy()V", at = @At(value = "INVOKE",
+            target = "Lcom/atsuishio/superbwarfare/entity/vehicle/base/VehicleEntity;hasTurret()Z"), require = 0)
+    private boolean wa$oneTurretWreck(VehicleEntity self) {
+        return self.hasTurret() && !SbwTurretWreck.alreadyThrown(self);
     }
 
     // ---------------------------------------------------------------------------------------------------------------

@@ -251,18 +251,17 @@ public final class WAGameTests {
     }
 
     @GameTest(template = ARENA, timeoutTicks = 200)
-    public static void thrownOffTurretLandsAsWreck(GameTestHelper helper) {
+    public static void thrownOffTurretIsSbwWreck(GameTestHelper helper) {
         VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
         VehicleParts parts = parts(helper, tank);
         PartDamageHandler.damagePart(tank, parts, parts.definition().indexOf("turret_ring"), 1.0e6f);
-        helper.runAfterDelay((int) com.componentdamage.core.effect.TurretFlight.LAND_TICKS + 5, () -> {
-            var wrecks = helper.getLevel().getEntitiesOfClass(com.componentdamage.neoforge.entity.TurretWreckEntity.class,
-                    tank.getBoundingBox().inflate(12));
-            if (wrecks.size() != 1) helper.fail("turret wrecks: " + wrecks.size());
-            var wreck = wrecks.get(0);
-            if (!wreck.isPickable()) helper.fail("landed wreck has no hitbox");
-            wreck.hurt(helper.getLevel().damageSources().generic(), 1.0e6f);
-            if (!wreck.isRemoved()) helper.fail("wreck survived being shot to pieces");
+        PartDamageHandler.damagePart(tank, parts, parts.definition().indexOf("turret_ring"), 1.0e6f);
+        helper.runAfterDelay(5, () -> {
+            var wrecks = helper.getLevel().getEntitiesOfClass(com.atsuishio.superbwarfare.entity.vehicle.TurretWreckEntity.class,
+                    tank.getBoundingBox().inflate(6)).stream().filter(w -> "superbwarfare:m_1a_2".equals(w.getVehicleName())).toList();
+            if (wrecks.size() != 1) helper.fail("SBW turret wrecks: " + wrecks.size());
+            if (!tank.getSympatheticDetonated()) helper.fail("the hull still shows its turret");
+            if (!com.componentdamage.neoforge.part.SbwTurretWreck.alreadyThrown(tank)) helper.fail("a dying hull would throw a second turret");
             helper.succeed();
         });
     }
