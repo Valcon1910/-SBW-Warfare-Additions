@@ -13,6 +13,7 @@
 
   "key.categories.sbw_warfare_additions": "[SBW] Warfare Additions",
   "key.sbw_warfare_additions.toggle_debug": "Toggle part hitbox debug view",
+  "key.sbw_warfare_additions.expanded_display": "Show expanded damage panel (hold)",
 
   "message.sbw_warfare_additions.weapon_destroyed": "This weapon is destroyed",
   "message.sbw_warfare_additions.repair_kit_disabled": "Field Repair Kits are disabled on this server",
