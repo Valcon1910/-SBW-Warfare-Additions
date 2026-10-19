@@ -80,6 +80,42 @@
         1.4
       ],
       "max_health": 30
+    },
+    {
+      "id": "gun_left",
+      "type": "MAIN_GUN",
+      "center": [
+        1.884,
+        1.327,
+        2.087
+      ],
+      "size": [
+        0.3,
+        0.3,
+        1.0
+      ],
+      "max_health": 30,
+      "weapons": [
+        "MachineGun#1"
+      ]
+    },
+    {
+      "id": "gun_right",
+      "type": "MAIN_GUN",
+      "center": [
+        -1.884,
+        1.327,
+        2.087
+      ],
+      "size": [
+        0.3,
+        0.3,
+        1.0
+      ],
+      "max_health": 30,
+      "weapons": [
+        "MachineGun#0"
+      ]
     }
   ]
 }
