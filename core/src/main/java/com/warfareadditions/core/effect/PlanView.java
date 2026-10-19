@@ -19,7 +19,7 @@ public final class PlanView {
     public static final float MARGIN = 0.08f;
 
     private static final int TINT_ALPHA = 0x90;
-    /** Destroyed: see-through dark red, drawn with a bright red frame and a red X (see {@link #isDestroyed}). */
+    /** Destroyed: see-through dark red, drawn with a bright red frame (see {@link #isDestroyed}). */
     private static final int DESTROYED_TINT = 0xB0400000;
 
     private final float[] px = new float[MAX_POINTS], pz = new float[MAX_POINTS];
@@ -168,7 +168,7 @@ public final class PlanView {
         return (TINT_ALPHA << 24) | (HudColors.forFraction(fraction, state) & 0xFFFFFF);
     }
 
-    /** Whether {@code argb} is the destroyed tint, which the renderer frames in red and crosses out. */
+    /** Whether {@code argb} is the destroyed tint, which the renderer frames in bright red. */
     public static boolean isDestroyed(int argb) {
         return argb == DESTROYED_TINT;
     }

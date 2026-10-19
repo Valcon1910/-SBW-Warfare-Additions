@@ -47,7 +47,7 @@ import java.util.Map;
 /**
  * Draws a vehicle's damage display: the vehicle's own model rendered from straight above by SBW's renderer (so it
  * matches the vehicle exactly, destroyed tracks hidden included), hull forward up, with every damaged part tinted on
- * top in its footprint (yellow, orange, red, crossed out in red when destroyed, blinking orange while burning). The zoom is fixed
+ * top in its footprint (yellow, orange, red, red with a bright red frame when destroyed, blinking orange while burning). The zoom is fixed
  * per vehicle type ({@link PlanView.Extents}), so nothing jumps or pulses while the vehicle or turret turns.
  * Vehicles without a part definition get their SBW turret, wheel and engine boxes tinted by SBW's own health.
  */
@@ -321,18 +321,6 @@ public final class PlanRenderer {
             tri(vc, mat, PLAN.x(0), PLAN.z(0), PLAN.x(i), PLAN.z(i), PLAN.x(i + 1), PLAN.z(i + 1), argb);
         }
         int edge = PlanView.edge(argb);
-        if (PlanView.isDestroyed(argb)) {
-            // Cross it out: a strip from each corner through the centre to the opposite side
-            for (int i = 0; i < n; i++) {
-                float ax = PLAN.x(i), az = PLAN.z(i);
-                float bx = 2 * cx - ax, bz = 2 * cz - az;
-                float len = (float) Math.sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az));
-                if (len < 1.0e-6f) continue;
-                float dx = -(bz - az) / len * width * 0.5f, dz = (bx - ax) / len * width * 0.5f;
-                tri(vc, mat, ax - dx, az - dz, bx - dx, bz - dz, bx + dx, bz + dz, edge);
-                tri(vc, mat, ax - dx, az - dz, bx + dx, bz + dz, ax + dx, az + dz, edge);
-            }
-        }
         for (int i = 0; i < n; i++) {
             int j = (i + 1) % n;
             float ax = PLAN.x(i), az = PLAN.z(i), bx = PLAN.x(j), bz = PLAN.z(j);
