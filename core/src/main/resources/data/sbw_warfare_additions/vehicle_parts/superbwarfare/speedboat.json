@@ -86,7 +86,11 @@
       "max_health": 20,
       "hide_bones": [
         "move_propeller"
-      ]
+      ],
+      "effects": {
+        "smoke": false,
+        "fire": false
+      }
     },
     {
       "id": "propeller_right",
@@ -104,7 +108,11 @@
       "max_health": 20,
       "hide_bones": [
         "move_propeller2"
-      ]
+      ],
+      "effects": {
+        "smoke": false,
+        "fire": false
+      }
     }
   ]
 }

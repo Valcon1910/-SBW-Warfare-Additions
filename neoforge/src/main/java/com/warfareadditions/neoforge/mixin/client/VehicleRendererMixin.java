@@ -5,6 +5,7 @@ import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.warfareadditions.neoforge.client.BoneHider;
+import com.warfareadditions.neoforge.client.EngineFans;
 import com.warfareadditions.neoforge.client.TurretFlightRender;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -42,6 +43,8 @@ public abstract class VehicleRendererMixin {
             ci.cancel();
             return;
         }
+        // Engine-driven fans (Prism Tank) stop with the engine
+        if (EngineFans.isFan(bone.getName()) && EngineFans.stopped(vehicle)) bone.setRotY(0f);
         // A turret blown off its destroyed ring: move and tumble it (and the gun under it) around its pivot
         if (bone.getName().equals(TurretFlightRender.BONE) && TurretFlightRender.flying(vehicle, partialTick, WA_POSE, WA_TUMBLE)) {
             poseStack.pushPose();
