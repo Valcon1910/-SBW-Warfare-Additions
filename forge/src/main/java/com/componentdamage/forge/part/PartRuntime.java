@@ -58,6 +58,8 @@ public final class PartRuntime {
 
     /** Suspension per part: {position, velocity, last tick's position, learned rest gap} (blocks, + = compressed); see Suspension. */
     public double[] suspension;
+    /** While set, the vehicle transforms leave out the wheel pose (Suspension probes the ground on SBW's own pose). */
+    public boolean suppressWheelPose;
     /** Same four values per track road wheel, tracks in part order, front to rear. */
     public double[] trackSuspension;
     /** Whether each track road wheel touched the ground last tick. */

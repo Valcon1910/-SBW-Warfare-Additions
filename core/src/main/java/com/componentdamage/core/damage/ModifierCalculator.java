@@ -2,6 +2,7 @@ package com.componentdamage.core.damage;
 
 import com.componentdamage.core.config.WAConfig;
 import com.componentdamage.core.definition.PartDefinition;
+import com.componentdamage.core.part.PartType;
 import com.componentdamage.core.part.PartSide;
 import com.componentdamage.core.part.PartState;
 import com.componentdamage.core.part.VehicleParts;
@@ -63,6 +64,13 @@ public final class ModifierCalculator {
         // Ground contact of every wheel: x, z and how far the hull drops there (its radius when destroyed, else 0)
         double[] wheelX = new double[parts.size()], wheelZ = new double[parts.size()], wheelDrop = new double[parts.size()];
         int wheelCount = 0;
+        // How far the hull's underside sits above the ground: where it comes to rest with its wheels gone
+        double belly = Double.MAX_VALUE;
+        for (int i = 0; i < parts.size(); i++) {
+            PartDefinition d = parts.part(i);
+            if (d.type() == PartType.WHEEL || d.type().isTrack() || !parts.enabled(i)) continue;
+            belly = Math.min(belly, d.center()[1] - d.size()[1] * 0.5);
+        }
         int wheelsLeft = 0, wheelsRight = 0, deadLeft = 0, deadRight = 0;
 
         float controlSum = 0f;
@@ -108,7 +116,8 @@ public final class ModifierCalculator {
                 case WHEEL -> {
                     wheelX[wheelCount] = def.center()[0];
                     wheelZ[wheelCount] = def.center()[2];
-                    wheelDrop[wheelCount++] = st == PartState.DESTROYED ? def.size()[1] * 0.5 : 0.0;
+                    wheelDrop[wheelCount++] = st == PartState.DESTROYED
+                            ? belly > 0.05 && belly < 4 ? belly : def.size()[1] * 0.5 : 0.0;
                     PartSide side = def.effectiveSide();
                     if (side == PartSide.RIGHT) {
                         wheelRightSum += WHEEL[s];

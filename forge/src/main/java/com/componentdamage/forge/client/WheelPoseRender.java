@@ -13,8 +13,10 @@ public final class WheelPoseRender {
     public static void apply(VehicleEntity vehicle, PoseStack pose, float partialTick) {
         if (!MovementHandler.hasWheelPose(vehicle)) return;
         float[] p = MovementHandler.wheelPose(vehicle, partialTick);
-        pose.translate(0f, -p[0], 0f);
-        pose.mulPose(Axis.XP.rotationDegrees(p[1]));
-        pose.mulPose(Axis.ZP.rotationDegrees(p[2]));
+        // The model is drawn turned half a turn about Y from the part/hitbox frame the pose is fitted in (GeckoLib's
+        // own 180° yaw), so its pitch and roll axes point the other way: negate both, or the hull leans away from
+        // the broken wheels
+        pose.mulPose(Axis.XP.rotationDegrees(-p[1]));
+        pose.mulPose(Axis.ZP.rotationDegrees(-p[2]));
     }
 }
