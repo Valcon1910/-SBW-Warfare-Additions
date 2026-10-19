@@ -128,7 +128,9 @@ public final class Suspension {
         rt.trackContact = now;
         rt.suspensionGrip = wheels == 0 ? 1f : grounded / (float) wheels;
         float[] pose = ModifierCalculator.fitPlane(x, z, drop, wheels);
-        rt.suspensionSink = pose[0];
+        // SBW's collision already holds the hull up on the ground: springs may tilt it and let it settle into dips,
+        // but never lift it as a whole (that left vehicles floating)
+        rt.suspensionSink = Math.max(0f, pose[0]);
         rt.suspensionPitch = Mth.clamp(pose[1], -MAX_TILT, MAX_TILT);
         rt.suspensionRoll = Mth.clamp(pose[2], -MAX_TILT, MAX_TILT);
     }
@@ -140,10 +142,17 @@ public final class Suspension {
      */
     private static boolean spring(VehicleEntity vehicle, PartDefinition def, double cx, double cy, double cz,
                                   double radius, double travel, double[] w, int k3, double stiffness, double zeta, double sag) {
-        // Ground under the wheel's rest point; the transform carries the hull's current pose, and the wheel sits
-        // (1 - HULL_SHARE) of its compression above that point, so contact means w = gap / (1 - HULL_SHARE)
-        Vector3d bottom = vehicle.getTransformFromString(def.transform(), 1f)
-                .transformPosition(new Vector3d(cx, cy - radius, cz));
+        // Ground under the wheel's rest point, measured on SBW's own hull pose (without the pose the springs give
+        // it): the hull carries HULL_SHARE of the compression and the wheel the rest, so contact means w = gap.
+        // Measuring on the sprung pose instead fed the hull's motion back into the springs and made it shake.
+        PartRuntime rt = PartManager.runtime(vehicle);
+        rt.suppressWheelPose = true;
+        Vector3d bottom;
+        try {
+            bottom = vehicle.getTransformFromString(def.transform(), 1f).transformPosition(new Vector3d(cx, cy - radius, cz));
+        } finally {
+            rt.suppressWheelPose = false;
+        }
         // Probe a little further than the travel: a wheel only loses grip when the ground is truly out of reach
         double reach = travel * 2 + 0.25;
         BlockHitResult hit = vehicle.level().clip(new ClipContext(new Vec3(bottom.x, bottom.y + reach, bottom.z),
@@ -154,9 +163,9 @@ public final class Suspension {
         // measure from it, so a slightly misplaced box never leaves a wheel sagging or a hull leaning
         if (contact && vehicle.onGround() && Math.abs(vehicle.getXRot()) < 2f && Math.abs(vehicle.getRoll()) < 2f
                 && Math.abs(gap - w[k3 + 3]) < travel) {
-            w[k3 + 3] += (gap - w[k3 + 3]) * 0.02;
+            w[k3 + 3] += (gap - w[k3 + 3]) * 0.1;
         }
-        double target = Mth.clamp((gap - w[k3 + 3]) / (1 - HULL_SHARE), -travel * sag, travel);
+        double target = Mth.clamp(gap - w[k3 + 3], -travel * sag, travel);
         // Softer for longer travel; capped so one tick never overshoots
         double k = Math.min(0.5, STIFFNESS * stiffness * 0.5 / Math.max(radius, travel / TRAVEL));
         // Shock absorber applied implicitly: stable at any damping, so the wheel never chatters tick to tick
