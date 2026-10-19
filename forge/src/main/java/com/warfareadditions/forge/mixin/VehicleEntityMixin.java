@@ -154,7 +154,8 @@ public abstract class VehicleEntityMixin implements PartHolder {
         self.setSubEngineDamaged(false);
         // Vehicle health follows the parts (definitions with a body part); also catches SBW's own hull heals
         float fraction = DamageModel.vehicleHealthFraction(parts);
-        if (!Float.isNaN(fraction) && !self.isWreck() && !self.level().isClientSide()) {
+        if (!Float.isNaN(fraction) && !self.isWreck() && !self.level().isClientSide()
+                && !PartManager.runtime(self).forcedDeath) {
             float target = self.getMaxHealth() * fraction;
             if (Math.abs(self.getHealth() - target) > 0.01f) self.setHealth(target);
         }
@@ -221,6 +222,12 @@ public abstract class VehicleEntityMixin implements PartHolder {
     private void wa$canShoot(LivingEntity living, CallbackInfoReturnable<Boolean> cir) {
         VehicleEntity self = wa$self();
         if (WeaponHandler.disabled(self, WeaponHandler.weaponOf(self, living))) cir.setReturnValue(false);
+    }
+
+    /** Broken weapons drop out of the loadout: weapon switching skips them. */
+    @Inject(method = "changeWeapon(IIZ)V", at = @At("RETURN"), require = 1)
+    private void wa$skipBrokenWeapons(int seat, int value, boolean scroll, CallbackInfo ci) {
+        WeaponHandler.afterWeaponChange(wa$self(), seat, value, scroll);
     }
 
     /** Both SBW versions: vehicleShoot(LivingEntity, UUID, Vec3), the seat's selected weapon. */

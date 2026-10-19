@@ -14,7 +14,25 @@ public final class TurretFlight {
     public static final double LAND_TICKS = (LAUNCH_UP + Math.sqrt(LAUNCH_UP * LAUNCH_UP + 2 * GRAVITY * LAND_DROP)) / GRAVITY;
     public static final double REST_TICKS = 60;
 
+    /** A landed turret wreck's health as a share of its ring's max health, and its hitbox limits (blocks). */
+    public static final double WRECK_HEALTH = 1.0, WRECK_MIN_WIDTH = 0.8, WRECK_MAX_WIDTH = 4.5;
+
     private TurretFlight() {
+    }
+
+    /** Where the turret lands (offset in model pixels, as {@link #pose} gives at touchdown). */
+    public static void landing(int seed, float[] out) {
+        pose(LAND_TICKS, seed, out);
+    }
+
+    /** Hitbox width of a landed turret wreck from its ring box (full sizes, blocks). */
+    public static double wreckWidth(double sizeX, double sizeZ) {
+        return Math.max(WRECK_MIN_WIDTH, Math.min(WRECK_MAX_WIDTH, Math.max(sizeX, sizeZ)));
+    }
+
+    /** Hitbox height of a landed turret wreck of the given width. */
+    public static double wreckHeight(double width) {
+        return Math.max(0.6, Math.min(1.6, width * 0.4));
     }
 
     /**

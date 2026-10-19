@@ -27,6 +27,8 @@ import java.util.List;
  * @param effects    effect overrides
  * @param essential  whether the part's health counts toward the vehicle's health (JSON {@code counts_for_vehicle_health},
  *                   defaults to {@link PartType#essential()})
+ * @param fallsOff   a destroyed {@link PartType#TURRET_RING} throws the turret off (JSON {@code falls_off}, default true);
+ *                   false keeps a one-piece turret on, jammed, blackened and burning (e.g. the speedboat's)
  */
 public record PartDefinition(
         String id,
@@ -44,7 +46,8 @@ public record PartDefinition(
         List<String> hideBones,
         EffectOverrides effects,
         boolean essential,
-        Mat3 localRotation
+        Mat3 localRotation,
+        boolean fallsOff
 ) {
     /** Largest engine box volume (m³) that counts as a small engine (fitted with SBW's Motor, not the Large Motor). */
     public static final double SMALL_ENGINE_VOLUME = 1.0;
@@ -52,6 +55,14 @@ public record PartDefinition(
     /** Whether this is an engine small enough for SBW's Motor (light helicopters, small boats, karts). */
     public boolean isSmallEngine() {
         return type() == com.warfareadditions.core.part.PartType.ENGINE && size[0] * size[1] * size[2] <= SMALL_ENGINE_VOLUME;
+    }
+
+    /** Smallest propeller box volume (m³) that needs SBW's Large Propeller instead of the Propeller (the Kirov's). */
+    public static final double LARGE_PROPELLER_VOLUME = 10.0;
+
+    /** Whether this is a propeller big enough to need SBW's Large Propeller. */
+    public boolean isLargePropeller() {
+        return type() == com.warfareadditions.core.part.PartType.PROPELLER && size[0] * size[1] * size[2] >= LARGE_PROPELLER_VOLUME;
     }
 
     public double halfX() {

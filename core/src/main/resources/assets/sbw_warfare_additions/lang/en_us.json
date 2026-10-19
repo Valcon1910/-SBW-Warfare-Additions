@@ -1,4 +1,5 @@
 {
+  "entity.sbw_warfare_additions.turret_wreck": "Turret Wreck",
   "item.sbw_warfare_additions.field_repair_kit": "Field Repair Kit",
   "item.sbw_warfare_additions.track.tooltip": "Hold right-click on a destroyed tank track for 5 s to fit it (stand next to the vehicle)",
   "item.sbw_warfare_additions.propeller.tooltip": "Hold right-click on a destroyed rotor or propeller for 5 s to fit it (stand next to the vehicle). Large Propeller: main rotors and lift fans. Propeller: tail rotors and small propellers.",
@@ -12,6 +13,7 @@
 
   "key.categories.sbw_warfare_additions": "[SBW] Warfare Additions",
   "key.sbw_warfare_additions.toggle_debug": "Toggle part hitbox debug view",
+  "key.sbw_warfare_additions.expanded_display": "Show expanded damage panel (hold)",
 
   "message.sbw_warfare_additions.weapon_destroyed": "This weapon is destroyed",
   "message.sbw_warfare_additions.repair_kit_disabled": "Field Repair Kits are disabled on this server",
@@ -61,6 +63,10 @@
   "part.sbw_warfare_additions.id.track_right": "Right Track",
   "part.sbw_warfare_additions.id.turret_ring": "Turret Ring",
   "part.sbw_warfare_additions.id.main_gun": "Main Gun",
+  "part.sbw_warfare_additions.id.missile_launcher": "Missile Launcher",
+  "part.sbw_warfare_additions.id.rocket_pod_left": "Left Rocket Pod",
+  "part.sbw_warfare_additions.id.rocket_pod_right": "Right Rocket Pod",
+  "part.sbw_warfare_additions.id.weapon_station": "Weapon Station",
   "part.sbw_warfare_additions.id.turret": "Turret",
   "part.sbw_warfare_additions.id.main_rotor": "Main Rotor",
   "part.sbw_warfare_additions.id.tail_rotor": "Tail Rotor",
