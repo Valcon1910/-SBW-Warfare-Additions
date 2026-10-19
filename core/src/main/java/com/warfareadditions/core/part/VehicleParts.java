@@ -92,22 +92,19 @@ public final class VehicleParts {
     /** Whether a turret ring is destroyed, so the turret (and everything on it) has been thrown off. */
     public boolean turretOff() {
         for (int i = 0; i < size(); i++) {
-            if (enabled[i] && health[i] <= 0 && part(i).type() == PartType.TURRET_RING) return true;
+            if (enabled[i] && health[i] <= 0 && part(i).type() == PartType.TURRET_RING && part(i).fallsOff()) return true;
         }
         return false;
     }
 
     /**
-     * Whether part {@code i} is no longer on the vehicle and so takes no hits: a destroyed wheel, track, main gun or
-     * other part whose model is hidden, or anything mounted on a turret that has been thrown off. Its box is still
-     * used to aim repairs at the empty spot.
+     * Whether part {@code i} takes no more hits: any destroyed part except the hull body (shots pass through to what
+     * is behind it), or anything mounted on a turret that has been thrown off. Its box is still used to aim repairs.
      */
     public boolean hitboxGone(int i) {
         if (!enabled[i]) return false;
         PartDefinition def = part(i);
-        if (health[i] <= 0 && (def.type().isLocomotion() || def.type() == PartType.MAIN_GUN || !def.hideBones().isEmpty())) {
-            return true;
-        }
+        if (health[i] <= 0 && def.type() != PartType.BODY) return true;
         return def.attachment() != Attachment.HULL && def.type() != PartType.TURRET_RING && turretOff();
     }
 

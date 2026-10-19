@@ -59,6 +59,39 @@ public final class WeaponHandler {
         return true;
     }
 
+    /**
+     * A broken turret or gun drops out of the seat's weapon loadout: after SBW switches weapons (scroll or number key),
+     * a destroyed weapon is skipped in the same direction. A seat with nothing left keeps its weapon (it can't fire).
+     */
+    public static void afterWeaponChange(VehicleEntity vehicle, int seat, int value, boolean scroll) {
+        if (PartManager.peek(vehicle) == null) return;
+        int step = scroll && value < 0 ? -1 : 1;
+        skipBroken(vehicle, seat, step);
+    }
+
+    /** Server, after part changes: any seat whose selected weapon just broke switches to its next working weapon. */
+    public static void dropBrokenWeapons(VehicleEntity vehicle) {
+        Modifiers m = PartManager.modifiers(vehicle);
+        if (m == null || (m.disabledWeapons.isEmpty() && !m.allWeaponsDisabled)) return;
+        for (int seat = 0; seat < vehicle.getMaxPassengers(); seat++) skipBroken(vehicle, seat, 1);
+    }
+
+    private static void skipBroken(VehicleEntity vehicle, int seat, int step) {
+        String current = vehicle.getGunName(seat);
+        if (current == null || !disabled(vehicle, current)) return;
+        int n = 0;
+        while (n < 64 && vehicle.getGunName(seat, n) != null) n++;
+        if (n < 2) return;
+        int index = vehicle.getWeaponIndex(seat);
+        for (int k = 1; k < n; k++) {
+            int i = Math.floorMod(index + k * step, n);
+            if (!disabled(vehicle, vehicle.getGunName(seat, i))) {
+                vehicle.setWeaponIndex(seat, i);
+                return;
+            }
+        }
+    }
+
     /** Server-side random spread for weapons of a damaged main gun. */
     public static Vec3 spread(VehicleEntity vehicle, Vec3 direction, String weapon) {
         if (direction == null || PartManager.peek(vehicle) == null) return direction;

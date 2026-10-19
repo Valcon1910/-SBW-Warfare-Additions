@@ -79,8 +79,9 @@ public final class EffectPlanner {
                         emit(out, budget, random, EffectKind.SMOKE_HEAVY, i, 0.6 * s, 1);
                         emit(out, budget, random, EffectKind.SMOKE_COLUMN, i, 0.35 * s, 1);
                     }
-                    // A destroyed turret ring throws its turret off (see TurretFlight): the ring smokes, it doesn't burn
-                    if (!inWater && type != PartType.TURRET_RING && !Boolean.FALSE.equals(def.effects().fire())) {
+                    // A destroyed turret ring throws its turret off (see TurretFlight): the ring smokes, it doesn't burn.
+                    // A one-piece turret that stays on (falls_off false) burns where it is
+                    if (!inWater && (type != PartType.TURRET_RING || !def.fallsOff()) && !Boolean.FALSE.equals(def.effects().fire())) {
                         emit(out, budget, random, EffectKind.WRECK_FIRE, i, 0.5 * s, 1);
                     }
                 }

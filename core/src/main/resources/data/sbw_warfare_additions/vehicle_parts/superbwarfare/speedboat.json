@@ -1,5 +1,5 @@
 {
-  "_comment": "superbwarfare:speedboat: only a body (100% of the vehicle's health) and the machine-gun turret, which disappears when destroyed and doesn't count toward vehicle health. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\"); size is full edge length.",
+  "_comment": "superbwarfare:speedboat: only a body (100% of the vehicle's health) and the machine-gun turret, which stays on blackened, smoking and burning when destroyed (falls_off false) and doesn't count toward vehicle health. Coordinates are in SBW transform space (hull = \"Default\", turret = \"Turret\"); size is full edge length.",
   "vehicle": "superbwarfare:speedboat",
   "parts": [
     {
@@ -35,10 +35,12 @@
       "weapons": [
         "MachineGun"
       ],
-      "hide_bones": [
-        "weapon"
-      ],
-      "counts_for_vehicle_health": false
+      "counts_for_vehicle_health": false,
+      "falls_off": false,
+      "effects": {
+        "fire": true,
+        "smoke": true
+      }
     },
     {
       "id": "engine",

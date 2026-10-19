@@ -155,6 +155,7 @@ public final class PartManager {
             if (parts == null || vehicle.isRemoved()) continue;
             WANetwork.sendState(vehicle, parts, null);
             parts.clearDirty();
+            WeaponHandler.dropBrokenWeapons(vehicle);
         }
         DIRTY.clear();
     }
