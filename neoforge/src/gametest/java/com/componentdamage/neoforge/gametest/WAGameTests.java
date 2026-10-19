@@ -515,4 +515,24 @@ public final class WAGameTests {
             if (maxPitch[0] < 10f) helper.fail("airship did not dive nose first: max pitch " + maxPitch[0]);
         });
     }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    public static void wheellessVehicleRestsOnHull(GameTestHelper helper) {
+        VehicleEntity lav = spawnVehicle(helper, "superbwarfare:lav_150", START);
+        double[] startY = new double[1];
+        helper.runAfterDelay(40, () -> {
+            startY[0] = lav.getY();
+            VehicleParts parts = parts(helper, lav);
+            for (int i = 0; i < parts.size(); i++) {
+                if (parts.part(i).type() == com.componentdamage.core.part.PartType.WHEEL) destroy(lav, parts, parts.part(i).id());
+            }
+        });
+        helper.runAfterDelay(150, () -> {
+            double drop = startY[0] - lav.getY();
+            // The LAV-150's hull underside sits 0.625 above the ground on its wheels
+            if (drop < 0.5) helper.fail("hull did not settle: dropped " + drop);
+            if (lav.getBoundingBox().minY < startY[0] - 0.2) helper.fail("collision box sank into the ground: " + lav.getBoundingBox());
+            helper.succeed();
+        });
+    }
 }

@@ -66,9 +66,15 @@ public final class ModifierCalculator {
         int wheelCount = 0;
         // How far the hull's underside sits above the ground: where it comes to rest with its wheels gone
         double belly = Double.MAX_VALUE;
+        // Only hull-mounted parts count: turret and gun boxes are placed in the turret's own frame
+        String hullFrame = null;
+        for (int i = 0; i < parts.size(); i++) {
+            if (parts.part(i).type() == PartType.BODY) hullFrame = parts.part(i).transform();
+        }
         for (int i = 0; i < parts.size(); i++) {
             PartDefinition d = parts.part(i);
             if (d.type() == PartType.WHEEL || d.type().isTrack() || !parts.enabled(i)) continue;
+            if (!java.util.Objects.equals(d.transform(), hullFrame)) continue;
             belly = Math.min(belly, d.center()[1] - d.size()[1] * 0.5);
         }
         int wheelsLeft = 0, wheelsRight = 0, deadLeft = 0, deadRight = 0;
