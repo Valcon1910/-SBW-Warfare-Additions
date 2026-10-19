@@ -145,6 +145,7 @@ public final class PartManager {
         DIRTY.add(vehicle);
         if (parts.anyBurning()) BURNING.add(vehicle);
         runtime(vehicle).modifiersTime = Long.MIN_VALUE;
+        SbwTurretWreck.afterCommit(vehicle, parts);
     }
 
     /** Server tick end: sends one coalesced state packet per changed vehicle. */

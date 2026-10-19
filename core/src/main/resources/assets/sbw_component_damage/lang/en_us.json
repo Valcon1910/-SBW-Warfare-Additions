@@ -1,5 +1,4 @@
 {
-  "entity.sbw_component_damage.turret_wreck": "Turret Wreck",
   "item.sbw_component_damage.field_repair_kit": "Field Repair Kit",
   "item.sbw_component_damage.track.tooltip": "Hold right-click on a destroyed tank track for 5 s to fit it (stand next to the vehicle)",
   "item.sbw_component_damage.propeller.tooltip": "Hold right-click on a destroyed rotor or propeller for 5 s to fit it (stand next to the vehicle). Large Propeller: main rotors and lift fans. Propeller: tail rotors and small propellers.",

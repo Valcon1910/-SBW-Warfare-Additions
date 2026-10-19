@@ -35,6 +35,9 @@ public final class PartRuntime {
     public net.minecraft.world.phys.Vec3 fanLastPos;
     public double fanFallSpeed;
 
+    /** Server: a destroyed turret ring threw the turret off as SBW's turret wreck (SbwTurretWreck). */
+    public boolean ringThrewTurret;
+
     /** Re-entrancy guard for onHurt when we re-invoke it with an adjusted hull amount. */
     public boolean reentrant;
 
@@ -79,8 +82,6 @@ public final class PartRuntime {
     public boolean turretRingDestroyed;
     /** Client: a one-piece turret that stays on when destroyed (falls_off false) is destroyed, so it is drawn charred. */
     public boolean turretCharred;
-    /** Client: the wreck of this vehicle's thrown-off turret, while it lies on the ground (null = none seen). */
-    public com.componentdamage.forge.entity.TurretWreckEntity turretWreck;
     /** Client: game time the turret was thrown off, NaN if it was already gone when this vehicle was first seen. */
     public double turretLaunch = Double.NaN;
     /** Client: the hull was destroyed with the turret still on, so the turret popped off too. */
