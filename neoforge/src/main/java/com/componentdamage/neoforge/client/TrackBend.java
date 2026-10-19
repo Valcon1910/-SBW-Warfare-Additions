@@ -28,6 +28,22 @@ public final class TrackBend {
         final int[] lastWheel = {-1, -1};
     }
 
+    /**
+     * Per vehicle: the static strip each SBW model draws along the inside of its tracks ({@code {left, right}}). It
+     * cannot bend, so it is hidden while that track's road wheels are pushed off their rest line.
+     */
+    private static final Map<String, String[]> BELTS = Map.of(
+            "bmp_2", new String[] {"bone21", "bone45"},
+            "bradley", new String[] {"bone2", "trk"},
+            "m_1a_2", new String[] {"trk", "trk2"},
+            "plz_05", new String[] {"bone21", "bone2"},
+            "prism_tank", new String[] {"bone21", "bone45"},
+            "t_90a", new String[] {"bone48", "bone32"},
+            "yx_100", new String[] {"bone2", "bone3"},
+            "ztz_99a", new String[] {"ring_l", "ring_l2"});
+    /** Road wheel displacement (blocks) beyond which a track counts as bent. */
+    private static final double BENT = 0.02;
+
     private TrackBend() {
     }
 
@@ -83,5 +99,39 @@ public final class TrackBend {
             weight = Math.min(weight, 1f);
         }
         return weight * Suspension.trackOffset(rt, parts, part, u, partialTick);
+    }
+
+    /** Whether {@code bone} is a track's static inner strip that should be hidden because that track is bent. */
+    public static boolean beltHidden(VehicleEntity vehicle, String bone) {
+        String[] belts = BELTS.get(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(vehicle.getType()).getPath());
+        if (belts == null) return false;
+        int side = bone.equals(belts[0]) ? 0 : bone.equals(belts[1]) ? 1 : -1;
+        return side >= 0 && bent(vehicle, side);
+    }
+
+    /** Whether either track of {@code vehicle} is bent (cheap pre-check for the bone hiders). */
+    public static boolean anyBent(VehicleEntity vehicle) {
+        return bent(vehicle, 0) || bent(vehicle, 1);
+    }
+
+    private static boolean bent(VehicleEntity vehicle, int side) {
+        VehicleParts parts = PartManager.peek(vehicle);
+        if (parts == null) return false;
+        double[] t = PartManager.runtime(vehicle).trackSuspension;
+        if (t == null) return false;
+        PartType want = side == 0 ? PartType.TRACK_LEFT : PartType.TRACK_RIGHT;
+        int start = 0;
+        for (int i = 0; i < parts.size(); i++) {
+            if (!parts.part(i).type().isTrack()) continue;
+            int count = Suspension.roadWheels(parts.part(i));
+            if (parts.part(i).type() == want) {
+                for (int s = start; s < start + count && s * 4 < t.length; s++) {
+                    if (Math.abs(t[s * 4]) > BENT) return true;
+                }
+                return false;
+            }
+            start += count;
+        }
+        return false;
     }
 }
