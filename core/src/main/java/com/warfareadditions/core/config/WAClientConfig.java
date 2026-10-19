@@ -55,7 +55,7 @@ public interface WAClientConfig {
         public static final double EFFECT_DISTANCE = 96.0;
         public static final int MAX_PARTICLES = 12;
         public static final int HUD_X = 6;
-        public static final int HUD_Y = 80;
+        public static final int HUD_Y = 6;
         public static final int DISPLAY_SIZE = 144;
         public static final int GUNNER_DISPLAY_SIZE = 64;
 

@@ -46,7 +46,7 @@ import java.util.Map;
 /**
  * Draws a vehicle's damage display: the vehicle's own model rendered from straight above by SBW's renderer (so it
  * matches the vehicle exactly, destroyed tracks hidden included), hull forward up, with every damaged part tinted on
- * top in its footprint (yellow, orange, red, crossed out in red when destroyed, blinking orange while burning). The zoom is fixed
+ * top in its footprint (yellow, orange, red, red with a bright red frame when destroyed, blinking orange while burning). The zoom is fixed
  * per vehicle type ({@link PlanView.Extents}), so nothing jumps or pulses while the vehicle or turret turns.
  * Vehicles without a part definition get their SBW turret, wheel and engine boxes tinted by SBW's own health.
  */
@@ -63,6 +63,10 @@ public final class PlanRenderer {
     /** SBW 0.8.9.2+: tells its renderer the next draw is in a GUI, so it draws the full model instead of a distance LOD. */
     private static final MethodHandle MARK_GUI = findMarkGui();
     private static boolean broken;
+    /** Colour the removed parts are drawn with: a strong red, like the destroyed tint's frame. */
+    private static final float REMOVED_R = 1f, REMOVED_G = 0.2f, REMOVED_B = 0.2f;
+    /** How far (blocks) the removed parts' pass is sunk below the model, see {@link #render}. */
+    private static final float REMOVED_SINK = 0.05f;
     /** Warning marks over essential parts, in GUI coordinates: x, y, 1 if destroyed else 0 (see {@link #marks}). */
     private static final it.unimi.dsi.fastutil.floats.FloatArrayList MARKS = new it.unimi.dsi.fastutil.floats.FloatArrayList();
 
@@ -115,27 +119,21 @@ public final class PlanRenderer {
             drawTints(g, vehicle, parts, ox, oz, hullYaw, BORDER_PX / scale);
             pose.popPose();
             if (anyRemoved(parts)) {
-                // Removed parts (a destroyed gun or rotor that came off), drawn last so they sit in front of the hull
-                // like the part did: tinted where the whole model's pixels would be, so they keep their own shape. The
-                // model is drawn to depth only, with nothing hidden
-                RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+                // Removed parts (a destroyed gun or rotor that came off): the whole model again, in red, only where it
+                // is nearer than what is already drawn, so exactly the removed parts' own pixels turn red, in front.
+                // Sunk a little, so the rest of the model fails the depth test against itself
                 pose.pushPose();
+                pose.translate(0f, -REMOVED_SINK, 0f);
                 pose.mulPose(Axis.YP.rotationDegrees(viewYaw));
                 BoneHider.showAll = true;
-                RenderSystem.colorMask(false, false, false, false);
+                RenderSystem.setShaderColor(REMOVED_R, REMOVED_G, REMOVED_B, 1f);
                 try {
                     drawModel(g, vehicle, hullYaw, partialTick);
                 } finally {
-                    RenderSystem.colorMask(true, true, true, true);
+                    RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
                     BoneHider.showAll = false;
                 }
                 pose.popPose();
-                pose.pushPose();
-                pose.mulPose(Axis.YP.rotationDegrees(viewYaw - hullYaw));
-                g.flush();
-                tints(g, vehicle, parts, ox, oz, hullYaw, BORDER_PX / scale, true);
-                pose.popPose();
-                RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
             }
         } catch (RuntimeException | LinkageError e) {
             // Never take the HUD down with us: fall back to no display for the rest of the session
@@ -323,18 +321,6 @@ public final class PlanRenderer {
             tri(vc, mat, PLAN.x(0), PLAN.z(0), PLAN.x(i), PLAN.z(i), PLAN.x(i + 1), PLAN.z(i + 1), argb);
         }
         int edge = PlanView.edge(argb);
-        if (PlanView.isDestroyed(argb)) {
-            // Cross it out: a strip from each corner through the centre to the opposite side
-            for (int i = 0; i < n; i++) {
-                float ax = PLAN.x(i), az = PLAN.z(i);
-                float bx = 2 * cx - ax, bz = 2 * cz - az;
-                float len = (float) Math.sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az));
-                if (len < 1.0e-6f) continue;
-                float dx = -(bz - az) / len * width * 0.5f, dz = (bx - ax) / len * width * 0.5f;
-                tri(vc, mat, ax - dx, az - dz, bx - dx, bz - dz, bx + dx, bz + dz, edge);
-                tri(vc, mat, ax - dx, az - dz, bx + dx, bz + dz, ax + dx, az + dz, edge);
-            }
-        }
         for (int i = 0; i < n; i++) {
             int j = (i + 1) % n;
             float ax = PLAN.x(i), az = PLAN.z(i), bx = PLAN.x(j), bz = PLAN.z(j);
