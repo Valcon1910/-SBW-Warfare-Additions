@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.warfareadditions.neoforge.client.BoneHider;
 import com.warfareadditions.neoforge.client.TurretFlightRender;
+import com.warfareadditions.neoforge.client.WheelPoseRender;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,6 +33,14 @@ public abstract class VehicleRendererMixin {
     private static final Quaternionf WA_TUMBLE = new Quaternionf();
     @Unique
     private int wa$pushed;
+
+    /** After SBW has posed the hull (position, yaw, pitch, roll): broken wheels drop and lean it. */
+    @Inject(method = "vehicleAxis(Lcom/atsuishio/superbwarfare/entity/vehicle/base/VehicleEntity;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",
+            at = @At("TAIL"), require = 0)
+    private void wa$wheelPose(VehicleEntity vehicle, PoseStack poseStack, float entityYaw, float partialTicks,
+                              org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        WheelPoseRender.apply(vehicle, poseStack, partialTicks);
+    }
 
     @Inject(method = "renderRecursively(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/atsuishio/superbwarfare/entity/vehicle/base/VehicleEntity;Lsoftware/bernie/geckolib/cache/object/GeoBone;Lnet/minecraft/client/renderer/RenderType;Lnet/minecraft/client/renderer/MultiBufferSource;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZFIII)V",
             at = @At("HEAD"), cancellable = true, require = 0)
