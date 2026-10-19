@@ -18,7 +18,7 @@ public final class BoneHider {
     public static boolean any(VehicleEntity vehicle) {
         if (showAll) return false;
         PartRuntime rt = PartManager.runtime(vehicle);
-        return !rt.hiddenBones.isEmpty() || rt.hiddenPrefixes.length > 0 || rt.turretOff();
+        return !rt.hiddenBones.isEmpty() || rt.hiddenPrefixes.length > 0 || rt.turretOff() || TrackBend.anyBent(vehicle);
     }
 
     /** Brightness a charred bone (and the bones under it) is drawn with. */
@@ -33,6 +33,8 @@ public final class BoneHider {
         if (showAll) return false;
         PartRuntime rt = PartManager.runtime(vehicle);
         if (!rt.hiddenBones.isEmpty() && rt.hiddenBones.contains(bone)) return true;
+        // A bent track's inner strip cannot bend with it
+        if (TrackBend.beltHidden(vehicle, bone)) return true;
         if (rt.turretOff() && bone.equals(TurretFlightRender.BONE) && TurretFlightRender.gone(vehicle)) return true;
         for (String prefix : rt.hiddenPrefixes) {
             if (bone.startsWith(prefix)) return true;
