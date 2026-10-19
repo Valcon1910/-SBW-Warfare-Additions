@@ -7,15 +7,69 @@
       "type": "BODY",
       "center": [
         0,
-        1.0,
+        0.82,
+        0.257
+      ],
+      "size": [
+        2.112,
+        1.427,
+        2.108
+      ],
+      "max_health": 20
+    },
+    {
+      "id": "wing_left",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        0.897,
+        1.102,
         0
       ],
       "size": [
-        2.0,
-        2.0,
-        2.0
+        0.903,
+        0.2,
+        1.649
       ],
-      "max_health": 20
+      "max_health": 5,
+      "hide_bones": [
+        "wing"
+      ]
+    },
+    {
+      "id": "wing_right",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        -0.897,
+        1.102,
+        0
+      ],
+      "size": [
+        0.903,
+        0.2,
+        1.649
+      ],
+      "max_health": 5,
+      "hide_bones": [
+        "wing2"
+      ]
+    },
+    {
+      "id": "bomb",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        0.45,
+        0
+      ],
+      "size": [
+        0.7,
+        0.5,
+        0.7
+      ],
+      "max_health": 5,
+      "weapons": [
+        "MelonBomb"
+      ]
     }
   ]
 }
