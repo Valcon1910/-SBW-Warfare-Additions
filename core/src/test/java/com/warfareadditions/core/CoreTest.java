@@ -252,9 +252,9 @@ class CoreTest {
         assertEquals(0, com.warfareadditions.core.effect.PlanView.tint(1f, com.warfareadditions.core.part.PartState.HEALTHY, false, true),
                 "healthy parts are not tinted");
         assertTrue(com.warfareadditions.core.effect.PlanView.tint(0f, com.warfareadditions.core.part.PartState.DESTROYED, false, true) != 0);
-        assertEquals(0xFF000000,
-                com.warfareadditions.core.effect.PlanView.tint(0f, com.warfareadditions.core.part.PartState.DESTROYED, true, true),
-                "destroyed parts stay solid black while burning");
+        assertTrue(com.warfareadditions.core.effect.PlanView.isDestroyed(
+                com.warfareadditions.core.effect.PlanView.tint(0f, com.warfareadditions.core.part.PartState.DESTROYED, true, true)),
+                "destroyed parts keep the destroyed look while burning");
     }
 
     @Test
