@@ -16,6 +16,7 @@ import com.mojang.math.Axis;
 import com.warfareadditions.core.WAConstants;
 import com.warfareadditions.core.config.WAConfig;
 import com.warfareadditions.core.definition.PartDefinition;
+import com.warfareadditions.core.effect.HudColors;
 import com.warfareadditions.core.effect.PlanView;
 import com.warfareadditions.core.math.Obb;
 import com.warfareadditions.core.part.PartState;
@@ -63,6 +64,8 @@ public final class PlanRenderer {
     /** SBW 0.8.9.2+: tells its renderer the next draw is in a GUI, so it draws the full model instead of a distance LOD. */
     private static final MethodHandle MARK_GUI = findMarkGui();
     private static boolean broken;
+    /** Warning marks over essential parts, in GUI coordinates: x, y, 1 if destroyed else 0 (see {@link #marks}). */
+    private static final it.unimi.dsi.fastutil.floats.FloatArrayList MARKS = new it.unimi.dsi.fastutil.floats.FloatArrayList();
 
     private PlanRenderer() {
     }
@@ -95,6 +98,7 @@ public final class PlanRenderer {
         g.flush();
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         g.enableScissor(x, y, x + w, y + h);
+        MARKS.clear();
         pose.pushPose();
         // Straight down onto the ground plane: hull frame +z (forward) up the screen, +x (left) to the left, up toward
         // us. The whole model stays below this layer's depth: above it is outside the GUI's depth range
@@ -137,9 +141,10 @@ public final class PlanRenderer {
                     WAConstants.MOD_NAME, e.toString());
         } finally {
             pose.popPose();
-            g.disableScissor();
             // Our depth values must not hide HUD elements drawn after us
             RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+            if (!broken) marks(g);
+            g.disableScissor();
         }
         return !broken;
     }
@@ -220,7 +225,13 @@ public final class PlanRenderer {
                 if (def.type() == PartType.BODY) continue;
                 if (removed(def, parts.state(i)) != removed) continue;
                 int color = PlanView.tint(parts.fraction(i), parts.state(i), parts.burning(i), blink);
-                if (color != 0 && PLAN.footprint(parts.obb(i), null) > 0) part(vc, mat, color, border);
+                if (color != 0 && PLAN.footprint(parts.obb(i), null) > 0) {
+                    part(vc, mat, color, border);
+                    PartState state = parts.state(i);
+                    if (def.essential() && (state == PartState.CRITICAL || state == PartState.DESTROYED)) {
+                        mark(mat, state == PartState.DESTROYED);
+                    }
+                }
             }
         } else {
             // SBW's boxes are placed once per tick: frame them with the tick's position and yaw
@@ -259,6 +270,39 @@ public final class PlanRenderer {
             RenderSystem.depthMask(true);
             RenderSystem.disableBlend();
         }
+    }
+
+    /** Remembers a warning mark at the centre of the current footprint, on screen. */
+    private static void mark(Matrix4f mat, boolean destroyed) {
+        int n = PLAN.count();
+        float cx = 0, cz = 0;
+        for (int i = 0; i < n; i++) {
+            cx += PLAN.x(i);
+            cz += PLAN.z(i);
+        }
+        org.joml.Vector3f p = mat.transformPosition(cx / n, TINT_Y, cz / n, new org.joml.Vector3f());
+        MARKS.add(p.x);
+        MARKS.add(p.y);
+        MARKS.add(destroyed ? 1f : 0f);
+    }
+
+    /**
+     * Red "!" over every essential part that is about to break (pulsing) or broken (solid), on top of the display.
+     */
+    private static void marks(GuiGraphics g) {
+        if (MARKS.isEmpty()) return;
+        net.minecraft.client.gui.Font font = Minecraft.getInstance().font;
+        float t = (System.currentTimeMillis() % 1000L) / 1000f;
+        int pulse = 0x40 + (int) (0xBF * (0.5f + 0.5f * Mth.sin(t * Mth.TWO_PI)));
+        g.pose().pushPose();
+        g.pose().translate(0f, 0f, 200f);
+        for (int i = 0; i + 2 < MARKS.size(); i += 3) {
+            int alpha = MARKS.getFloat(i + 2) > 0f ? 0xFF : pulse;
+            int color = (alpha << 24) | (HudColors.RED & 0xFFFFFF);
+            int mx = Math.round(MARKS.getFloat(i)), my = Math.round(MARKS.getFloat(i + 1));
+            g.drawString(font, "!", mx - font.width("!") / 2, my - font.lineHeight / 2, color, true);
+        }
+        g.pose().popPose();
     }
 
     /** The current footprint: filled with {@code argb}, framed by a solid border {@code width} wide inside it. */
