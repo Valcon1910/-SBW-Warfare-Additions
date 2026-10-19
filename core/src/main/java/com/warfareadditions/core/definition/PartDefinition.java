@@ -54,6 +54,14 @@ public record PartDefinition(
         return type() == com.warfareadditions.core.part.PartType.ENGINE && size[0] * size[1] * size[2] <= SMALL_ENGINE_VOLUME;
     }
 
+    /** Smallest propeller box volume (m³) that needs SBW's Large Propeller instead of the Propeller (the Kirov's). */
+    public static final double LARGE_PROPELLER_VOLUME = 10.0;
+
+    /** Whether this is a propeller big enough to need SBW's Large Propeller. */
+    public boolean isLargePropeller() {
+        return type() == com.warfareadditions.core.part.PartType.PROPELLER && size[0] * size[1] * size[2] >= LARGE_PROPELLER_VOLUME;
+    }
+
     public double halfX() {
         return size[0] * 0.5;
     }
