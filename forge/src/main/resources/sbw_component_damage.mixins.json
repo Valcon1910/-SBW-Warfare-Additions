@@ -8,6 +8,7 @@
     "VehicleEntityMixin",
     "VehicleShootFinalMixin",
     "VehicleShoot0892Mixin",
+    "VehicleDestroy0892Mixin",
     "RepairToolItemMixin"
   ],
   "client": [

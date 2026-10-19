@@ -10,7 +10,6 @@ import com.componentdamage.core.effect.PartExplosion;
 import com.componentdamage.core.math.Obb;
 import com.componentdamage.core.part.PartType;
 import com.componentdamage.core.part.VehicleParts;
-import com.componentdamage.forge.entity.TurretWreckEntity;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -217,9 +216,9 @@ public final class PartDamageHandler {
         PartDefinition def = parts.part(change.index());
         WAConfig cfg = WAConfig.get();
         explode(vehicle, parts.obb(change.index()), def.type());
-        // A thrown-off turret lands beside the hull as a wreck with its own health
+        // A thrown-off turret becomes SBW's own turret wreck
         if (def.type() == PartType.TURRET_RING && def.fallsOff() && !vehicle.isWreck()) {
-            TurretWreckEntity.spawn(vehicle, parts, change.index());
+            SbwTurretWreck.spawn(vehicle);
         }
         if (def.type() == PartType.AMMO_RACK && cfg.ammoRackDetonationChance() > 0
                 && vehicle.getRandom().nextDouble() < cfg.ammoRackDetonationChance()

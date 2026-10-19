@@ -40,7 +40,6 @@ public final class WAClient {
     public static void init(IEventBus modBus) {
         modBus.addListener(WAClient::registerOverlays);
         modBus.addListener(WAClient::registerKeys);
-        modBus.addListener(WAClient::registerRenderers);
         MinecraftForge.EVENT_BUS.addListener(WAClient::clientTick);
         MinecraftForge.EVENT_BUS.addListener(WAClient::renderLevel);
         MinecraftForge.EVENT_BUS.addListener(WAClient::cameraAngles);
@@ -50,11 +49,6 @@ public final class WAClient {
 
     private static void registerOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll("part_status", PartHud::render);
-    }
-
-    private static void registerRenderers(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
-        // The vehicle draws the wreck's turret itself
-        event.registerEntityRenderer(WARegistry.TURRET_WRECK.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {
