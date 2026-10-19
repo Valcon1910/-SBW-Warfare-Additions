@@ -22,6 +22,8 @@ public final class PartRuntime {
     public float preXRot, preYRot, preRoll;
     /** Throttle envelope after propulsion died (spin-down / coast), NaN while propulsion works. */
     public float deadPower = Float.NaN;
+    /** Set when we killed the vehicle ourselves (every lift fan gone): health no longer follows the parts. */
+    public boolean forcedDeath;
 
     /** Airship crash sequence: ticks since it began (-1 = none), crash tick of the impact (-1 = still falling). */
     public int crashTick = -1, impactTick = -1;

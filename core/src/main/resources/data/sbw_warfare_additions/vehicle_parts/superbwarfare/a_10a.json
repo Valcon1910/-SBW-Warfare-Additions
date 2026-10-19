@@ -63,6 +63,38 @@
       "max_health": 42
     },
     {
+      "id": "aileron_left",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        4.866,
+        1.82,
+        -0.94
+      ],
+      "size": [
+        2.7,
+        0.5,
+        0.9
+      ],
+      "max_health": 30,
+      "side": "left"
+    },
+    {
+      "id": "aileron_right",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        -4.866,
+        1.82,
+        -0.94
+      ],
+      "size": [
+        2.7,
+        0.5,
+        0.9
+      ],
+      "max_health": 30,
+      "side": "right"
+    },
+    {
       "id": "main_gun",
       "type": "MAIN_GUN",
       "center": [
