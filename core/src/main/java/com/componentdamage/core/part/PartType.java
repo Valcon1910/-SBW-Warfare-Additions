@@ -51,10 +51,10 @@ public enum PartType {
 
     /**
      * Parts whose health makes up the vehicle's health (when the definition has a {@link #BODY}). Fuel tanks, ammo
-     * racks and control surfaces are extras and don't count.
+     * racks, control surfaces, wheels and tracks are extras and don't count: damage to them hurts only that part.
      */
     public boolean essential() {
-        return this != FUEL_TANK && this != AMMO_RACK && this != CONTROL_SURFACE;
+        return this != FUEL_TANK && this != AMMO_RACK && this != CONTROL_SURFACE && !isLocomotion();
     }
 
     /**
