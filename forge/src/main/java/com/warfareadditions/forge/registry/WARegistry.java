@@ -5,6 +5,9 @@ import com.warfareadditions.forge.item.DamageStickItem;
 import com.warfareadditions.forge.item.FieldRepairKitItem;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+import com.warfareadditions.forge.entity.TurretWreckEntity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
@@ -15,6 +18,7 @@ import net.minecraftforge.registries.RegistryObject;
 
 public final class WARegistry {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, WAConstants.MOD_ID);
+    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, WAConstants.MOD_ID);
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, WAConstants.MOD_ID);
 
     public static final RegistryObject<FieldRepairKitItem> FIELD_REPAIR_KIT =
@@ -22,6 +26,11 @@ public final class WARegistry {
 
     /** Debug sticks, /give only (not in a creative tab). Add a percentage here for another variant. */
     public static final RegistryObject<DamageStickItem> DAMAGE_STICK_25 = damageStick(25);
+
+    /** A thrown-off turret lying beside its hull (own health and hitbox). */
+    public static final RegistryObject<EntityType<TurretWreckEntity>> TURRET_WRECK = ENTITIES.register("turret_wreck",
+            () -> EntityType.Builder.<TurretWreckEntity>of(TurretWreckEntity::new, MobCategory.MISC).sized(1f, 0.8f)
+                    .clientTrackingRange(8).updateInterval(10).noSave().build("turret_wreck"));
 
     public static final RegistryObject<SoundEvent> PART_HIT = sound("part_hit");
     public static final RegistryObject<SoundEvent> TRACK_SNAP = sound("track_snap");
@@ -45,6 +54,7 @@ public final class WARegistry {
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
+        ENTITIES.register(modBus);
         SOUNDS.register(modBus);
         modBus.addListener(WARegistry::creativeTabs);
     }
