@@ -8,6 +8,7 @@ import com.componentdamage.forge.client.BoneHider;
 import com.componentdamage.forge.client.EngineFans;
 import com.componentdamage.forge.client.TurretFlightRender;
 import com.componentdamage.forge.client.WheelPoseRender;
+import com.componentdamage.forge.client.WheelSuspension;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import org.spongepowered.asm.mixin.Mixin;
@@ -35,6 +36,9 @@ public abstract class VehicleRendererMixin {
     private static final Quaternionf WA_TUMBLE = new Quaternionf();
     @Unique
     private int wa$pushed;
+    /** Wheel bones we shifted for suspension, innermost last (renderRecursively nests). */
+    @Unique
+    private final java.util.ArrayDeque<GeoBone> wa$sprung = new java.util.ArrayDeque<>();
 
     /** After SBW has posed the hull (position, yaw, pitch, roll): broken wheels drop and lean it. */
     @Inject(method = "vehicleAxis(Lcom/atsuishio/superbwarfare/entity/vehicle/base/VehicleEntity;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",
@@ -52,6 +56,13 @@ public abstract class VehicleRendererMixin {
         if (BoneHider.isHidden(vehicle, bone.getName())) {
             ci.cancel();
             return;
+        }
+        // Suspension: intact wheels slide up or down to meet the ground
+        float spring = WheelSuspension.offset(vehicle, bone.getName(), partialTick);
+        if (spring != 0f) {
+            poseStack.pushPose();
+            poseStack.translate(0f, spring, 0f);
+            wa$sprung.push(bone);
         }
         // Engine-driven fans (Prism Tank) stop with the engine
         if (EngineFans.isFan(bone.getName()) && EngineFans.stopped(vehicle)) bone.setRotY(0f);
@@ -71,6 +82,10 @@ public abstract class VehicleRendererMixin {
     private void wa$landTurret(PoseStack poseStack, VehicleEntity vehicle, GeoBone bone, RenderType renderType,
                                MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
                                float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, CallbackInfo ci) {
+        if (!wa$sprung.isEmpty() && wa$sprung.peek() == bone) {
+            wa$sprung.pop();
+            poseStack.popPose();
+        }
         if (wa$pushed > 0 && bone.getName().equals(TurretFlightRender.BONE)) {
             poseStack.popPose();
             wa$pushed--;
