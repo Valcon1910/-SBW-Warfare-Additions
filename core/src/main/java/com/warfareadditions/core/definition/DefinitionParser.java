@@ -124,7 +124,8 @@ public final class DefinitionParser {
         return new PartDefinition(id, type, side, axle, center, size, rotation, attachment, transform,
                 maxHealth, armor, weapons, hideBones, effects,
                 o.has("counts_for_vehicle_health") ? o.get("counts_for_vehicle_health").getAsBoolean() : type.essential(),
-                Mat3.fromEulerDegrees(rotation[0], rotation[1], rotation[2]));
+                Mat3.fromEulerDegrees(rotation[0], rotation[1], rotation[2]),
+                getBool(o, "falls_off", true));
     }
 
     private static JsonElement req(JsonObject o, String key) {
