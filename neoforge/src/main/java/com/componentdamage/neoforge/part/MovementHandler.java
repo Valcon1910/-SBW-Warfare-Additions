@@ -121,6 +121,23 @@ public final class MovementHandler {
         }
     }
 
+    /**
+     * Keeps the collision box in step with the drop. A shrinking box lets the vehicle fall onto its hull; a growing
+     * one (wheels repaired) would reach into the ground, so the vehicle is lifted by the same amount first.
+     */
+    private static void updateBox(VehicleEntity vehicle, PartRuntime rt) {
+        float before = Math.max(0f, rt.prevWheelSink), after = Math.max(0f, rt.wheelSink);
+        if (after < before && !vehicle.level().isClientSide) {
+            vehicle.setPos(vehicle.getX(), vehicle.getY() + (before - after), vehicle.getZ());
+        }
+        if (after <= 0f) return;
+        // Every move rebuilds the box from the entity's size, so raise its floor again after each travel(); the
+        // next tick's collision then uses it
+        net.minecraft.world.phys.AABB box = vehicle.getBoundingBox();
+        double floor = Math.min(vehicle.getY() + after, box.maxY - 0.1);
+        if (box.minY < floor) vehicle.setBoundingBox(new net.minecraft.world.phys.AABB(box.minX, floor, box.minZ, box.maxX, box.maxY, box.maxZ));
+    }
+
     private static void easeWheelPose(PartRuntime rt, float roll, float pitch, float sink) {
         rt.prevWheelRoll = rt.wheelRoll;
         rt.prevWheelPitch = rt.wheelPitch;
@@ -171,6 +188,7 @@ public final class MovementHandler {
     /** Whether broken wheels currently move the hull (cheap check for the transform and render hooks). */
     public static boolean hasWheelPose(VehicleEntity vehicle) {
         PartRuntime rt = PartManager.runtime(vehicle);
+        if (rt.suppressWheelPose) return false;
         return rt.wheelSink != 0f || rt.prevWheelSink != 0f || rt.wheelRoll != 0f || rt.prevWheelRoll != 0f
                 || rt.wheelPitch != 0f || rt.prevWheelPitch != 0f;
     }
@@ -185,7 +203,8 @@ public final class MovementHandler {
         // These transforms sit at SBW's rotation pivot, getRotateOffsetHeight() above the hull origin: rotate
         // about the origin (ground level) like the model does
         double h = vehicle.getRotateOffsetHeight();
-        mat.translate(0, -p[0] - h, 0);
+        // The drop itself is real: the collision box shrinks from below (updateBox) and the vehicle settles
+        mat.translate(0, -h, 0);
         mat.rotateX(Math.toRadians(p[1]));
         mat.rotateZ(Math.toRadians(p[2]));
         mat.translate(0, h, 0);
@@ -233,7 +252,7 @@ public final class MovementHandler {
             // Wheels repaired: ease the pose back out
             Suspension.tick(vehicle, idle);
             easeWheelPose(idle, idle.suspensionRoll, idle.suspensionPitch, idle.suspensionSink);
-            if (idle.suspensionGrip < 1f) vehicle.setPower(vehicle.getPower() * (0.2f + 0.8f * idle.suspensionGrip));
+            updateBox(vehicle, idle);
             return;
         }
         PartRuntime rt = PartManager.runtime(vehicle);
@@ -241,10 +260,9 @@ public final class MovementHandler {
         // Broken wheels: the hull drops and leans toward the corners that lost them (see wheelPose)
         Suspension.tick(vehicle, rt);
         easeWheelPose(rt, m.wheelRoll + rt.suspensionRoll, m.wheelPitch + rt.suspensionPitch, m.wheelSink + rt.suspensionSink);
+        updateBox(vehicle, rt);
         scrapeHull(vehicle, rt);
         float power = vehicle.getPower();
-        // Wheels hanging in the air give no grip
-        if (rt.suspensionGrip < 1f) power *= 0.2f + 0.8f * rt.suspensionGrip;
 
         // --- propulsion
         if (m.propulsionDead || m.mainRotorDestroyed) {
