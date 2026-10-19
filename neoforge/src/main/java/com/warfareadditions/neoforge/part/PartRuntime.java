@@ -49,8 +49,12 @@ public final class PartRuntime {
 
     /** Current spin-out yaw speed (degrees/tick) of a helicopter without its tail rotor. */
     public float tailSpin;
-    /** Lean (degrees) currently added to the roll for broken wheels, eased toward the target. */
-    public float wheelRoll;
+    /**
+     * Hull pose from broken wheels, eased toward the target each tick: lean (degrees about Z), pitch (degrees about X)
+     * and drop (blocks). Applied on top of SBW's own pose to the vehicle transform and the model, so it neither
+     * fights SBW's terrain tilt nor moves the collision box. {@code prev*} are last tick's values for interpolation.
+     */
+    public float wheelRoll, wheelPitch, wheelSink, prevWheelRoll, prevWheelPitch, prevWheelSink;
 
     /** Game time of the last "weapon disabled" message sent to a shooter (throttling). */
     public long lastWeaponMessage = Long.MIN_VALUE;

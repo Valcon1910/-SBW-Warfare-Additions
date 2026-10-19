@@ -3,6 +3,7 @@ package com.warfareadditions.neoforge.mixin.client;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.warfareadditions.neoforge.client.BedrockBoneHider;
+import com.warfareadditions.neoforge.client.WheelPoseRender;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,5 +27,12 @@ public abstract class GeoVehicleRendererMixin {
     private void wa$hideDestroyedBones(VehicleEntity vehicle, @Coerce Object instance, PoseStack poseStack,
                                        float entityYaw, float partialTicks, CallbackInfo ci) {
         BedrockBoneHider.apply(vehicle, instance, partialTicks);
+    }
+
+    /** After SBW has posed the hull (position, yaw, pitch, roll): broken wheels drop and lean it. */
+    @Inject(method = "rotateVehicleAxis(Lcom/atsuishio/superbwarfare/entity/vehicle/base/VehicleEntity;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",
+            at = @At("TAIL"), require = 0)
+    private void wa$wheelPose(VehicleEntity vehicle, PoseStack poseStack, float entityYaw, float partialTicks, CallbackInfo ci) {
+        WheelPoseRender.apply(vehicle, poseStack, partialTicks);
     }
 }
