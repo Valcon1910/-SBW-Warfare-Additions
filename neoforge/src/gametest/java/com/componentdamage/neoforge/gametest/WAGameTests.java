@@ -159,9 +159,14 @@ public final class WAGameTests {
         VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
         VehicleParts parts = parts(helper, tank);
         destroy(tank, parts, "track_left");
-        helper.runAfterDelay(2, () -> {
+        helper.runAfterDelay(1, () -> {
+            // Wheels and tracks don't count toward the vehicle's health
+            if (tank.getHealth() < tank.getMaxHealth() - 0.5f) helper.fail("destroyed track lowered vehicle health to " + tank.getHealth());
+            destroy(tank, parts, "engine");
+        });
+        helper.runAfterDelay(3, () -> {
             float expected = tank.getMaxHealth() * com.componentdamage.core.damage.DamageModel.vehicleHealthFraction(parts);
-            if (tank.getHealth() >= tank.getMaxHealth() - 1f) helper.fail("destroyed track did not lower vehicle health");
+            if (tank.getHealth() >= tank.getMaxHealth() - 1f) helper.fail("destroyed engine did not lower vehicle health");
             if (Math.abs(tank.getHealth() - expected) > 0.5f) helper.fail("health " + tank.getHealth() + " != " + expected);
             // An unrouted hit lands on the body (lava: the M1A2 is immune to melee; SBW ignores attacker-less damage)
             int body = parts.definition().indexOf("body");
@@ -171,7 +176,7 @@ public final class WAGameTests {
             if (parts.health(body) >= before) helper.fail("generic damage did not reach the body");
             destroy(tank, parts, "body");
         });
-        helper.runAfterDelay(6, () -> {
+        helper.runAfterDelay(7, () -> {
             if (!tank.isWreck()) helper.fail("vehicle survived a destroyed body (health " + tank.getHealth() + ")");
             helper.succeed();
         });
