@@ -185,7 +185,7 @@ public final class Suspension {
     }
 
     /** Number of road wheels a track part rides on. */
-    static int roadWheels(PartDefinition def) {
+    public static int roadWheels(PartDefinition def) {
         return Mth.clamp((int) Math.round(def.size()[2] / ROAD_WHEEL_PITCH), MIN_ROAD_WHEELS, MAX_ROAD_WHEELS);
     }
 
