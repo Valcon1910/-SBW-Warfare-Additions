@@ -119,11 +119,11 @@ public abstract class VehicleEntityMixin implements PartHolder {
         if (MovementHandler.hasWheelPose(wa$self())) MovementHandler.wheelPose(wa$self(), partialTick, cir.getReturnValue());
     }
 
-    /** SBW 0.8.9-final: a hull that explodes throws no second turret wreck when the ring already threw the turret off. */
+    /** SBW 0.8.9-final: a hull that explodes throws its turret off only when the turret ring is below 30%. */
     @Redirect(method = "destroy()V", at = @At(value = "INVOKE",
             target = "Lcom/atsuishio/superbwarfare/entity/vehicle/base/VehicleEntity;hasTurret()Z"), require = 0)
     private boolean wa$oneTurretWreck(VehicleEntity self) {
-        return self.hasTurret() && !SbwTurretWreck.alreadyThrown(self);
+        return self.hasTurret() && SbwTurretWreck.hullMayThrow(self);
     }
 
     // ---------------------------------------------------------------------------------------------------------------
