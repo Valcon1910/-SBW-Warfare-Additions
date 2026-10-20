@@ -165,6 +165,9 @@ public final class MovementHandler {
             rt.suppressWheelPose = false;
         }
         // Corners: 0 = +x+z, 1 = -x+z, 2 = -x-z, 3 = +x-z (hull frame); the hull's underside sits m.wheelSink lower
+        // SBW builds the transform in floats, which far from the origin rounds to whole blocks: keep only its
+        // rotation part and anchor it on the entity's exact position (the transform's origin)
+        mat.setTranslation(vehicle.getX(), vehicle.getY(), vehicle.getZ());
         boolean[] held = new boolean[4];
         double[] sx = {1, -1, -1, 1}, sz = {1, 1, -1, -1};
         org.joml.Vector3d centre = mat.transformPosition(new org.joml.Vector3d(c[0], bottom - m.wheelSink, c[2]));
