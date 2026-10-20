@@ -122,41 +122,115 @@ public final class MovementHandler {
     }
 
     /**
-     * The drop is real: SBW's collision box loses its bottom (floorLift) and the vehicle falls onto what holds it.
-     * When it grows back (wheels repaired, hull levelling) it would reach into the ground, so the vehicle is lifted by
-     * the same amount first.
+     * The drop is real: SBW's collision box loses its bottom (floorLift) and the vehicle falls onto its hull. When it
+     * grows back (wheels repaired) it would reach into the ground, so the vehicle is lifted by the same amount first.
      */
     private static void updateBox(VehicleEntity vehicle, PartRuntime rt) {
-        float before = Math.max(0f, rt.prevFloorLift), after = Math.max(0f, rt.floorLift);
+        float before = Math.max(0f, rt.prevWheelSink), after = Math.max(0f, rt.wheelSink);
         if (after < before && !vehicle.level().isClientSide) {
             vehicle.setPos(vehicle.getX(), vehicle.getY() + (before - after), vehicle.getZ());
         }
-        // A hull hanging over an edge slides off it
-        if ((rt.slideX != 0 || rt.slideZ != 0) && !vehicle.level().isClientSide) {
-            Vec3 dm = vehicle.getDeltaMovement();
-            vehicle.setDeltaMovement(dm.x + rt.slideX, dm.y, dm.z + rt.slideZ);
+    }
+
+    /** How far the floor of SBW's collision box is raised (see the getOBBs hook): the hull's drop. */
+    public static double floorLift(VehicleEntity vehicle) {
+        return Math.max(0f, PartManager.runtime(vehicle).wheelSink);    }
+
+    /** Largest tilt (degrees) of a hull tipping over an edge, and the shove (blocks/tick²) that slides it off. */
+    private static final float EDGE_TILT = 45f;
+    private static final double EDGE_SHOVE = 0.04;
+
+    /**
+     * A hull resting on its belly (wheels gone) with part of its underside over thin air: probes the ground under the
+     * four corners of the body. When a whole side (front, rear, left or right) has nothing under it, the hull tips
+     * toward that side and slides off the edge, then falls; one corner hanging over just leans it a little.
+     */
+    private static void tipOverEdge(VehicleEntity vehicle, PartRuntime rt, Modifiers m) {
+        rt.edgePitch = rt.edgeRoll = 0f;
+        if (m.wheelSink < 0.05f || !vehicle.onGround()) return;
+        com.componentdamage.core.part.VehicleParts parts = PartManager.peek(vehicle);
+        if (parts == null) return;
+        com.componentdamage.core.definition.PartDefinition body = null;
+        for (int i = 0; i < parts.size(); i++) {
+            if (parts.part(i).type() == com.componentdamage.core.part.PartType.BODY) body = parts.part(i);
+        }
+        if (body == null) return;
+        double[] c = body.center(), size = body.size();
+        double hx = size[0] * 0.45, hz = size[2] * 0.45, bottom = c[1] - size[1] * 0.5;
+        org.joml.Matrix4d mat;
+        rt.suppressWheelPose = true;
+        try {
+            mat = vehicle.getTransformFromString(body.transform(), 1f);
+        } finally {
+            rt.suppressWheelPose = false;
+        }
+        // Corners: 0 = +x+z, 1 = -x+z, 2 = -x-z, 3 = +x-z (hull frame); the hull's underside sits m.wheelSink lower
+        // SBW builds the transform in floats, which far from the origin rounds to whole blocks: keep only its
+        // rotation part and anchor it on the entity's exact position (the transform's origin)
+        mat.setTranslation(vehicle.getX(), vehicle.getY(), vehicle.getZ());
+        boolean[] held = new boolean[4];
+        double[] sx = {1, -1, -1, 1}, sz = {1, 1, -1, -1};
+        org.joml.Vector3d centre = mat.transformPosition(new org.joml.Vector3d(c[0], bottom - m.wheelSink, c[2]));
+        double pushX = 0, pushZ = 0;
+        for (int k = 0; k < 4; k++) {
+            org.joml.Vector3d p = mat.transformPosition(new org.joml.Vector3d(c[0] + sx[k] * hx, bottom - m.wheelSink, c[2] + sz[k] * hz));
+            net.minecraft.world.phys.BlockHitResult hit = vehicle.level().clip(new net.minecraft.world.level.ClipContext(
+                    new net.minecraft.world.phys.Vec3(p.x, p.y + 0.3, p.z), new net.minecraft.world.phys.Vec3(p.x, p.y - 0.4, p.z),
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, vehicle));
+            held[k] = hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS;
+            if (!held[k]) {
+                pushX += p.x - centre.x;
+                pushZ += p.z - centre.z;
+            }
+        }
+        int hanging = 0;
+        float lean = 0, dip = 0;
+        for (int k = 0; k < 4; k++) {
+            if (held[k]) continue;
+            hanging++;
+            // Same hull-local rotations as the broken-wheel pose: +x side down needs negative roll, +z down positive pitch
+            lean -= (float) sx[k];
+            dip += (float) sz[k];
+        }
+        if (hanging == 0 || hanging == 4) return;
+        // A whole side hanging (two neighbouring corners, or three): the centre has no support, so it tips over
+        boolean tips = hanging >= 3 || (hanging == 2 && (held[0] == held[1] && held[2] == held[3] || held[0] == held[3] && held[1] == held[2]));
+        float scale = tips ? EDGE_TILT / 2f : 4f;
+        rt.edgeRoll = Mth.clamp(lean * scale, -EDGE_TILT, EDGE_TILT);
+        rt.edgePitch = Mth.clamp(dip * scale, -EDGE_TILT, EDGE_TILT);
+        if (tips && !vehicle.level().isClientSide) {
+            double len = Math.sqrt(pushX * pushX + pushZ * pushZ);
+            if (len > 1e-6) {
+                net.minecraft.world.phys.Vec3 dm = vehicle.getDeltaMovement();
+                vehicle.setDeltaMovement(dm.x + pushX / len * EDGE_SHOVE, dm.y, dm.z + pushZ / len * EDGE_SHOVE);
+            }
         }
     }
 
-    /** How far the floor of SBW's collision box is raised (see the getOBBs hook). */
-    public static double floorLift(VehicleEntity vehicle) {
-        return Math.max(0f, PartManager.runtime(vehicle).floorLift);
+    private static void easeWheelPose(PartRuntime rt, float roll, float pitch, float sink) {
+        rt.prevWheelRoll = rt.wheelRoll;
+        rt.prevWheelPitch = rt.wheelPitch;
+        rt.prevWheelSink = rt.wheelSink;
+        rt.wheelRoll += Mth.clamp(roll - rt.wheelRoll, -1f, 1f);
+        rt.wheelPitch += Mth.clamp(pitch - rt.wheelPitch, -1f, 1f);
+        rt.wheelSink += Mth.clamp(sink - rt.wheelSink, -0.05f, 0.05f);
+        if (Math.abs(rt.wheelSink) < 1e-4f && sink == 0f) rt.wheelSink = 0f;
     }
 
-    /** Hull share lost per tick while scraping along at {@link #SCRAPE_FULL_SPEED} with its whole weight on the hull. */
+    /** Hull share lost per tick while scraping along at {@link #SCRAPE_FULL_SPEED} with every wheel gone. */
     private static final float SCRAPE_DAMAGE = 0.0015f;
     private static final double SCRAPE_FULL_SPEED = 0.3;
 
     /**
-     * A hull whose underside touches the ground and is still driven along grinds on it: it loses health with speed
-     * and the share of its weight on the hull, and throws sparks where it drags.
+     * A hull dropped onto the ground by broken wheels and still driven along grinds on it: it loses health with
+     * speed and depth and throws sparks where it drags (the low side, or the whole belly when level).
      */
     private static void scrapeHull(VehicleEntity vehicle, PartRuntime rt) {
         if (!(vehicle.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
-        if (rt.hullLoad < 0.008f || !vehicle.onGround()) return;
+        if (rt.wheelSink < 0.05f || !vehicle.onGround()) return;
         double speed = vehicle.getDeltaMovement().horizontalDistance();
         if (speed < 0.05) return;
-        float depth = Mth.clamp(rt.hullLoad / 0.08f, 0.2f, 1f);
+        float depth = Mth.clamp(rt.wheelSink / 0.5f, 0.2f, 1f);
         float damage = (float) (vehicle.getMaxHealth() * SCRAPE_DAMAGE * depth * Math.min(speed / SCRAPE_FULL_SPEED, 1.5));
         com.componentdamage.core.part.VehicleParts parts = PartManager.peek(vehicle);
         int body = parts == null ? -1 : com.componentdamage.core.damage.DamageModel.bodyIndex(parts);
@@ -171,8 +245,8 @@ public final class MovementHandler {
                 rt.reentrant = false;
             }
         }
-        // Sparks where the hull drags (its contact point across the hull)
-        double side = Mth.clamp(rt.hullContactX, -vehicle.getBbWidth() * 0.45, vehicle.getBbWidth() * 0.45);
+        // Sparks along the dragging edge: toward the lean (roll > 0 drops the hull's -x side), centre when level
+        double side = Mth.clamp(-rt.wheelRoll / 10f, -1f, 1f) * vehicle.getBbWidth() * 0.45;
         float yaw = vehicle.getYRot() * Mth.DEG_TO_RAD;
         double x = vehicle.getX() + side * Mth.cos(yaw), z = vehicle.getZ() + side * Mth.sin(yaw);
         double along = vehicle.getBbWidth() * 0.4;
@@ -180,36 +254,36 @@ public final class MovementHandler {
                 Math.abs(Mth.sin(yaw)) * along + 0.2, 0.05, Math.abs(Mth.cos(yaw)) * along + 0.2, 0.15);
     }
 
-    /** Whether the hull body is posed (cheap check for the transform and render hooks). */
+    /** Whether broken wheels currently move the hull (cheap check for the transform and render hooks). */
     public static boolean hasWheelPose(VehicleEntity vehicle) {
         PartRuntime rt = PartManager.runtime(vehicle);
         if (rt.suppressWheelPose) return false;
-        return rt.wheelRoll != 0f || rt.prevWheelRoll != 0f || rt.wheelPitch != 0f || rt.prevWheelPitch != 0f
-                || rt.poseLift != 0f || rt.prevPoseLift != 0f;
+        return rt.wheelSink != 0f || rt.prevWheelSink != 0f || rt.wheelRoll != 0f || rt.prevWheelRoll != 0f
+                || rt.wheelPitch != 0f || rt.prevWheelPitch != 0f;
     }
 
     /**
-     * Applies the hull pose in the hull's own frame, after SBW's position, yaw, pitch and roll: the lift that keeps
-     * the collision box's tilted corners out of the ground, then pitch and roll about the hull origin (ground level,
-     * centre). Used for the vehicle transform (hitboxes, turret, seats); {@code WheelPoseRender} does the same to the
-     * model, so they stay together. The drop itself is real (the collision box floor rises, see floorLift).
+     * Applies the broken-wheel pose in the hull's own frame, after SBW's position, yaw, pitch and roll: drop, then
+     * pitch and lean about the hull origin (ground level, centre). Used for the vehicle transform (hitboxes, turret,
+     * seats); {@code WheelPoseRender} does the same to the model, so they stay together.
      */
     public static void wheelPose(VehicleEntity vehicle, float partialTick, org.joml.Matrix4d mat) {
         float[] p = wheelPose(vehicle, partialTick);
-        // These transforms sit at SBW's rotation pivot, getRotateOffsetHeight() above the hull origin
+        // These transforms sit at SBW's rotation pivot, getRotateOffsetHeight() above the hull origin: rotate
+        // about the origin (ground level) like the model does
         double h = vehicle.getRotateOffsetHeight();
-        mat.translate(0, -h + p[3], 0);
+        // The drop itself is real: the collision box shrinks from below (updateBox) and the vehicle settles
+        mat.translate(0, -h, 0);
         mat.rotateX(Math.toRadians(p[1]));
         mat.rotateZ(Math.toRadians(p[2]));
         mat.translate(0, h, 0);
     }
 
-    /** The hull pose at {@code partialTick}: {drop (blocks), pitch (degrees), roll (degrees), lift (blocks)}. */
+    /** The broken-wheel pose at {@code partialTick}: {sink (blocks), pitch (degrees), roll (degrees)}. */
     public static float[] wheelPose(VehicleEntity vehicle, float partialTick) {
         PartRuntime rt = PartManager.runtime(vehicle);
         return new float[] {Mth.lerp(partialTick, rt.prevWheelSink, rt.wheelSink),
-                Mth.lerp(partialTick, rt.prevWheelPitch, rt.wheelPitch), Mth.lerp(partialTick, rt.prevWheelRoll, rt.wheelRoll),
-                Mth.lerp(partialTick, rt.prevPoseLift, rt.poseLift)};
+                Mth.lerp(partialTick, rt.prevWheelPitch, rt.wheelPitch), Mth.lerp(partialTick, rt.prevWheelRoll, rt.wheelRoll)};
     }
 
     public static void beforeTravel(VehicleEntity vehicle) {
@@ -245,14 +319,19 @@ public final class MovementHandler {
         if (m == null || !m.anyEffect()) {
             PartRuntime idle = PartManager.runtime(vehicle);
             idle.deadPower = Float.NaN;
+            // Wheels repaired: ease the pose back out
             Suspension.tick(vehicle, idle);
+            easeWheelPose(idle, idle.suspensionRoll, idle.suspensionPitch, idle.suspensionSink);
             updateBox(vehicle, idle);
             return;
         }
         PartRuntime rt = PartManager.runtime(vehicle);
         boolean ground = m.hasTracks || m.hasWheels;
-        // The hull body: carried by its springs, onto its underside where wheels are gone (see Suspension)
+        // Broken wheels: the hull drops and leans toward the corners that lost them (see wheelPose)
         Suspension.tick(vehicle, rt);
+        tipOverEdge(vehicle, rt, m);
+        easeWheelPose(rt, m.wheelRoll + rt.suspensionRoll + rt.edgeRoll, m.wheelPitch + rt.suspensionPitch + rt.edgePitch,
+                m.wheelSink + rt.suspensionSink);
         updateBox(vehicle, rt);
         scrapeHull(vehicle, rt);
         float power = vehicle.getPower();

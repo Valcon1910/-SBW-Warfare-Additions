@@ -41,6 +41,7 @@ public final class ClientPayloadHandler {
             }
         });
         DefinitionRegistry.client().replace(map);
+        com.componentdamage.neoforge.part.Suspension.clientEnabled = payload.suspensionBeta();
     }
 
     public static void handleState(PartStatePayload payload) {
