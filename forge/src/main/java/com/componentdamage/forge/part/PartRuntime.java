@@ -53,24 +53,33 @@ public final class PartRuntime {
     /** Current spin-out yaw speed (degrees/tick) of a helicopter without its tail rotor. */
     public float tailSpin;
     /**
-     * Hull pose from broken wheels, eased toward the target each tick: lean (degrees about Z), pitch (degrees about X)
-     * and drop (blocks). Applied on top of SBW's own pose to the vehicle transform and the model, so it neither
-     * fights SBW's terrain tilt nor moves the collision box. {@code prev*} are last tick's values for interpolation.
+     * Hull body pose (see Suspension): pitch (degrees about X), roll (degrees about Z) and drop (blocks) on top of
+     * SBW's own pose, applied to the vehicle transform and the model. {@code prev*} are last tick's values.
      */
     public float wheelRoll, wheelPitch, wheelSink, prevWheelRoll, prevWheelPitch, prevWheelSink;
+    /** Hull body velocities: heave (blocks/tick, + = down), pitch and roll (radians/tick). */
+    public final double[] hullVel = new double[3];
+    /** How far the pose lifts the hull back up after the collision box floor rose to keep its tilted corners out of the ground. */
+    public float poseLift, prevPoseLift;
+    /** How far the floor of SBW's collision box is raised (drop + poseLift), this tick and last. */
+    public float floorLift, prevFloorLift;
+    /** Half extents (x, z) of SBW's COLLISION box, seen in the getOBBs hook. */
+    public double boxHalfX, boxHalfZ;
+    /** Weight (blocks/tick²) the hull's underside carries on the ground, and where along its x axis (hull frame). */
+    public float hullLoad, hullContactX;
+    /** Push (blocks/tick², world x/z) of a hull sliding off an edge it hangs over. */
+    public double slideX, slideZ;
 
     /** Suspension per part: {position, velocity, last tick's position, learned rest gap} (blocks, + = compressed); see Suspension. */
     public double[] suspension;
-    /** While set, the vehicle transforms leave out the wheel pose (Suspension probes the ground on SBW's own pose). */
+    /** While set, the vehicle transforms leave out the hull pose (Suspension probes the ground on SBW's own pose). */
     public boolean suppressWheelPose;
     /** Same four values per track road wheel, tracks in part order, front to rear. */
     public double[] trackSuspension;
     /** Whether each track road wheel touched the ground last tick. */
     public boolean[] trackContact;
-    /** Hull heave (as a drop, blocks), pitch and roll the springs give this tick, and the share of wheels with grip. */
-    public float suspensionSink, suspensionPitch, suspensionRoll, suspensionGrip = 1f;
-    /** Tilt (degrees) of a wheelless hull tipping over an unsupported edge; see MovementHandler.tipOverEdge. */
-    public float edgePitch, edgeRoll;
+    /** Share of wheels with grip. */
+    public float suspensionGrip = 1f;
 
     /** Game time of the last "weapon disabled" message sent to a shooter (throttling). */
     public long lastWeaponMessage = Long.MIN_VALUE;
