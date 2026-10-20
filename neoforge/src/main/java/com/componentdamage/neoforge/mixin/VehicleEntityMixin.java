@@ -70,14 +70,7 @@ public abstract class VehicleEntityMixin implements PartHolder {
         VehicleEntity self = wa$self();
         VehicleParts parts = PartManager.peek(self);
         if (parts == null) return;
-        // The hull body's drop: the collision box loses its bottom, so the vehicle settles onto what holds it
-        PartRuntime rt = wa$runtime();
-        for (OBB o : obbs) {
-            if ("COLLISION".equals(o.part.name())) {
-                rt.boxHalfX = o.extents().x;
-                rt.boxHalfZ = o.extents().z;
-            }
-        }
+        // Wheels gone: the collision box loses its bottom down to the hull's underside, so the vehicle settles
         double lift = MovementHandler.floorLift(self);
         if (lift > 0) {
             obbs = new ArrayList<>(obbs);

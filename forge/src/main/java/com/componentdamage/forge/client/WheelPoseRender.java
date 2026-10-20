@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.componentdamage.forge.part.MovementHandler;
 
-/** Puts the hull body's lift, pitch and roll on the model, in the same hull frame as {@link MovementHandler#wheelPose}. */
+/** Puts the broken-wheel drop and lean on the model, in the same hull frame as {@link MovementHandler#wheelPose}. */
 public final class WheelPoseRender {
     private WheelPoseRender() {
     }
@@ -16,7 +16,6 @@ public final class WheelPoseRender {
         // The model is drawn turned half a turn about Y from the part/hitbox frame the pose is fitted in (GeckoLib's
         // own 180° yaw), so its pitch and roll axes point the other way: negate both, or the hull leans away from
         // the broken wheels
-        pose.translate(0, p[3], 0);
         pose.mulPose(Axis.XP.rotationDegrees(-p[1]));
         pose.mulPose(Axis.ZP.rotationDegrees(-p[2]));
     }
