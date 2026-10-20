@@ -241,6 +241,7 @@ public final class MovementHandler {
         }
         if (BalloonHandler.tick(vehicle)) return;
         Modifiers m = PartManager.modifiers(vehicle);
+        if (m != null) Handbrake.tick(vehicle, m, PartManager.runtime(vehicle));
         if (m == null || !m.anyEffect()) {
             PartRuntime idle = PartManager.runtime(vehicle);
             idle.deadPower = Float.NaN;
