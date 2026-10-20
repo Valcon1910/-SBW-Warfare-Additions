@@ -28,7 +28,8 @@ public final class ModifierCalculator {
     private static final float[] TURRET = {1f, 0.6f, 0.35f, 0f};
     private static final float[] SPREAD = {0f, 1.5f, 4f, 0f};
     private static final float[] GAS_CELL = {1f, 0.85f, 0.6f, 0f};
-    private static final float[] FAN_LIFT = {1f, 0.75f, 0.5f, 0f};
+    /** Lift fans work at full strength until destroyed (damaged fans have no drawbacks). */
+    private static final float[] FAN_LIFT = {1f, 1f, 1f, 0f};
     /** Roll (degrees) toward the weaker side with one of two lift fans gone (1.5x while climbing). */
     public static final float FAN_MAX_ROLL = 4f;
     /** Yaw (degrees per tick) the airship turns with one of two lift fans gone. */
@@ -226,7 +227,8 @@ public final class ModifierCalculator {
             if (fans > 0) {
                 out.fanLift = fanSum / fans;
                 out.fansDestroyed = deadFans == fans;
-                out.fanSinking = deadFans > 0 && !out.fansDestroyed;
+                // Every fan gone falls the same way, just without the remaining fan to climb on
+                out.fanSinking = deadFans > 0;
             }
             // One side's fans gone: the airship tilts toward the dead side and turns
             if (fansLeft > 0 && fansRight > 0 && !out.fansDestroyed) {

@@ -61,9 +61,9 @@ public final class Modifiers {
     public float buoyancy = 1f;
     /** Mean lift fan condition: caps the climb rate together with {@link #buoyancy}. */
     public float fanLift = 1f;
-    /** Every lift fan destroyed: the airship goes down in the crash sequence. */
+    /** Every lift fan destroyed: the airship falls (with {@link #fanSinking}) and cannot climb. */
     public boolean fansDestroyed;
-    /** Some but not all lift fans destroyed: the airship sinks unless climbing on the remaining ones. */
+    /** Any lift fan destroyed: the airship sinks unless climbing on the remaining ones. */
     public boolean fanSinking;
     /** Target roll (degrees) from uneven left/right lift fans; positive when the right side is weaker. */
     public float fanRoll;
