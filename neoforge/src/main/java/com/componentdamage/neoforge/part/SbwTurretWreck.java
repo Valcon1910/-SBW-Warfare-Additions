@@ -58,4 +58,10 @@ public final class SbwTurretWreck {
         VehicleParts parts = PartManager.peek(vehicle);
         return parts != null && parts.turretOff();
     }
+
+    /** Server: a dying hull throws its turret only when the ring is below 30% and has not thrown it already. */
+    public static boolean hullMayThrow(VehicleEntity vehicle) {
+        VehicleParts parts = PartManager.peek(vehicle);
+        return parts == null || (!parts.turretOff() && parts.turretRingWeak());
+    }
 }

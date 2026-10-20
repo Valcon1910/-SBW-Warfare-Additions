@@ -271,6 +271,18 @@ public final class WAGameTests {
         });
     }
 
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    public static void deadHullKeepsTurret(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        tank.hurt(helper.getLevel().damageSources().generic(), 1.0e7f);
+        helper.runAfterDelay(20, () -> {
+            var wrecks = helper.getLevel().getEntitiesOfClass(com.atsuishio.superbwarfare.entity.vehicle.TurretWreckEntity.class,
+                    tank.getBoundingBox().inflate(6)).stream().filter(w -> "superbwarfare:m_1a_2".equals(w.getVehicleName())).toList();
+            if (!wrecks.isEmpty()) helper.fail("a dead hull threw its turret");
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 60)
     public static void speedboatTurretStaysOn(GameTestHelper helper) {
         VehicleEntity boat = spawnVehicle(helper, "superbwarfare:speedboat", START);
