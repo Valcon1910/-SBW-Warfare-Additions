@@ -15,6 +15,8 @@
   "key.sbw_component_damage.expanded_display": "Show expanded damage panel (hold)",
 
   "message.sbw_component_damage.weapon_destroyed": "This weapon is destroyed",
+  "message.sbw_component_damage.handbrake_on": "Handbrake engaged",
+  "message.sbw_component_damage.handbrake_off": "Handbrake released",
   "message.sbw_component_damage.repair_kit_disabled": "Field Repair Kits are disabled on this server",
   "message.sbw_component_damage.repair_kit_no_target": "No damaged vehicle components in reach",
   "message.sbw_component_damage.repair_kit_done": "Repaired %s components",
