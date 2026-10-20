@@ -27,8 +27,8 @@ public final class PartHud {
     /** Smallest the expanded panel's display gets, and the smallest its rows and names are scaled to fit. */
     private static final int MIN_PLAN = 48;
     private static final float MIN_SCALE = 0.5f;
-    /** Centre of SBW's tank icon in its land vehicle gunner view, from the bottom middle of the screen. */
-    private static final int GUNNER_ICON_X = 112, GUNNER_ICON_Y = 56;
+    /** Centre of the gunner view display, from the bottom middle of the screen: left of SBW's loadout box. */
+    private static final int GUNNER_ICON_X = 60, GUNNER_ICON_Y = 56;
 
     private PartHud() {
     }
@@ -52,8 +52,6 @@ public final class PartHud {
         int gs = cfg.gunnerDisplaySize();
         if (gunnerView && gs > 0) {
             int gx = sw / 2 + GUNNER_ICON_X - gs / 2, gy = sh - GUNNER_ICON_Y - gs / 2;
-            // Backdrop: covers SBW's own icon underneath
-            g.fill(gx, gy, gx + gs, gy + gs, 0x88000000);
             PlanRenderer.render(g, vehicle, gx, gy, gs, gs, true, partialTick);
         }
         if (gunnerView) return;

@@ -63,10 +63,8 @@ public final class PlanRenderer {
     /** SBW 0.8.9.2+: tells its renderer the next draw is in a GUI, so it draws the full model instead of a distance LOD. */
     private static final MethodHandle MARK_GUI = findMarkGui();
     private static boolean broken;
-    /** Colour the removed parts are drawn with: a strong red, like the destroyed tint's frame. */
-    private static final float REMOVED_R = 1f, REMOVED_G = 0.2f, REMOVED_B = 0.2f;
-    /** How far (blocks) the removed parts' pass is sunk below the model, see {@link #render}. */
-    private static final float REMOVED_SINK = 0.05f;
+    /** Share of a removed part's footprint tinted as its mount (a rotor's hub, a gun's base). */
+    private static final float MOUNT_FRACTION = 0.25f;
     /** Warning marks over essential parts, in GUI coordinates: x, y, 1 if destroyed else 0 (see {@link #marks}). */
     private static final it.unimi.dsi.fastutil.floats.FloatArrayList MARKS = new it.unimi.dsi.fastutil.floats.FloatArrayList();
 
@@ -118,23 +116,6 @@ public final class PlanRenderer {
             pose.mulPose(Axis.YP.rotationDegrees(viewYaw - hullYaw));
             drawTints(g, vehicle, parts, ox, oz, hullYaw, BORDER_PX / scale);
             pose.popPose();
-            if (anyRemoved(parts)) {
-                // Removed parts (a destroyed gun or rotor that came off): the whole model again, in red, only where it
-                // is nearer than what is already drawn, so exactly the removed parts' own pixels turn red, in front.
-                // Sunk a little, so the rest of the model fails the depth test against itself
-                pose.pushPose();
-                pose.translate(0f, -REMOVED_SINK, 0f);
-                pose.mulPose(Axis.YP.rotationDegrees(viewYaw));
-                BoneHider.showAll = true;
-                RenderSystem.setShaderColor(REMOVED_R, REMOVED_G, REMOVED_B, 1f);
-                try {
-                    drawModel(g, vehicle, hullYaw, partialTick);
-                } finally {
-                    RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-                    BoneHider.showAll = false;
-                }
-                pose.popPose();
-            }
         } catch (RuntimeException | LinkageError e) {
             // Never take the HUD down with us: fall back to no display for the rest of the session
             broken = true;
@@ -224,9 +205,11 @@ public final class PlanRenderer {
                 PartDefinition def = parts.part(i);
                 // The body is the whole hull: tinting it would hide the model
                 if (def.type() == PartType.BODY) continue;
-                if (removed(def, parts.state(i)) != removed) continue;
+                if (removed && !removed(def, parts.state(i))) continue;
                 int color = PlanView.tint(parts.fraction(i), parts.state(i), parts.burning(i), blink);
                 if (color != 0 && PLAN.footprint(parts.obb(i), null) > 0) {
+                    // A part that came off is gone from the model: only its mount, the middle of its footprint, turns red
+                    if (removed(def, parts.state(i))) PLAN.shrink(MOUNT_FRACTION);
                     part(vc, mat, color, border);
                     PartState state = parts.state(i);
                     if (def.essential() && (state == PartState.CRITICAL || state == PartState.DESTROYED)) {
