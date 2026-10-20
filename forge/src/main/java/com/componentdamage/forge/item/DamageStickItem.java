@@ -31,6 +31,12 @@ import java.util.List;
  * {@link #RANGE} blocks (stops at blocks). Aiming at the hull but no component hits the body part.
  */
 public class DamageStickItem extends Item {
+    // Always show the enchantment glint, without a real enchantment.
+    @Override
+    public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+        return true;
+    }
+
     private static final double RANGE = 512.0;
     private static final DamageModel.SegmentHit HIT = new DamageModel.SegmentHit();
 

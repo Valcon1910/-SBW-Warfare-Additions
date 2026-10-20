@@ -35,7 +35,7 @@ public final class WARegistry {
     }
 
     private static DeferredHolder<Item, DamageStickItem> damageStick(int percent) {
-        return ITEMS.register("damage_stick_" + percent, () -> new DamageStickItem(new Item.Properties().stacksTo(1), percent));
+        return ITEMS.register("damage_stick_" + percent, () -> new DamageStickItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC), percent));
     }
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
