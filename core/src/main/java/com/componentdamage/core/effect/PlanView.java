@@ -104,6 +104,22 @@ public final class PlanView {
         return count;
     }
 
+    /** Shrinks the current footprint toward its centre to {@code k} of its size (a removed part's mount). */
+    public void shrink(float k) {
+        if (count == 0) return;
+        float cx = 0, cz = 0;
+        for (int i = 0; i < count; i++) {
+            cx += px[i];
+            cz += pz[i];
+        }
+        cx /= count;
+        cz /= count;
+        for (int i = 0; i < count; i++) {
+            px[i] = cx + (px[i] - cx) * k;
+            pz[i] = cz + (pz[i] - cz) * k;
+        }
+    }
+
     public int count() {
         return count;
     }
