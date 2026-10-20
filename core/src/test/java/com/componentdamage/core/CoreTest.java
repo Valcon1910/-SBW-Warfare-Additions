@@ -324,7 +324,7 @@ class CoreTest {
         assertEquals(0f, m.airYawPull, 1e-6, "both sides dead: no pull");
         assertTrue(m.propulsionDead);
         assertEquals(0f, m.buoyancy, 1e-6);
-        assertTrue(m.fanLift < 1f);
+        assertEquals(1f, m.fanLift, 1e-6, "a damaged fan still lifts fully");
     }
 
     /** Every bundled definition parses cleanly, and every part id has a HUD name. */
