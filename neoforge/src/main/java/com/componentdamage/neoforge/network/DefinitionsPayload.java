@@ -13,7 +13,7 @@ import java.util.Map;
  * Server → client: every loaded part definition (vehicle id → JSON). Sent on login and after {@code /reload}, so
  * clients render effects, HUD and debug boxes from the server's datapacks.
  */
-public record DefinitionsPayload(Map<String, String> definitions) implements CustomPacketPayload {
+public record DefinitionsPayload(Map<String, String> definitions, boolean suspensionBeta) implements CustomPacketPayload {
     private static final int MAX_JSON = 1 << 18;
 
     public static final Type<DefinitionsPayload> TYPE =
@@ -28,6 +28,7 @@ public record DefinitionsPayload(Map<String, String> definitions) implements Cus
             buf.writeUtf(id);
             buf.writeUtf(json, MAX_JSON);
         });
+        buf.writeBoolean(suspensionBeta);
     }
 
     private static DefinitionsPayload read(FriendlyByteBuf buf) {
@@ -36,7 +37,7 @@ public record DefinitionsPayload(Map<String, String> definitions) implements Cus
         for (int i = 0; i < n; i++) {
             map.put(buf.readUtf(), buf.readUtf(MAX_JSON));
         }
-        return new DefinitionsPayload(map);
+        return new DefinitionsPayload(map, buf.readBoolean());
     }
 
     @Override

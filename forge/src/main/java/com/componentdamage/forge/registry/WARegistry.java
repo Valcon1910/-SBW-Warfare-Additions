@@ -31,6 +31,11 @@ public final class WARegistry {
     public static final RegistryObject<SoundEvent> FIRE_LOOP = sound("fire_loop");
     public static final RegistryObject<SoundEvent> REPAIR = sound("repair");
 
+    /** Beta: wheel and track springs (hull heave, pitch and roll from the wheels). Off by default; synced to clients. */
+    public static final net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.BooleanValue> SUSPENSION_BETA =
+            net.minecraft.world.level.GameRules.register("suspensionBeta", net.minecraft.world.level.GameRules.Category.MISC,
+                    net.minecraft.world.level.GameRules.BooleanValue.create(false, (server, rule) -> server.getPlayerList().getPlayers().forEach(com.componentdamage.forge.network.WANetwork::sendDefinitions)));
+
     private WARegistry() {
     }
 
