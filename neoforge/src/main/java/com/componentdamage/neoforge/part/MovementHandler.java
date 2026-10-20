@@ -39,8 +39,9 @@ public final class MovementHandler {
     /** Nose-down angle (degrees) of the lost-fan dive and ticks until it is at full strength. */
     private static final float FAN_DIVE_PITCH = 25f;
     private static final int FAN_DIVE_RAMP = 100;
-    /** Dive speeds (blocks/tick) at ground impact: from FAN_CRASH_SPEED the airship is destroyed, below it it takes
-     *  up to FAN_IMPACT_DAMAGE of its max health (scaled by speed), and below FAN_IMPACT_MIN_SPEED nothing. */
+    /** Dive speeds (blocks/tick, 20 ticks = 1 s) at ground impact: from FAN_CRASH_SPEED (0.8 = 16 blocks/s) the airship
+     *  explodes, below it it takes up to FAN_IMPACT_DAMAGE of its max health (scaled by speed) and rests on its hull,
+     *  and below FAN_IMPACT_MIN_SPEED nothing. Applies to one lost fan and to every fan lost. */
     private static final double FAN_CRASH_SPEED = 0.8;
     private static final double FAN_IMPACT_MIN_SPEED = 0.2;
     private static final float FAN_IMPACT_DAMAGE = 0.3f;
@@ -437,7 +438,7 @@ public final class MovementHandler {
 
         // --- airships: a lost lift fan makes the airship sink fairly fast; climbing on the remaining fan holds it
         // up but tilts it harder. One side's fans gone tilts the hull toward that side and turns it.
-        boolean climbing = m.fanSinking && climbInput(vehicle) > 0f;
+        boolean climbing = m.fanSinking && !m.fansDestroyed && climbInput(vehicle) > 0f;
         if (m.fanSinking && !climbing && !vehicle.onGround()) {
             // Nose dive that gets steeper and faster the longer it lasts
             rt.fanDiveTicks++;
@@ -460,11 +461,10 @@ public final class MovementHandler {
             vehicle.setZRot(roll + Mth.clamp(target - roll, -1.5f, 1.5f));
             vehicle.setYRot(vehicle.getYRot() + m.fanYaw);
         }
-        // Every lift fan gone: destroy the airship, which starts the crash sequence
-        if (m.fansDestroyed && !vehicle.onGround() && !vehicle.level().isClientSide()) {
-            // Keep the part-health sync from undoing this before SBW turns it into a wreck (it would just hover)
-            rt.forcedDeath = true;
-            vehicle.setHealth(0f);
+        // Every lift fan gone and landed in one piece: it rests level on its hull
+        if (m.fansDestroyed && vehicle.onGround() && vehicle.isControlledByLocalInstance()) {
+            vehicle.setXRot(vehicle.getXRot() + Mth.clamp(-vehicle.getXRot(), -1.5f, 1.5f));
+            vehicle.setZRot(vehicle.getRoll() + Mth.clamp(-vehicle.getRoll(), -1.5f, 1.5f));
         }
 
         vehicle.setPower(power);
