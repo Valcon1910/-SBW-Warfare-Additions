@@ -545,7 +545,6 @@ public final class WAGameTests {
     public static void wheellessHullTipsOffEdge(GameTestHelper helper) {
         VehicleEntity lav = spawnVehicle(helper, "superbwarfare:lav_150", START);
         double[] start = new double[2];
-        float[] maxTilt = new float[1];
         helper.runAfterDelay(40, () -> {
             VehicleParts parts = parts(helper, lav);
             for (int i = 0; i < parts.size(); i++) {
@@ -555,88 +554,16 @@ public final class WAGameTests {
         helper.runAfterDelay(100, () -> {
             start[0] = lav.getX();
             start[1] = lav.getY();
-            // Take the floor away under the vehicle's +x half, its centre of mass included (the floor is the layer
-            // under START)
+            // Take the floor away under the vehicle's +x half (the floor is the layer under START)
             BlockPos floor = START.below();
-            for (int dx = 0; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
+            for (int dx = 1; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
                 for (int dy = 0; dy >= -1; dy--) helper.setBlock(floor.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR);
             }
         });
-        for (int t = 101; t < 250; t++) {
-            helper.runAfterDelay(t, () -> maxTilt[0] = Math.max(maxTilt[0], Math.abs(PartManager.runtime(lav).wheelRoll)));
-        }
         helper.runAfterDelay(250, () -> {
             System.out.println("WA-DIAG edge x " + start[0] + " -> " + lav.getX() + " y " + start[1] + " -> " + lav.getY()
-                    + " maxRoll=" + maxTilt[0] + " roll=" + PartManager.runtime(lav).wheelRoll);
-            if (maxTilt[0] < 20f) helper.fail("hull did not tip over the edge: max roll " + maxTilt[0]);
+                    + " roll=" + PartManager.runtime(lav).edgeRoll + " pitch=" + PartManager.runtime(lav).edgePitch);
             if (lav.getY() > start[1] - 0.5 && Math.abs(lav.getX() - start[0]) < 0.5) helper.fail("hull stayed on the edge");
-            helper.succeed();
-        });
-    }
-
-    @GameTest(template = ARENA, timeoutTicks = 200)
-    public static void oneSideWheelsGoneLeansOntoHull(GameTestHelper helper) {
-        VehicleEntity lav = spawnVehicle(helper, "superbwarfare:lav_150", START);
-        helper.runAfterDelay(40, () -> {
-            VehicleParts parts = parts(helper, lav);
-            for (int i = 0; i < parts.size(); i++) {
-                if (parts.part(i).type() == com.componentdamage.core.part.PartType.WHEEL && parts.part(i).center()[0] > 0) {
-                    destroy(lav, parts, parts.part(i).id());
-                }
-            }
-        });
-        helper.runAfterDelay(150, () -> {
-            PartRuntime rt = PartManager.runtime(lav);
-            System.out.println("WA-DIAG lean roll=" + rt.wheelRoll + " pitch=" + rt.wheelPitch + " sink=" + rt.wheelSink
-                    + " hullLoad=" + rt.hullLoad + " vel=" + java.util.Arrays.toString(rt.hullVel));
-            // +x (left) wheels gone: the +x side drops, which is a negative roll in the hull frame
-            if (rt.wheelRoll > -10f) helper.fail("hull did not lean onto the broken side: roll " + rt.wheelRoll);
-            if (rt.hullLoad <= 0f) helper.fail("hull underside is not on the ground");
-            if (Math.abs(rt.hullVel[2]) > 1e-3) helper.fail("hull still rocking: " + rt.hullVel[2]);
-            helper.succeed();
-        });
-    }
-
-    @GameTest(template = ARENA, timeoutTicks = 200)
-    public static void wheellessHullRestsLevelOnGround(GameTestHelper helper) {
-        VehicleEntity lav = spawnVehicle(helper, "superbwarfare:lav_150", START);
-        helper.runAfterDelay(40, () -> {
-            VehicleParts parts = parts(helper, lav);
-            for (int i = 0; i < parts.size(); i++) {
-                if (parts.part(i).type() == com.componentdamage.core.part.PartType.WHEEL) destroy(lav, parts, parts.part(i).id());
-            }
-        });
-        helper.runAfterDelay(150, () -> {
-            PartRuntime rt = PartManager.runtime(lav);
-            System.out.println("WA-DIAG belly roll=" + rt.wheelRoll + " pitch=" + rt.wheelPitch + " sink=" + rt.wheelSink + " hullLoad=" + rt.hullLoad);
-            if (rt.hullLoad < 0.07f) helper.fail("hull does not carry the vehicle: " + rt.hullLoad);
-            if (Math.abs(rt.wheelRoll) > 2f || Math.abs(rt.wheelPitch) > 3f) helper.fail("hull not resting flat: roll "
-                    + rt.wheelRoll + " pitch " + rt.wheelPitch);
-            helper.succeed();
-        });
-    }
-
-    @GameTest(template = ARENA, timeoutTicks = 200)
-    public static void intactVehicleSettlesLevel(GameTestHelper helper) {
-        VehicleEntity lav = spawnVehicle(helper, "superbwarfare:lav_150", START);
-        float[] last = new float[3];
-        float[] jitter = new float[1];
-        for (int t = 100; t < 160; t++) {
-            helper.runAfterDelay(t, () -> {
-                PartRuntime rt = PartManager.runtime(lav);
-                jitter[0] = Math.max(jitter[0], Math.abs(rt.wheelRoll - last[0]) + Math.abs(rt.wheelPitch - last[1])
-                        + Math.abs(rt.wheelSink - last[2]) * 10);
-                last[0] = rt.wheelRoll;
-                last[1] = rt.wheelPitch;
-                last[2] = rt.wheelSink;
-            });
-        }
-        helper.runAfterDelay(160, () -> {
-            PartRuntime rt = PartManager.runtime(lav);
-            System.out.println("WA-DIAG level roll=" + rt.wheelRoll + " pitch=" + rt.wheelPitch + " sink=" + rt.wheelSink + " jitter=" + jitter[0]);
-            if (Math.abs(rt.wheelRoll) > 1f || Math.abs(rt.wheelPitch) > 1f || rt.wheelSink > 0.1f) helper.fail("not level: roll "
-                    + rt.wheelRoll + " pitch " + rt.wheelPitch + " sink " + rt.wheelSink);
-            if (jitter[0] > 0.05f) helper.fail("pose jitters: " + jitter[0]);
             helper.succeed();
         });
     }

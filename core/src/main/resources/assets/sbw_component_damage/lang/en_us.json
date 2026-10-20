@@ -7,13 +7,10 @@
   "item.sbw_component_damage.field_repair_kit.tooltip": "Hold right-click on a damaged vehicle to repair its components",
   "item.sbw_component_damage.damage_stick_25": "Damage Stick (25%)",
   "item.sbw_component_damage.damage_stick.tooltip": "Left-click a vehicle component at any range to deal %s%% of its max health",
-
   "hud.sbw_component_damage.title": "Components",
-
   "key.categories.sbw_component_damage": "[SBW] Component Damage",
   "key.sbw_component_damage.toggle_debug": "Toggle part hitbox debug view",
   "key.sbw_component_damage.expanded_display": "Show expanded damage panel (hold)",
-
   "message.sbw_component_damage.weapon_destroyed": "This weapon is destroyed",
   "message.sbw_component_damage.handbrake_on": "Handbrake engaged",
   "message.sbw_component_damage.handbrake_off": "Handbrake released",
@@ -32,14 +29,12 @@
   "message.sbw_component_damage.debug_off": "Part hitboxes: hidden",
   "message.sbw_component_damage.damage_stick_hit": "%s hit, now at %s%%",
   "message.sbw_component_damage.damage_stick_no_target": "No vehicle component in sight",
-
   "analyzer.sbw_component_damage.header": "Components hit:",
   "analyzer.sbw_component_damage.part": "%1$s -%2$s, %3$s/%4$s left (%5$s)",
   "analyzer.sbw_component_damage.state.healthy": "Healthy",
   "analyzer.sbw_component_damage.state.damaged": "Damaged",
   "analyzer.sbw_component_damage.state.critical": "Critical",
   "analyzer.sbw_component_damage.state.destroyed": "Destroyed",
-
   "commands.sbw_component_damage.not_vehicle": "That is not a Superb Warfare vehicle",
   "commands.sbw_component_damage.no_parts": "This vehicle has no part definition",
   "commands.sbw_component_damage.unknown_part": "Unknown part id",
@@ -47,7 +42,6 @@
   "commands.sbw_component_damage.repaired": "Repaired %s",
   "commands.sbw_component_damage.dumped": "Template written to %s; place it at %s (click to copy)",
   "commands.sbw_component_damage.click_to_copy": "Click to copy the JSON",
-
   "subtitles.sbw_component_damage.part_hit": "Armor clangs",
   "subtitles.sbw_component_damage.track_snap": "Track snaps",
   "subtitles.sbw_component_damage.engine_sputter": "Engine sputters",
@@ -55,7 +49,6 @@
   "subtitles.sbw_component_damage.part_destroyed": "Component destroyed",
   "subtitles.sbw_component_damage.fire_loop": "Vehicle burns",
   "subtitles.sbw_component_damage.repair": "Component repaired",
-
   "part.sbw_component_damage.id.body": "Body",
   "part.sbw_component_damage.id.engine": "Engine",
   "part.sbw_component_damage.id.engine_left": "Left Engine",
@@ -122,7 +115,6 @@
   "part.sbw_component_damage.id.bomb": "Bomb",
   "part.sbw_component_damage.id.propeller_left": "Left Propeller",
   "part.sbw_component_damage.id.propeller_right": "Right Propeller",
-
   "sbw_component_damage.configuration.title": "[SBW] Component Damage",
   "sbw_component_damage.configuration.parts": "Part types",
   "sbw_component_damage.configuration.health": "Health",
@@ -131,5 +123,7 @@
   "sbw_component_damage.configuration.repair": "Repair",
   "sbw_component_damage.configuration.effects": "Effects",
   "sbw_component_damage.configuration.hud": "HUD",
-  "sbw_component_damage.configuration.debug": "Debug"
+  "sbw_component_damage.configuration.debug": "Debug",
+  "gamerule.suspensionBeta": "Wheel and track suspension (beta)",
+  "gamerule.suspensionBeta.description": "Beta: wheels and tracks spring up and down and tilt the hull. Off by default."
 }
