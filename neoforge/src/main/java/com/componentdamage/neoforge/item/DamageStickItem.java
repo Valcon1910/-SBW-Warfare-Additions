@@ -53,14 +53,21 @@ public class DamageStickItem extends Item {
     public boolean onEntitySwing(ItemStack stack, LivingEntity entity, InteractionHand hand) {
         if (entity instanceof Player player && !entity.level().isClientSide() && player.getMainHandItem() == stack
                 && !player.getCooldowns().isOnCooldown(this)) {
-            strike(entity.level(), player);
+            strike(entity.level(), player, null);
         }
         return false;
     }
 
-    /** No melee hit and no block breaking: only the ranged strike. */
+    /**
+     * Clicking right on a vehicle: SBW picks vehicles by their own hitboxes, which can reach past the entity box the
+     * ranged ray uses, so strike the clicked vehicle directly (the cooldown stops a second strike from the swing).
+     * The vanilla melee hit stays cancelled.
+     */
     @Override
     public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
+        if (!player.level().isClientSide() && !player.getCooldowns().isOnCooldown(this)) {
+            strike(player.level(), player, entity instanceof VehicleEntity v ? v : null);
+        }
         return true;
     }
 
@@ -69,7 +76,7 @@ public class DamageStickItem extends Item {
         return false;
     }
 
-    private void strike(Level level, Player player) {
+    private void strike(Level level, Player player, VehicleEntity clicked) {
         Vec3 eye = player.getEyePosition();
         Vec3 end = eye.add(player.getLookAngle().scale(RANGE));
         HitResult block = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
@@ -77,12 +84,14 @@ public class DamageStickItem extends Item {
         AABB area = new AABB(eye, end).inflate(1.0);
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, end, area,
                 e -> e instanceof VehicleEntity v && !v.isWreck() && v.getPassengers().stream().noneMatch(p -> p == player), 0f);
-        VehicleParts parts = hit != null && hit.getEntity() instanceof VehicleEntity v ? PartManager.get(v) : null;
+        VehicleEntity target = clicked != null && !clicked.isWreck() ? clicked
+                : hit != null && hit.getEntity() instanceof VehicleEntity v ? v : null;
+        VehicleParts parts = target != null ? PartManager.get(target) : null;
         if (parts == null) {
             player.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + ".damage_stick_no_target"), true);
             return;
         }
-        VehicleEntity vehicle = (VehicleEntity) hit.getEntity();
+        VehicleEntity vehicle = target;
         PartManager.updateObbs(vehicle, parts, 1f);
         int index = DamageModel.closestPartOnSegment(parts, eye.x, eye.y, eye.z, end.x, end.y, end.z, HIT)
                 ? HIT.part : DamageModel.bodyIndex(parts);
