@@ -55,9 +55,9 @@ public final class WANetwork {
         }
     }
 
-    public static DefinitionsPayload definitionsPayload(boolean suspensionBeta) {
+    public static DefinitionsPayload definitionsPayload(boolean betaVehicleSuspension) {
         Map<String, String> map = new LinkedHashMap<>();
         DefinitionRegistry.server().all().forEach((id, def) -> map.put(id, def.sourceJson()));
-        return new DefinitionsPayload(map, suspensionBeta);
+        return new DefinitionsPayload(map, betaVehicleSuspension);
     }
 }
