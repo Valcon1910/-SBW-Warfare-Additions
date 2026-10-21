@@ -49,13 +49,13 @@ public final class Suspension {
     private static final double TRACK_TRAVEL = 0.45;
     private static final double END_STIFFNESS = 1.35, END_DAMPING = 0.7, MID_STIFFNESS = 0.85, MID_DAMPING = 0.3;
 
-    /** The server's {@code suspensionBeta} game rule as last synced to this client. */
+    /** The server's {@code betaVehicleSuspension} game rule as last synced to this client. */
     public static boolean clientEnabled;
 
     private Suspension() {
     }
 
-    /** Whether the beta wheel and track suspension runs (game rule {@code suspensionBeta}, off by default). */
+    /** Whether the beta wheel and track suspension runs (game rule {@code betaVehicleSuspension}, off by default). */
     public static boolean enabled(net.minecraft.world.level.Level level) {
         return level.isClientSide() ? clientEnabled : level.getGameRules().getBoolean(WARegistry.SUSPENSION_BETA);
     }

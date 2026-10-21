@@ -14,7 +14,7 @@ import java.util.function.Supplier;
  * Server → client: every loaded part definition (vehicle id → JSON). Sent on login and after {@code /reload}, so
  * clients render effects, HUD and debug boxes from the server's datapacks.
  */
-public record DefinitionsMessage(Map<String, String> definitions, boolean suspensionBeta) {
+public record DefinitionsMessage(Map<String, String> definitions, boolean betaVehicleSuspension) {
     private static final int MAX_JSON = 1 << 18;
 
     public void encode(FriendlyByteBuf buf) {
@@ -23,7 +23,7 @@ public record DefinitionsMessage(Map<String, String> definitions, boolean suspen
             buf.writeUtf(id);
             buf.writeUtf(json, MAX_JSON);
         });
-        buf.writeBoolean(suspensionBeta);
+        buf.writeBoolean(betaVehicleSuspension);
     }
 
     public static DefinitionsMessage decode(FriendlyByteBuf buf) {
