@@ -124,6 +124,6 @@
   "sbw_component_damage.configuration.effects": "Effects",
   "sbw_component_damage.configuration.hud": "HUD",
   "sbw_component_damage.configuration.debug": "Debug",
-  "gamerule.suspensionBeta": "Wheel and track suspension (beta)",
-  "gamerule.suspensionBeta.description": "Beta: wheels and tracks spring up and down and tilt the hull. Off by default."
+  "gamerule.betaVehicleSuspension": "Wheel and track suspension (beta)",
+  "gamerule.betaVehicleSuspension.description": "Beta: wheels and tracks spring up and down and tilt the hull. Off by default."
 }
