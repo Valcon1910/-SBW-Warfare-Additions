@@ -1,11 +1,8 @@
 package com.componentdamage.forge.part;
 
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
-import com.componentdamage.core.WAConstants;
 import com.componentdamage.core.damage.Modifiers;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -32,16 +29,18 @@ public final class Handbrake {
         }
     }
 
+    /** Whether this vehicle has a handbrake: wheeled or tracked, and not a rotorcraft. */
+    public static boolean applies(VehicleEntity vehicle) {
+        Modifiers m = PartManager.modifiers(vehicle);
+        return m != null && (m.hasWheels || m.hasTracks) && !m.hasMainRotor;
+    }
+
     public static void tick(VehicleEntity vehicle, Modifiers m, PartRuntime rt) {
         if (!(m.hasWheels || m.hasTracks) || m.hasMainRotor) return;
         try {
             if (!vehicle.level().isClientSide && vehicle.upInputDown()) {
                 vehicle.setUpInputDown(false);
-                boolean on = !vehicle.getHoverMode();
-                vehicle.setHoverMode(on);
-                if (vehicle.getFirstPassenger() instanceof Player p) {
-                    p.displayClientMessage(Component.translatable("message." + WAConstants.MOD_ID + ".handbrake_" + (on ? "on" : "off")), true);
-                }
+                vehicle.setHoverMode(!vehicle.getHoverMode());
             }
         } catch (Throwable ignored) {
             return; // SBW without hover mode: no handbrake
