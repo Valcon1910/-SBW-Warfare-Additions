@@ -27,7 +27,7 @@ public final class PartHud {
     private static final int MIN_PLAN = 48;
     private static final float MIN_SCALE = 0.5f;
     /** Centre of the gunner view display, from the bottom middle of the screen: left of SBW's loadout box. */
-    private static final int GUNNER_ICON_X = 60, GUNNER_ICON_Y = 56;
+    private static final int GUNNER_ICON_X = 85, GUNNER_ICON_Y = 56;
 
     private PartHud() {
     }
