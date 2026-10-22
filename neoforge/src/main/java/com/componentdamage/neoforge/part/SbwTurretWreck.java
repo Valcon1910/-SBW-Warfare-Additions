@@ -17,7 +17,7 @@ import org.joml.Quaterniond;
  * sympathetic-detonation flag hides the turret on the hull. Only one per vehicle (see {@link #alreadyThrown}).
  */
 public final class SbwTurretWreck {
-    /** Launch force (SBW uses the vehicle's SympatheticDetonationForce, 1.8 by default, for an exploding hull). */
+    /** Launch force at full ring and gun health; doubles when both are destroyed (SBW uses the vehicle's SympatheticDetonationForce, 1.8 by default, for an exploding hull). */
     private static final double FORCE = 1.0;
 
     private SbwTurretWreck() {
@@ -32,7 +32,9 @@ public final class SbwTurretWreck {
         var random = vehicle.getRandom();
         Vec3 up = vehicle.getUpVec(1f).add(vehicle.getDeltaMovement()).normalize()
                 .add(random.triangle(0, 0.20673), random.triangle(0, 0.20673), random.triangle(0, 0.20673));
-        wreck.setDeltaMovement(up.scale(FORCE * (1 + (Math.random() - 0.5) * 0.4)));
+        VehicleParts parts = PartManager.peek(vehicle);
+        double force = FORCE * (1 + (parts != null ? parts.turretDamage() : 1));
+        wreck.setDeltaMovement(up.scale(force * (1 + (Math.random() - 0.5) * 0.4)));
         Quaterniond rotation = VectorTool.combineRotationsTurret(1f, vehicle);
         wreck.setVehicleName(BuiltInRegistries.ENTITY_TYPE.getKey(vehicle.getType()).toString());
         wreck.setXRot(vehicle.getTurretPitch(1f));
@@ -59,9 +61,15 @@ public final class SbwTurretWreck {
         return parts != null && parts.turretOff();
     }
 
-    /** Server: a dying hull throws its turret only when the ring is below 30% and has not thrown it already. */
+    /**
+     * Server, from a dying hull: returns whether SBW may throw its own turret wreck. With parts, SBW never does: the
+     * turret stays on unless the ring and main gun are both at or below 30%, and then this throws it, harder the more
+     * damaged they are.
+     */
     public static boolean hullMayThrow(VehicleEntity vehicle) {
         VehicleParts parts = PartManager.peek(vehicle);
-        return parts == null || (!parts.turretOff() && parts.turretRingWeak());
+        if (parts == null) return true;
+        if (!parts.turretOff() && parts.turretRingWeak() && vehicle.hasTurret()) spawn(vehicle);
+        return false;
     }
 }
