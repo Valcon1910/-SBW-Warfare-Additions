@@ -38,6 +38,8 @@ public final class PartRuntime {
 
     /** Server: a destroyed turret ring threw the turret off as SBW's turret wreck (SbwTurretWreck). */
     public boolean ringThrewTurret;
+    /** The ring was destroyed this hit; the turret is thrown at commit if the body survived the same hit. */
+    public boolean ringThrowPending;
 
     /** Re-entrancy guard for onHurt when we re-invoke it with an adjusted hull amount. */
     public boolean reentrant;

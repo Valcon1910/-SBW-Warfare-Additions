@@ -46,6 +46,19 @@ public final class SbwTurretWreck {
         level.addFreshEntity(wreck);
     }
 
+    /**
+     * Server, after a hit: throws the turret off a ring the hit destroyed, unless the same hit also destroyed the body
+     * (the dying hull then decides, see {@link #hullMayThrow}).
+     */
+    public static void afterHit(VehicleEntity vehicle, VehicleParts parts) {
+        PartRuntime rt = PartManager.runtime(vehicle);
+        if (!rt.ringThrowPending) return;
+        rt.ringThrowPending = false;
+        int body = com.componentdamage.core.damage.DamageModel.bodyIndex(parts);
+        if (vehicle.isWreck() || vehicle.getHealth() <= 0 || (body >= 0 && parts.health(body) <= 0)) return;
+        spawn(vehicle);
+    }
+
     /** Server: the ring was repaired, so the hull gets its turret back (the wreck on the ground stays). */
     public static void afterCommit(VehicleEntity vehicle, VehicleParts parts) {
         PartRuntime rt = PartManager.runtime(vehicle);
