@@ -97,12 +97,32 @@ public final class VehicleParts {
         return false;
     }
 
-    /** Whether a turret ring that can throw the turret off is still on but below 30% health. */
+    /** Whether a turret ring that can throw the turret off is still on, and it and the main gun are both at or below 30%. */
     public boolean turretRingWeak() {
+        boolean ring = false;
         for (int i = 0; i < size(); i++) {
-            if (enabled[i] && health[i] > 0 && fraction(i) < 0.3f && part(i).type() == PartType.TURRET_RING && part(i).fallsOff()) return true;
+            if (!enabled[i] || !turretPart(i)) continue;
+            if (fraction(i) > 0.3f) return false;
+            if (part(i).type() == PartType.TURRET_RING && health[i] > 0) ring = true;
         }
-        return false;
+        return ring;
+    }
+
+    /** How damaged the turret ring and main gun are together, 0 (full health) to 1 (destroyed); scales the turret's launch. */
+    public float turretDamage() {
+        float missing = 0;
+        int n = 0;
+        for (int i = 0; i < size(); i++) {
+            if (!enabled[i] || !turretPart(i)) continue;
+            missing += 1 - Math.max(0, fraction(i));
+            n++;
+        }
+        return n == 0 ? 0 : missing / n;
+    }
+
+    private boolean turretPart(int i) {
+        PartType t = part(i).type();
+        return (t == PartType.TURRET_RING && part(i).fallsOff()) || t == PartType.MAIN_GUN;
     }
 
     /**
