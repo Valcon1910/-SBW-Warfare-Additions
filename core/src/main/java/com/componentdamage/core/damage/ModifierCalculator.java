@@ -163,6 +163,8 @@ public final class ModifierCalculator {
                     }
                 }
                 case MAIN_GUN -> {
+                    // A warship mount (freeze_bones) stops on its own; the ship's other guns keep firing
+                    if (!def.freezeBones().isEmpty() && def.weapons().isEmpty()) continue;
                     if (st == PartState.DESTROYED) {
                         if (def.weapons().isEmpty()) out.allWeaponsDisabled = true;
                         else for (String w : def.weapons()) {
