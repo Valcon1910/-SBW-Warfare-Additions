@@ -22,6 +22,8 @@ repositories {
     // Google's Maven Central mirror first: identical artifacts, avoids Maven Central's HTTP 429 rate limits.
     maven { name = 'MavenCentralMirror'; url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
     mavenCentral()
+    // Local mod jars (Warfare Vehicles); a flatDir repo so modRuntimeOnly can remap them
+    flatDir { dirs rootProject.file('libs') }
 }
 
 def sbwFinal = "maven.modrinth:superb-warfare:${sbw_final_forge}"
@@ -67,6 +69,11 @@ mixin {
 
 dependencies {
     compileOnly project(':core')
+
+    // Warfare Vehicles (optional compat, needs SBW 0.8.9.2): loaded in dev runs only, never compiled against
+    if (useSbw0892) {
+        modRuntimeOnly "local:warfare_vehicles-1.1.0-forge-mc1.20.1"
+    }
 
     // Superb Warfare: compiled against 0.8.9-final; the dev runtime is chosen by -Psbw_runtime=final|0892
     modCompileOnly sbwFinal
