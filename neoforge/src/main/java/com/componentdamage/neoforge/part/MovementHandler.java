@@ -63,6 +63,14 @@ public final class MovementHandler {
         return m != null && (m.propellerDestroyed || m.mainRotorDestroyed) ? oldValue : newValue;
     }
 
+    /**
+     * Rotor speed written through SBW's synchedPropellerRot setter (server-synced; SBW's helicopter engine sound and
+     * lift scale with it): once a propeller or main rotor is destroyed it can only wind down, never spin up.
+     */
+    public static float rotorSpeed(VehicleEntity vehicle, float oldValue, float newValue) {
+        return engineSilenced(vehicle) && Math.abs(newValue) > Math.abs(oldValue) ? oldValue : newValue;
+    }
+
     /** Engine loop volume (SBW's EngineSound reads getEngineSoundVolume): silent once a propeller or main rotor is destroyed. */
     public static boolean engineSilenced(VehicleEntity vehicle) {
         Modifiers m = PartManager.modifiers(vehicle);
