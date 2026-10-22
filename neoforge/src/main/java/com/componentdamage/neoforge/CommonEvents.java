@@ -46,8 +46,7 @@ final class CommonEvents {
 
     /** Fires on login (one player) and after /reload (all players). */
     private static void datapackSync(OnDatapackSyncEvent event) {
-        var payload = WANetwork.definitionsPayload(event.getPlayerList().getServer().getGameRules()
-                .getBoolean(com.componentdamage.neoforge.registry.WARegistry.SUSPENSION_BETA));
+        var payload = WANetwork.definitionsPayload(event.getPlayerList().getServer().getGameRules());
         event.getRelevantPlayers().forEach(player -> PacketDistributor.sendToPlayer(player, payload));
     }
 

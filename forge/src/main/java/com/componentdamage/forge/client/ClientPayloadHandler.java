@@ -42,6 +42,7 @@ public final class ClientPayloadHandler {
         });
         DefinitionRegistry.client().replace(map);
         com.componentdamage.forge.part.Suspension.clientEnabled = payload.betaVehicleSuspension();
+        com.componentdamage.forge.part.Handbrake.clientEnabled = payload.vehicleSlopeSliding();
     }
 
     public static void handleState(PartStateMessage payload) {
