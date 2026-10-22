@@ -10,6 +10,7 @@ import com.componentdamage.core.part.PartState;
 import com.componentdamage.core.part.VehicleParts;
 import com.componentdamage.forge.part.PartManager;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -31,6 +32,8 @@ public final class PartHud {
     private static final float WARN_FRACTION = 0.3f;
     /** Centre of the gunner view display, from the bottom middle of the screen: left of SBW's loadout box. */
     private static final int GUNNER_ICON_X = 85, GUNNER_ICON_Y = 56;
+
+    private static final String WARFARE_VEHICLES = "warfare_vehicles";
 
     private PartHud() {
     }
@@ -57,6 +60,11 @@ public final class PartHud {
             PlanRenderer.render(g, vehicle, gx, gy, gs, gs, true, partialTick);
         }
         if (gunnerView) return;
+        // Warfare Vehicles: the gunner view's display in every seat and view, hull up (their guns aim on their own mounts)
+        if (WARFARE_VEHICLES.equals(BuiltInRegistries.ENTITY_TYPE.getKey(vehicle.getType()).getNamespace())) {
+            if (gs > 0) PlanRenderer.render(g, vehicle, sw / 2 + GUNNER_ICON_X - gs / 2, sh - GUNNER_ICON_Y - gs / 2, gs, gs, false, partialTick);
+            return;
+        }
         // Every other seat and vehicle: the same minimal display, just the vehicle with its parts on it
         int size = cfg.displaySize();
         if (size <= 0) return;
