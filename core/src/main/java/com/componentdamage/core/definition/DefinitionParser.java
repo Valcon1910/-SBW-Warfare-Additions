@@ -125,7 +125,8 @@ public final class DefinitionParser {
                 maxHealth, armor, weapons, hideBones, effects,
                 o.has("counts_for_vehicle_health") ? o.get("counts_for_vehicle_health").getAsBoolean() : type.essential(),
                 Mat3.fromEulerDegrees(rotation[0], rotation[1], rotation[2]),
-                getBool(o, "falls_off", true));
+                getBool(o, "falls_off", true),
+                getBool(o, "destroys_vehicle", false));
     }
 
     private static JsonElement req(JsonObject o, String key) {

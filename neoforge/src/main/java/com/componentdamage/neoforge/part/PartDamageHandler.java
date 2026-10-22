@@ -220,6 +220,17 @@ public final class PartDamageHandler {
         if (def.type() == PartType.TURRET_RING && def.fallsOff() && !vehicle.isWreck()) {
             PartManager.runtime(vehicle).ringThrowPending = true;
         }
+        // A part the vehicle can't live without (the Kirov's main gas cell): losing it destroys the vehicle
+        if (def.fatal() && !vehicle.isWreck() && vehicle.getHealth() > 0) {
+            PartRuntime rt = PartManager.runtime(vehicle);
+            rt.reentrant = true;
+            try {
+                vehicle.onHurt(vehicle.getMaxHealth() * 2f, null, false);
+            } finally {
+                rt.reentrant = false;
+            }
+            return;
+        }
         if (def.type() == PartType.AMMO_RACK && cfg.ammoRackDetonationChance() > 0
                 && vehicle.getRandom().nextDouble() < cfg.ammoRackDetonationChance()
                 && vehicle.level() instanceof ServerLevel level) {
