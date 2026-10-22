@@ -34,7 +34,11 @@ public final class WARegistry {
     /** Beta: wheel and track springs (hull heave, pitch and roll from the wheels). Off by default; synced to clients. */
     public static final net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.BooleanValue> SUSPENSION_BETA =
             net.minecraft.world.level.GameRules.register("betaVehicleSuspension", net.minecraft.world.level.GameRules.Category.MISC,
-                    net.minecraft.world.level.GameRules.BooleanValue.create(false, (server, rule) -> server.getPlayerList().getPlayers().forEach(p -> net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, com.componentdamage.neoforge.network.WANetwork.definitionsPayload(rule.get())))));
+                    net.minecraft.world.level.GameRules.BooleanValue.create(false, (server, rule) -> server.getPlayerList().getPlayers().forEach(p -> net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, com.componentdamage.neoforge.network.WANetwork.definitionsPayload(server.getGameRules())))));
+    /** Game rule {@code vehicleSlopeSliding}: ground vehicles roll down slopes and get a Space handbrake. */
+    public static final net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.BooleanValue> SLOPE_SLIDING =
+            net.minecraft.world.level.GameRules.register("vehicleSlopeSliding", net.minecraft.world.level.GameRules.Category.MISC,
+                    net.minecraft.world.level.GameRules.BooleanValue.create(false, (server, rule) -> server.getPlayerList().getPlayers().forEach(p -> net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, com.componentdamage.neoforge.network.WANetwork.definitionsPayload(server.getGameRules())))));
 
     private WARegistry() {
     }

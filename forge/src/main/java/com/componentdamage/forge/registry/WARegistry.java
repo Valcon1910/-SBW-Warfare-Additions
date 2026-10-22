@@ -35,6 +35,10 @@ public final class WARegistry {
     public static final net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.BooleanValue> SUSPENSION_BETA =
             net.minecraft.world.level.GameRules.register("betaVehicleSuspension", net.minecraft.world.level.GameRules.Category.MISC,
                     net.minecraft.world.level.GameRules.BooleanValue.create(false, (server, rule) -> server.getPlayerList().getPlayers().forEach(com.componentdamage.forge.network.WANetwork::sendDefinitions)));
+    /** Game rule {@code vehicleSlopeSliding}: ground vehicles roll down slopes and get a Space handbrake. */
+    public static final net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.BooleanValue> SLOPE_SLIDING =
+            net.minecraft.world.level.GameRules.register("vehicleSlopeSliding", net.minecraft.world.level.GameRules.Category.MISC,
+                    net.minecraft.world.level.GameRules.BooleanValue.create(false, (server, rule) -> server.getPlayerList().getPlayers().forEach(com.componentdamage.forge.network.WANetwork::sendDefinitions)));
 
     private WARegistry() {
     }
