@@ -27,10 +27,12 @@ runs/
 .DS_Store
 
 # Never commit Superb Warfare jars or assets (proprietary). Fallback local jar folder:
-libs/
+libs/*
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
 
 # Logs
 logs/
 *.log
+# Warfare Vehicles is our own MIT mod: its jars are committed so dev runs load it
+!libs/warfare_vehicles-*.jar

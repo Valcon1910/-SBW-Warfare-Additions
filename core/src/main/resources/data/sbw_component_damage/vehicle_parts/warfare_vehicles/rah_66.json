@@ -1,0 +1,158 @@
+{
+  "_comment": "Hand-made component definition for warfare_vehicles:rah_66 (Warfare Vehicles 1.1.0). Coordinates are in SBW transform space (hull = \"Default\"), measured from the mod's vehicle JSON and model; size is full edge length; +x is the vehicle's left.",
+  "vehicle": "warfare_vehicles:rah_66",
+  "parts": [
+    {
+      "id": "body",
+      "type": "BODY",
+      "center": [
+        0.0,
+        1.8,
+        -1.175
+      ],
+      "size": [
+        1.94,
+        2.5,
+        12.85
+      ],
+      "max_health": 125
+    },
+    {
+      "id": "engine",
+      "type": "ENGINE",
+      "center": [
+        0,
+        2.5,
+        0
+      ],
+      "size": [
+        1.1,
+        1.0,
+        2.0
+      ],
+      "max_health": 50
+    },
+    {
+      "id": "main_rotor",
+      "type": "MAIN_ROTOR",
+      "center": [
+        0,
+        3.2,
+        0
+      ],
+      "size": [
+        11.3,
+        0.35,
+        11.3
+      ],
+      "max_health": 45,
+      "hide_bones": [
+        "move_propeller"
+      ]
+    },
+    {
+      "id": "tail_rotor",
+      "type": "TAIL_ROTOR",
+      "center": [
+        0.05,
+        1.35,
+        -6.13
+      ],
+      "size": [
+        0.45,
+        1.4,
+        1.4
+      ],
+      "max_health": 25,
+      "hide_bones": [
+        "move_tailPropeller"
+      ]
+    },
+    {
+      "id": "main_gun",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        0,
+        1.1
+      ],
+      "size": [
+        0.4,
+        0.4,
+        2.3
+      ],
+      "attached_to": "gun",
+      "max_health": 30,
+      "weapons": [
+        "Cannon"
+      ]
+    },
+    {
+      "id": "weapon_bays",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        1.25,
+        0.9
+      ],
+      "size": [
+        3.0,
+        0.6,
+        1.4
+      ],
+      "max_health": 30,
+      "weapons": [
+        "Hellfire"
+      ]
+    },
+    {
+      "id": "stub_wings",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        1.5,
+        0.75
+      ],
+      "size": [
+        4.8,
+        0.4,
+        0.8
+      ],
+      "max_health": 30,
+      "weapons": [
+        "Hydra",
+        "Stinger"
+      ]
+    },
+    {
+      "id": "tail_surfaces",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        0,
+        3.5,
+        -7.2
+      ],
+      "size": [
+        3.1,
+        1.0,
+        1.0
+      ],
+      "max_health": 30
+    },
+    {
+      "id": "fuel_tank",
+      "type": "FUEL_TANK",
+      "center": [
+        0,
+        1.4,
+        -0.5
+      ],
+      "size": [
+        0.9,
+        0.5,
+        1.2
+      ],
+      "max_health": 30
+    }
+  ]
+}
