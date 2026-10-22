@@ -47,7 +47,8 @@ public record PartDefinition(
         EffectOverrides effects,
         boolean essential,
         Mat3 localRotation,
-        boolean fallsOff
+        boolean fallsOff,
+        boolean fatal
 ) {
     /** Largest engine box volume (m³) that counts as a small engine (fitted with SBW's Motor, not the Large Motor). */
     public static final double SMALL_ENGINE_VOLUME = 1.0;
