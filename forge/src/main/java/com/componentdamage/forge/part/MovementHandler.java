@@ -295,6 +295,8 @@ public final class MovementHandler {
         rt.preXRot = vehicle.getXRot();
         rt.preYRot = vehicle.getYRot();
         rt.preRoll = vehicle.getRoll();
+        rt.preX = vehicle.getX();
+        rt.preZ = vehicle.getZ();
         if (vehicle.isWreck()) return;
         Modifiers m = PartManager.modifiers(vehicle);
         if (m == null || !m.anyEffect()) return;
@@ -306,6 +308,10 @@ public final class MovementHandler {
         float limit = m.immobilized ? 0f : m.powerCap;
         if (m.propulsionDead && !Float.isNaN(rt.deadPower)) limit = Math.min(limit, rt.deadPower);
         if (Math.abs(power) > limit) vehicle.setPower(Mth.clamp(power, -limit, limit));
+    }
+
+    private static boolean driveInput(VehicleEntity vehicle) {
+        return vehicle.forwardInputDown() || vehicle.backInputDown() || vehicle.leftInputDown() || vehicle.rightInputDown();
     }
 
     public static void afterTravel(VehicleEntity vehicle) {
@@ -358,7 +364,13 @@ public final class MovementHandler {
                 vehicle.setYRot(rt.preYRot);
                 if (vehicle.onGround()) {
                     Vec3 dm = vehicle.getDeltaMovement();
-                    vehicle.setDeltaMovement(dm.x * 0.5, dm.y, dm.z * 0.5);
+                    if (driveInput(vehicle)) {
+                        // SBW applies this tick's throttle step inside travel(), after our clamp: undo that move too
+                        vehicle.setPos(rt.preX, vehicle.getY(), rt.preZ);
+                        vehicle.setDeltaMovement(0, dm.y, 0);
+                    } else {
+                        vehicle.setDeltaMovement(dm.x * 0.5, dm.y, dm.z * 0.5);
+                    }
                 }
             } else {
                 if (m.powerCap < 1f) power = Mth.clamp(power, -m.powerCap, m.powerCap);
