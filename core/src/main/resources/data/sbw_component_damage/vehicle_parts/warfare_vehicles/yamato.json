@@ -1,0 +1,320 @@
+{
+  "_comment": "Hand-made component definition for warfare_vehicles:yamato (Warfare Vehicles 1.1.0). Coordinates are in SBW transform space (hull = \"Default\"), measured from the mod's vehicle JSON and model; size is full edge length; +x is the vehicle's left.",
+  "vehicle": "warfare_vehicles:yamato",
+  "parts": [
+    {
+      "id": "hull",
+      "type": "BODY",
+      "center": [
+        0.0,
+        9.833,
+        -0.1
+      ],
+      "size": [
+        25.596,
+        33.132,
+        174.666
+      ],
+      "max_health": 4500
+    },
+    {
+      "id": "engine",
+      "type": "ENGINE",
+      "center": [
+        0,
+        -2.5,
+        -20
+      ],
+      "size": [
+        16,
+        4,
+        40
+      ],
+      "max_health": 1800
+    },
+    {
+      "id": "propeller_1",
+      "type": "PROPELLER",
+      "center": [
+        6.27,
+        -5.38,
+        -68.37
+      ],
+      "size": [
+        3.4,
+        3.4,
+        1.5
+      ],
+      "max_health": 450,
+      "side": "left",
+      "hide_bones": [
+        "move_propeller1"
+      ]
+    },
+    {
+      "id": "propeller_2",
+      "type": "PROPELLER",
+      "center": [
+        2.93,
+        -5.38,
+        -75.7
+      ],
+      "size": [
+        3.4,
+        3.4,
+        1.5
+      ],
+      "max_health": 450,
+      "side": "left",
+      "hide_bones": [
+        "move_propeller2"
+      ]
+    },
+    {
+      "id": "propeller_3",
+      "type": "PROPELLER",
+      "center": [
+        -2.93,
+        -5.38,
+        -75.7
+      ],
+      "size": [
+        3.4,
+        3.4,
+        1.5
+      ],
+      "max_health": 450,
+      "side": "right",
+      "hide_bones": [
+        "move_propeller3"
+      ]
+    },
+    {
+      "id": "propeller_4",
+      "type": "PROPELLER",
+      "center": [
+        -6.27,
+        -5.38,
+        -68.37
+      ],
+      "size": [
+        3.4,
+        3.4,
+        1.5
+      ],
+      "max_health": 450,
+      "side": "right",
+      "hide_bones": [
+        "move_propeller4"
+      ]
+    },
+    {
+      "id": "rudders",
+      "type": "CONTROL_SURFACE",
+      "center": [
+        0,
+        -3.5,
+        -75
+      ],
+      "size": [
+        1.5,
+        4.5,
+        12
+      ],
+      "max_health": 1080
+    },
+    {
+      "id": "main_turret_1",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        5.31,
+        35.06
+      ],
+      "size": [
+        8.8,
+        3.04,
+        8.8
+      ],
+      "max_health": 1080,
+      "weapons": [
+        "Main"
+      ]
+    },
+    {
+      "id": "main_turret_2",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        6.34,
+        19.92
+      ],
+      "size": [
+        8.8,
+        4.93,
+        8.8
+      ],
+      "max_health": 1080,
+      "weapons": [
+        "Main"
+      ]
+    },
+    {
+      "id": "main_turret_3",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        6.69,
+        -43.04
+      ],
+      "size": [
+        8.8,
+        2.81,
+        8.8
+      ],
+      "max_health": 1080,
+      "weapons": [
+        "Main"
+      ]
+    },
+    {
+      "id": "main_turret_4",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        6.75,
+        -69.7
+      ],
+      "size": [
+        8.8,
+        2.96,
+        8.8
+      ],
+      "max_health": 1080,
+      "weapons": [
+        "Main"
+      ]
+    },
+    {
+      "id": "secondary_forward",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        7.64,
+        8.75
+      ],
+      "size": [
+        7.2,
+        7.08,
+        7.2
+      ],
+      "max_health": 648,
+      "weapons": [
+        "Secondary"
+      ]
+    },
+    {
+      "id": "secondary_aft",
+      "type": "MAIN_GUN",
+      "center": [
+        0,
+        8.02,
+        -32.23
+      ],
+      "size": [
+        7.2,
+        5.46,
+        7.2
+      ],
+      "max_health": 648,
+      "weapons": [
+        "Secondary"
+      ]
+    },
+    {
+      "id": "aa_battery_left",
+      "type": "MAIN_GUN",
+      "center": [
+        7.8,
+        7.6,
+        -12.5
+      ],
+      "size": [
+        4,
+        3.5,
+        24
+      ],
+      "max_health": 540,
+      "side": "left",
+      "weapons": [
+        "Aa127",
+        "Aa25"
+      ]
+    },
+    {
+      "id": "aa_battery_right",
+      "type": "MAIN_GUN",
+      "center": [
+        -7.8,
+        7.6,
+        -12.5
+      ],
+      "size": [
+        4,
+        3.5,
+        24
+      ],
+      "max_health": 540,
+      "side": "right",
+      "weapons": [
+        "Aa127",
+        "Aa25"
+      ]
+    },
+    {
+      "id": "magazine_forward",
+      "type": "AMMO_RACK",
+      "center": [
+        0,
+        0.5,
+        27.5
+      ],
+      "size": [
+        9,
+        4,
+        22
+      ],
+      "max_health": 1350
+    },
+    {
+      "id": "magazine_aft",
+      "type": "AMMO_RACK",
+      "center": [
+        0,
+        0.5,
+        -43
+      ],
+      "size": [
+        9,
+        4,
+        10
+      ],
+      "max_health": 810
+    },
+    {
+      "id": "fuel_tank",
+      "type": "FUEL_TANK",
+      "center": [
+        0,
+        -4,
+        0
+      ],
+      "size": [
+        20,
+        2,
+        30
+      ],
+      "max_health": 1080
+    }
+  ]
+}

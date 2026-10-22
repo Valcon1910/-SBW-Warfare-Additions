@@ -85,6 +85,11 @@ dependencies {
     // Core logic, visible to the IDE. Its sources are compiled into this jar (see compileJava below).
     compileOnly project(':core')
 
+    // Warfare Vehicles (optional compat, needs SBW 0.8.9.2): loaded in dev runs only, never compiled against
+    if (useSbw0892) {
+        runtimeOnly files(rootProject.file("libs/warfare_vehicles-1.1.0-neoforge-mc1.21.1.jar"))
+    }
+
     // Superb Warfare: compiled against 0.8.9-final; the dev runtime is chosen by -Psbw_runtime=final|0892
     compileOnly sbwFinal
     if (useSbw0892) {
