@@ -101,6 +101,9 @@
       "max_health": 420,
       "weapons": [
         "Ags1"
+      ],
+      "freeze_bones": [
+        "move_agsTurret1"
       ]
     },
     {
@@ -119,6 +122,9 @@
       "max_health": 420,
       "weapons": [
         "Ags2"
+      ],
+      "freeze_bones": [
+        "move_agsTurret2"
       ]
     },
     {
@@ -157,44 +163,6 @@
       "max_health": 420,
       "weapons": [
         "Cps"
-      ]
-    },
-    {
-      "id": "mk46_left",
-      "type": "MAIN_GUN",
-      "center": [
-        3.27,
-        10.4,
-        -28.5
-      ],
-      "size": [
-        1.5,
-        1.5,
-        2.5
-      ],
-      "max_health": 210,
-      "side": "left",
-      "weapons": [
-        "Mk46Left"
-      ]
-    },
-    {
-      "id": "mk46_right",
-      "type": "MAIN_GUN",
-      "center": [
-        -3.27,
-        10.4,
-        -28.5
-      ],
-      "size": [
-        1.5,
-        1.5,
-        2.5
-      ],
-      "max_health": 210,
-      "side": "right",
-      "weapons": [
-        "Mk46Right"
       ]
     },
     {

@@ -110,6 +110,7 @@ public final class DefinitionParser {
 
         List<String> weapons = strings(o, "weapons");
         List<String> hideBones = strings(o, "hide_bones");
+        List<String> freezeBones = strings(o, "freeze_bones");
 
         EffectOverrides effects = EffectOverrides.NONE;
         if (o.has("effects") && o.get("effects").isJsonObject()) {
@@ -122,7 +123,7 @@ public final class DefinitionParser {
         }
 
         return new PartDefinition(id, type, side, axle, center, size, rotation, attachment, transform,
-                maxHealth, armor, weapons, hideBones, effects,
+                maxHealth, armor, weapons, hideBones, freezeBones, effects,
                 o.has("counts_for_vehicle_health") ? o.get("counts_for_vehicle_health").getAsBoolean() : type.essential(),
                 Mat3.fromEulerDegrees(rotation[0], rotation[1], rotation[2]),
                 getBool(o, "falls_off", true),

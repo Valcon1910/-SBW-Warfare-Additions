@@ -24,6 +24,7 @@ import java.util.List;
  * @param weapons    SBW weapon names (keys of the vehicle JSON {@code Weapons}) disabled when this part is destroyed;
  *                   only meaningful for {@link PartType#MAIN_GUN} and {@link PartType#TURRET_RING}
  * @param hideBones  model bone names hidden while the part is destroyed (e.g. {@code TrackL})
+ * @param freezeBones yaw bones of Warfare Vehicles warship mounts that stop aiming and firing while the part is destroyed
  * @param effects    effect overrides
  * @param essential  whether the part's health counts toward the vehicle's health (JSON {@code counts_for_vehicle_health},
  *                   defaults to {@link PartType#essential()})
@@ -44,6 +45,7 @@ public record PartDefinition(
         float armor,
         List<String> weapons,
         List<String> hideBones,
+        List<String> freezeBones,
         EffectOverrides effects,
         boolean essential,
         Mat3 localRotation,
