@@ -3,6 +3,7 @@ package com.componentdamage.neoforge.client;
 import com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity;
 import com.componentdamage.core.WAConstants;
 import com.componentdamage.core.config.WAClientConfig;
+import com.componentdamage.core.definition.PartDefinition;
 import com.componentdamage.core.effect.HudColors;
 import com.componentdamage.core.part.PartLabels;
 import com.componentdamage.core.part.PartState;
@@ -27,6 +28,8 @@ public final class PartHud {
     /** Smallest the expanded panel's display gets, and the smallest its rows and names are scaled to fit. */
     private static final int MIN_PLAN = 48;
     private static final float MIN_SCALE = 0.5f;
+    /** Below this health an essential part's "!" pulses. */
+    private static final float WARN_FRACTION = 0.3f;
     /** Centre of the gunner view display, from the bottom middle of the screen: left of SBW's loadout box. */
     private static final int GUNNER_ICON_X = 85, GUNNER_ICON_Y = 56;
 
@@ -130,23 +133,42 @@ public final class PartHud {
             String label = label(parts.part(i).id());
             if (parts.burning(i)) {
                 // Burning: blinking orange text
-                label = label + " !";
                 if ((mc.level.getGameTime() / 8) % 2 == 0) textColor = HudColors.ORANGE;
             }
             // Long names shrink to fit their space instead of being cut off
-            int space = w - BAR_W - 18, lw = font.width(label);
+            // Essential parts warn with a red "!" after the name: solid once broken, pulsing black to red under 30%
+            PartDefinition def = parts.part(i);
+            int warn = 0;
+            if (def.essential() && !def.type().isLocomotion()) {
+                if (state == PartState.DESTROYED) warn = HudColors.RED;
+                else if (frac < WARN_FRACTION) warn = pulse(HudColors.RED);
+            }
+            int bang = warn != 0 ? font.width("!") + 3 : 0;
+            int space = w - BAR_W - 18 - bang, lw = font.width(label);
+            int drawn;
             if (lw <= space) {
                 g.drawString(font, label, x + 11, ry, textColor, false);
+                drawn = lw;
             } else {
+                drawn = space;
                 float k = Math.max(MIN_SCALE, space / (float) lw);
                 g.pose().pushPose();
                 g.pose().translate(x + 11, ry + font.lineHeight * (1f - k) / 2f, 0f);
                 g.pose().scale(k, k, 1f);
                 g.drawString(font, font.plainSubstrByWidth(label, Math.round(space / k)), 0, 0, textColor, false);
                 g.pose().popPose();
+                drawn = Math.min(space, Math.round(lw * k));
             }
+            if (warn != 0) g.drawString(font, "!", x + 11 + drawn + 3, ry, warn, false);
         }
         g.pose().popPose();
+    }
+
+    /** Mixes black into {@code rgb} and back about once a second (the "about to break" warning). */
+    private static int pulse(int rgb) {
+        float t = 0.5f + 0.5f * (float) Math.sin((System.currentTimeMillis() % 1000L) / 1000.0 * Math.PI * 2);
+        int r = Math.round(((rgb >> 16) & 0xFF) * t), gr = Math.round(((rgb >> 8) & 0xFF) * t), b = Math.round((rgb & 0xFF) * t);
+        return 0xFF000000 | (r << 16) | (gr << 8) | b;
     }
 
     /** {@code part.<modid>.id.<id>} if a translation exists, else the id prettified ("wheel_left_0" → "Wheel Left 0"). */
