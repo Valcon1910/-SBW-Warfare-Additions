@@ -10,7 +10,8 @@
     "VehicleShoot0892Mixin",
     "VehicleDestroy0892Mixin",
     "TurretWreckEntityMixin",
-    "RepairToolItemMixin"
+    "RepairToolItemMixin",
+    "WarshipMountMixin"
   ],
   "client": [
     "client.VehicleRendererMixin",
