@@ -522,6 +522,26 @@ public final class WAGameTests {
     }
 
     @GameTest(template = ARENA, timeoutTicks = 200)
+    public static void allWheelsDestroyedImmobilizes(GameTestHelper helper) {
+        VehicleEntity lav = spawnVehicle(helper, "superbwarfare:lav_150", START);
+        seatDriver(helper, lav);
+        VehicleParts parts = parts(helper, lav);
+        for (int i = 0; i < parts.size(); i++) {
+            if (parts.part(i).type() == com.componentdamage.core.part.PartType.WHEEL) destroy(lav, parts, parts.part(i).id());
+        }
+        Vec3 start = lav.position();
+        float yaw = lav.getYRot();
+        drive(helper, lav, 100, true, () -> {
+            double moved = horizontal(start, lav.position());
+            float turned = Math.abs(net.minecraft.util.Mth.wrapDegrees(lav.getYRot() - yaw));
+            System.out.println("WA-DIAG wheelless moved=" + moved + " turned=" + turned);
+            if (moved > 0.3) helper.fail("wheelless vehicle moved " + moved);
+            if (turned > 1f) helper.fail("wheelless vehicle turned " + turned);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
     public static void wheellessVehicleRestsOnHull(GameTestHelper helper) {
         VehicleEntity lav = spawnVehicle(helper, "superbwarfare:lav_150", START);
         double[] startY = new double[1];
