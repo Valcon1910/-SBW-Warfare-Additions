@@ -100,7 +100,10 @@ public final class ClientEffects {
             PartManager.updateObbs(vehicle, parts, 1f);
             Vec3 motion = vehicle.getDeltaMovement();
             double groundSpeed = vehicle.onGround() ? motion.horizontalDistance() : 0;
-            EffectPlanner.plan(parts, scale, budget, vehicle.isInWater(), groundSpeed, RANDOM, BUFFER);
+            // Per part: a ship's hull sits in water, but its deck parts still burn
+            boolean wet = vehicle.isInWater();
+            VehicleParts p = parts;
+            EffectPlanner.plan(parts, scale, budget, i -> wet && partUnderwater(vehicle, p.obb(i)), groundSpeed, RANDOM, BUFFER);
             for (int k = 0; k < BUFFER.size(); k++) {
                 int part = BUFFER.part(k);
                 Obb box = parts.obb(part);
@@ -308,5 +311,10 @@ public final class ClientEffects {
 
     private static double sq(double v) {
         return v * v;
+    }
+
+    private static boolean partUnderwater(VehicleEntity vehicle, Obb box) {
+        return vehicle.level().getFluidState(net.minecraft.core.BlockPos.containing(box.cx, box.cy, box.cz))
+                .is(net.minecraft.tags.FluidTags.WATER);
     }
 }
