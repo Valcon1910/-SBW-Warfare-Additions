@@ -198,6 +198,19 @@ public final class PartManager {
                 Matrix4d mat = vehicle.getTransformFromString(def.transform(), partialTick);
                 mat.get(m);
             }
+            if (!def.freezeBones().isEmpty() && vehicle instanceof MountPose mp) {
+                int mount = mp.wa$mountIndex(def.freezeBones().get(0));
+                if (mount >= 0) {
+                    // Turret parts swing with their mount: rotate about the mount pivot inside the hull frame
+                    double[] pv = mp.wa$mountPivot(mount);
+                    double[] turned = new double[16];
+                    new Matrix4d().set(m).translate(pv[0], pv[1], pv[2])
+                            .rotateY(Math.toRadians(-mp.wa$mountTurn(mount, partialTick)))
+                            .translate(-pv[0], -pv[1], -pv[2]).get(turned);
+                    parts.obb(i).set(turned, def);
+                    continue;
+                }
+            }
             parts.obb(i).set(m, def);
         }
         parts.markObbsComputed(time, partialTick);
