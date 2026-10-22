@@ -62,6 +62,12 @@ public final class MovementHandler {
         return m != null && (m.propellerDestroyed || m.mainRotorDestroyed) ? oldValue : newValue;
     }
 
+    /** Engine loop volume (SBW's EngineSound reads getEngineSoundVolume): silent once a propeller or main rotor is destroyed. */
+    public static boolean engineSilenced(VehicleEntity vehicle) {
+        Modifiers m = PartManager.modifiers(vehicle);
+        return m != null && (m.propellerDestroyed || m.mainRotorDestroyed);
+    }
+
     private static MethodHandle liftAccessor(String name, MethodType type) {
         try {
             return MethodHandles.lookup().findVirtual(VehicleEntity.class, name, type);
