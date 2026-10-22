@@ -245,6 +245,12 @@ public abstract class VehicleEntityMixin implements PartHolder {
         return MovementHandler.propellerRotation(wa$self(), wa$self().getPropellerRot(), value);
     }
 
+    // ...and makes no rotor/engine noise: SBW's engine sound loop takes its volume from here
+    @Inject(method = "getEngineSoundVolume()F", at = @At("HEAD"), cancellable = true, require = 1)
+    private void wa$engineVolume(CallbackInfoReturnable<Float> cir) {
+        if (MovementHandler.engineSilenced(wa$self())) cir.setReturnValue(0f);
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
     // Main gun: VehicleEntity.canShoot(LivingEntity) gates HUD/AI; vehicleShoot(...) is the server fire entry point
     // (VehicleFireMessage). getShootVec(...) gives the shot direction (spread when the gun is damaged).
