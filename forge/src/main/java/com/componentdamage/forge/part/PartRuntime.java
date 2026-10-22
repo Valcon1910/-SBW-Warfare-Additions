@@ -20,6 +20,7 @@ public final class PartRuntime {
 
     /** Snapshot taken at travel() HEAD. */
     public float preXRot, preYRot, preRoll;
+    public double preX, preZ;
     /** Throttle envelope after propulsion died (spin-down / coast), NaN while propulsion works. */
     public float deadPower = Float.NaN;
     /** Set when we killed the vehicle ourselves (every lift fan gone): health no longer follows the parts. */
