@@ -238,6 +238,12 @@ public abstract class VehicleEntityMixin implements PartHolder {
         return MovementHandler.propellerRotation(wa$self(), wa$self().getPropellerRot(), value);
     }
 
+    // ...and never spins back up: the synced rotor speed drives SBW's helicopter sound on every client
+    @ModifyVariable(method = "setSynchedPropellerRot(F)V", at = @At("HEAD"), argsOnly = true, require = 1)
+    private float wa$rotorSpeed(float value) {
+        return MovementHandler.rotorSpeed(wa$self(), wa$self().getSynchedPropellerRot(), value);
+    }
+
     // ...and makes no rotor/engine noise: SBW's engine sound loop takes its volume from here
     @Inject(method = "getEngineSoundVolume()F", at = @At("HEAD"), cancellable = true, require = 1)
     private void wa$engineVolume(CallbackInfoReturnable<Float> cir) {
