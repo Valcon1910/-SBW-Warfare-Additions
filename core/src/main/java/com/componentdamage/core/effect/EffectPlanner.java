@@ -32,6 +32,12 @@ public final class EffectPlanner {
      */
     public static void plan(VehicleParts parts, double scale, int budget, boolean inWater, double groundSpeed,
                             RandomGenerator random, EmissionBuffer out) {
+        plan(parts, scale, budget, i -> inWater, groundSpeed, random, out);
+    }
+
+    /** As above, with "under water" decided per part (a ship's deck parts burn while its hull floats). */
+    public static void plan(VehicleParts parts, double scale, int budget, java.util.function.IntPredicate underwater,
+                            double groundSpeed, RandomGenerator random, EmissionBuffer out) {
         out.clear();
         if (scale <= 0 || budget <= 0) return;
         for (int i = 0; i < parts.size() && out.particles() < budget; i++) {
@@ -39,8 +45,9 @@ public final class EffectPlanner {
             PartDefinition def = parts.part(i);
             PartType type = def.type();
             double s = scale * def.effects().intensity();
-            boolean burning = parts.burning(i) && !inWater;
             PartState state = parts.state(i);
+            boolean inWater = underwater.test(i);
+            boolean burning = parts.burning(i) && !inWater;
 
             if (burning) {
                 emit(out, budget, random, EffectKind.FIRE, i, 0.6 * s, 1);

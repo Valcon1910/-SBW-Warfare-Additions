@@ -3,6 +3,7 @@ package com.componentdamage.forge.mixin;
 import com.componentdamage.core.definition.PartDefinition;
 import com.componentdamage.core.part.PartState;
 import com.componentdamage.core.part.VehicleParts;
+import com.componentdamage.forge.part.MountPose;
 import com.componentdamage.forge.part.PartManager;
 import com.warfarevehicles.entity.WarshipEntity;
 import org.spongepowered.asm.mixin.Final;
@@ -21,12 +22,36 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Pseudo
 @Mixin(targets = "com.warfarevehicles.entity.WarshipEntity", remap = false)
-public abstract class WarshipMountMixin {
+public abstract class WarshipMountMixin implements MountPose {
     @Shadow @Final protected float[] mountYaw;
     @Shadow @Final protected float[] mountYawO;
     @Shadow @Final protected float[] mountElev;
     @Shadow @Final protected float[] mountElevO;
     @Shadow @Final protected boolean[] mountBears;
+
+    @Shadow
+    protected abstract net.minecraft.world.phys.Vec3 pivotLocal(int mount);
+
+    @Override
+    public int wa$mountIndex(String bone) {
+        WarshipEntity.Mount[] mounts = ((WarshipEntity) (Object) this).mounts();
+        for (int i = 0; i < mounts.length; i++) {
+            if (bone.equals(mounts[i].yawBone())) return i;
+        }
+        return -1;
+    }
+
+    @Override
+    public double[] wa$mountPivot(int mount) {
+        net.minecraft.world.phys.Vec3 p = pivotLocal(mount);
+        return new double[]{p.x, p.y, p.z};
+    }
+
+    @Override
+    public float wa$mountTurn(int mount, float partialTick) {
+        WarshipEntity self = (WarshipEntity) (Object) this;
+        return net.minecraft.util.Mth.wrapDegrees(self.getMountYaw(mount, partialTick) - self.mounts()[mount].restYaw());
+    }
 
     @Inject(method = "tickMounts", at = @At("TAIL"), require = 0)
     private void wa$freezeBrokenMounts(CallbackInfo ci) {
