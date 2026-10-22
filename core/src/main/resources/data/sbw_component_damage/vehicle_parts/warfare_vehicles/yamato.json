@@ -1,5 +1,5 @@
 {
-  "_comment": "Hand-made component definition for warfare_vehicles:yamato (Warfare Vehicles 1.1.0). Coordinates are in SBW transform space (hull = \"Default\"), measured from the mod's vehicle JSON and model; size is full edge length; +x is the vehicle's left.",
+  "_comment": "Hand-made component definition for warfare_vehicles:yamato (Warfare Vehicles 1.1.0). Coordinates are in SBW transform space (hull = \"Default\"), measured from the mod's vehicle JSON and model; size is full edge length; +x is the vehicle's left. Each gun mount has its own part: a destroyed one stops aiming and firing (freeze_bones) while the others keep shooting.",
   "vehicle": "warfare_vehicles:yamato",
   "parts": [
     {
@@ -137,8 +137,8 @@
         8.8
       ],
       "max_health": 1080,
-      "weapons": [
-        "Main"
+      "freeze_bones": [
+        "move_turret1"
       ]
     },
     {
@@ -155,8 +155,8 @@
         8.8
       ],
       "max_health": 1080,
-      "weapons": [
-        "Main"
+      "freeze_bones": [
+        "move_turret2"
       ]
     },
     {
@@ -173,8 +173,8 @@
         8.8
       ],
       "max_health": 1080,
-      "weapons": [
-        "Main"
+      "freeze_bones": [
+        "move_turret3"
       ]
     },
     {
@@ -191,8 +191,8 @@
         8.8
       ],
       "max_health": 1080,
-      "weapons": [
-        "Main"
+      "freeze_bones": [
+        "move_turret4"
       ]
     },
     {
@@ -209,8 +209,8 @@
         7.2
       ],
       "max_health": 648,
-      "weapons": [
-        "Secondary"
+      "freeze_bones": [
+        "move_sec1"
       ]
     },
     {
@@ -227,48 +227,8 @@
         7.2
       ],
       "max_health": 648,
-      "weapons": [
-        "Secondary"
-      ]
-    },
-    {
-      "id": "aa_battery_left",
-      "type": "MAIN_GUN",
-      "center": [
-        7.8,
-        7.6,
-        -12.5
-      ],
-      "size": [
-        4,
-        3.5,
-        24
-      ],
-      "max_health": 540,
-      "side": "left",
-      "weapons": [
-        "Aa127",
-        "Aa25"
-      ]
-    },
-    {
-      "id": "aa_battery_right",
-      "type": "MAIN_GUN",
-      "center": [
-        -7.8,
-        7.6,
-        -12.5
-      ],
-      "size": [
-        4,
-        3.5,
-        24
-      ],
-      "max_health": 540,
-      "side": "right",
-      "weapons": [
-        "Aa127",
-        "Aa25"
+      "freeze_bones": [
+        "move_sec2"
       ]
     },
     {

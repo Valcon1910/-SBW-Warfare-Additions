@@ -70,7 +70,9 @@ mixin {
 dependencies {
     compileOnly project(':core')
 
-    // Warfare Vehicles (optional compat, needs SBW 0.8.9.2): loaded in dev runs only, never compiled against
+    // Warfare Vehicles (optional compat, needs SBW 0.8.9.2): compiled against for the @Pseudo warship mixin only,
+    // loaded in dev runs. The release jar works without it.
+    modCompileOnly "local:warfare_vehicles-1.1.0-forge-mc1.20.1"
     if (useSbw0892) {
         modRuntimeOnly "local:warfare_vehicles-1.1.0-forge-mc1.20.1"
     }
