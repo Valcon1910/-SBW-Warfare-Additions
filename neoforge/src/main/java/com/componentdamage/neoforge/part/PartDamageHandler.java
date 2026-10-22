@@ -216,9 +216,9 @@ public final class PartDamageHandler {
         PartDefinition def = parts.part(change.index());
         WAConfig cfg = WAConfig.get();
         explode(vehicle, parts.obb(change.index()), def.type());
-        // A thrown-off turret becomes SBW's own turret wreck
+        // A thrown-off turret becomes SBW's own turret wreck (at commit, once the whole hit is in)
         if (def.type() == PartType.TURRET_RING && def.fallsOff() && !vehicle.isWreck()) {
-            SbwTurretWreck.spawn(vehicle);
+            PartManager.runtime(vehicle).ringThrowPending = true;
         }
         if (def.type() == PartType.AMMO_RACK && cfg.ammoRackDetonationChance() > 0
                 && vehicle.getRandom().nextDouble() < cfg.ammoRackDetonationChance()

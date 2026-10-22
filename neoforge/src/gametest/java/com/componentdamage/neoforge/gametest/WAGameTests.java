@@ -300,6 +300,38 @@ public final class WAGameTests {
         });
     }
 
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    public static void lethalHitKeepsTurret(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        VehicleParts parts = parts(helper, tank);
+        // One hit takes the ring and the body together: the dying hull keeps its turret (main gun is still healthy)
+        for (String id : new String[]{"turret_ring", "body"}) {
+            int i = parts.definition().indexOf(id);
+            PartDamageHandler.onChange(tank, parts, parts.damage(i, 1.0e6f));
+        }
+        com.componentdamage.neoforge.part.PartManager.commit(tank, parts);
+        helper.runAfterDelay(20, () -> {
+            var wrecks = helper.getLevel().getEntitiesOfClass(com.atsuishio.superbwarfare.entity.vehicle.TurretWreckEntity.class,
+                    tank.getBoundingBox().inflate(6)).stream().filter(w -> "superbwarfare:m_1a_2".equals(w.getVehicleName())).toList();
+            if (!wrecks.isEmpty()) helper.fail("a lethal hit threw the turret");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200)
+    public static void thrownTurretLandsUpright(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        VehicleParts parts = parts(helper, tank);
+        PartDamageHandler.damagePart(tank, parts, parts.definition().indexOf("turret_ring"), 1.0e6f);
+        helper.runAfterDelay(100, () -> {
+            var wrecks = helper.getLevel().getEntitiesOfClass(com.atsuishio.superbwarfare.entity.vehicle.TurretWreckEntity.class,
+                    tank.getBoundingBox().inflate(12)).stream().filter(w -> "superbwarfare:m_1a_2".equals(w.getVehicleName())).toList();
+            if (wrecks.size() != 1) helper.fail("SBW turret wrecks: " + wrecks.size());
+            if (wrecks.get(0).getUpVec(1f).y < 0.5) helper.fail("turret landed on its back: up " + wrecks.get(0).getUpVec(1f));
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 60)
     public static void speedboatTurretStaysOn(GameTestHelper helper) {
         VehicleEntity boat = spawnVehicle(helper, "superbwarfare:speedboat", START);
