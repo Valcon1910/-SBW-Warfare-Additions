@@ -55,9 +55,10 @@ public final class WANetwork {
         }
     }
 
-    public static DefinitionsPayload definitionsPayload(boolean betaVehicleSuspension) {
+    public static DefinitionsPayload definitionsPayload(net.minecraft.world.level.GameRules rules) {
         Map<String, String> map = new LinkedHashMap<>();
         DefinitionRegistry.server().all().forEach((id, def) -> map.put(id, def.sourceJson()));
-        return new DefinitionsPayload(map, betaVehicleSuspension);
+        return new DefinitionsPayload(map, rules.getBoolean(com.componentdamage.neoforge.registry.WARegistry.SUSPENSION_BETA),
+                rules.getBoolean(com.componentdamage.neoforge.registry.WARegistry.SLOPE_SLIDING));
     }
 }

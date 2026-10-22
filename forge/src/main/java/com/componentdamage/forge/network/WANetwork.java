@@ -66,7 +66,8 @@ public final class WANetwork {
     public static void sendDefinitions(ServerPlayer player) {
         Map<String, String> map = new LinkedHashMap<>();
         DefinitionRegistry.server().all().forEach((id, def) -> map.put(id, def.sourceJson()));
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new DefinitionsMessage(map, player.server.getGameRules()
-                .getBoolean(com.componentdamage.forge.registry.WARegistry.SUSPENSION_BETA)));
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new DefinitionsMessage(map,
+                player.server.getGameRules().getBoolean(com.componentdamage.forge.registry.WARegistry.SUSPENSION_BETA),
+                player.server.getGameRules().getBoolean(com.componentdamage.forge.registry.WARegistry.SLOPE_SLIDING)));
     }
 }

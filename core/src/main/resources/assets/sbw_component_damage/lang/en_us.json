@@ -125,5 +125,7 @@
   "sbw_component_damage.configuration.hud": "HUD",
   "sbw_component_damage.configuration.debug": "Debug",
   "gamerule.betaVehicleSuspension": "Wheel and track suspension (beta)",
-  "gamerule.betaVehicleSuspension.description": "Beta: wheels and tracks spring up and down and tilt the hull. Off by default."
+  "gamerule.betaVehicleSuspension.description": "Beta: wheels and tracks spring up and down and tilt the hull. Off by default.",
+  "gamerule.vehicleSlopeSliding": "Vehicle slope sliding and handbrake",
+  "gamerule.vehicleSlopeSliding.description": "Ground vehicles roll down slopes when not driven, and Space toggles a handbrake. Off by default."
 }
