@@ -85,7 +85,9 @@ dependencies {
     // Core logic, visible to the IDE. Its sources are compiled into this jar (see compileJava below).
     compileOnly project(':core')
 
-    // Warfare Vehicles (optional compat, needs SBW 0.8.9.2): loaded in dev runs only, never compiled against
+    // Warfare Vehicles (optional compat, needs SBW 0.8.9.2): compiled against for the @Pseudo warship mixin only,
+    // loaded in dev runs. The release jar works without it.
+    compileOnly files(rootProject.file("libs/warfare_vehicles-1.1.0-neoforge-mc1.21.1.jar"))
     if (useSbw0892) {
         runtimeOnly files(rootProject.file("libs/warfare_vehicles-1.1.0-neoforge-mc1.21.1.jar"))
     }
