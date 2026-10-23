@@ -19,6 +19,34 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(targets = "com.atsuishio.superbwarfare.client.overlay.CrossHairOverlay", remap = false)
 public abstract class CrossHairOverlayMixin {
 
+    /**
+     * SBW finds the looked-at entity by its bounding box, which on a Warfare Vehicles warship does not cover the whole
+     * deck. When that misses, the nearest vehicle whose part boxes the look ray crosses (within tool reach) counts.
+     */
+    @Redirect(method = "renderRepairToolCrosshair", at = @At(value = "INVOKE",
+            target = "Lcom/atsuishio/superbwarfare/tools/TraceTool;findLookingEntity(Lnet/minecraft/world/entity/Entity;D)Lnet/minecraft/world/entity/Entity;"),
+            require = 0)
+    private net.minecraft.world.entity.Entity wa$lookingAt(net.minecraft.world.entity.Entity looker, double range) {
+        net.minecraft.world.entity.Entity found = com.atsuishio.superbwarfare.tools.TraceTool.findLookingEntity(looker, range);
+        if (found instanceof VehicleEntity) return found;
+        net.minecraft.world.phys.Vec3 eye = looker.getEyePosition(), look = looker.getLookAngle();
+        net.minecraft.world.phys.AABB area = looker.getBoundingBox().inflate(RepairHandler.TOOL_REACH + 160);
+        VehicleEntity best = null;
+        double bestD = Double.MAX_VALUE;
+        for (VehicleEntity v : looker.level().getEntitiesOfClass(VehicleEntity.class, area)) {
+            VehicleParts parts = PartManager.peek(v);
+            if (parts == null) continue;
+            int part = RepairHandler.lookedAtPart(v, parts, eye, look);
+            if (part < 0) continue;
+            double d = v.distanceToSqr(looker);
+            if (d < bestD) {
+                bestD = d;
+                best = v;
+            }
+        }
+        return best != null ? best : found;
+    }
+
     @Redirect(method = "renderRepairToolCrosshair", at = @At(value = "INVOKE",
             target = "Lcom/atsuishio/superbwarfare/entity/vehicle/base/VehicleEntity;getHealth()F"), require = 0)
     private float wa$partHealth(VehicleEntity vehicle) {
