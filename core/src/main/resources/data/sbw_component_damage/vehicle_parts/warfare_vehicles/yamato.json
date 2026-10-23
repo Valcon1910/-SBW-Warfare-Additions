@@ -15,7 +15,7 @@
         33.132,
         174.666
       ],
-      "max_health": 4500
+      "max_health": 9000
     },
     {
       "id": "engine",
@@ -30,7 +30,8 @@
         8.2,
         10.8
       ],
-      "max_health": 1800
+      "max_health": 1800,
+      "counts_for_vehicle_health": false
     },
     {
       "id": "propeller_1",
@@ -49,7 +50,8 @@
       "side": "left",
       "hide_bones": [
         "move_propeller1"
-      ]
+      ],
+      "counts_for_vehicle_health": false
     },
     {
       "id": "propeller_2",
@@ -68,7 +70,8 @@
       "side": "left",
       "hide_bones": [
         "move_propeller2"
-      ]
+      ],
+      "counts_for_vehicle_health": false
     },
     {
       "id": "propeller_3",
@@ -87,7 +90,8 @@
       "side": "right",
       "hide_bones": [
         "move_propeller3"
-      ]
+      ],
+      "counts_for_vehicle_health": false
     },
     {
       "id": "propeller_4",
@@ -106,7 +110,8 @@
       "side": "right",
       "hide_bones": [
         "move_propeller4"
-      ]
+      ],
+      "counts_for_vehicle_health": false
     },
     {
       "id": "rudders",
@@ -121,7 +126,8 @@
         4.5,
         12
       ],
-      "max_health": 1080
+      "max_health": 1080,
+      "counts_for_vehicle_health": false
     },
     {
       "id": "main_turret_1",
@@ -139,7 +145,8 @@
       "max_health": 1080,
       "freeze_bones": [
         "move_turret1"
-      ]
+      ],
+      "counts_for_vehicle_health": false
     },
     {
       "id": "main_turret_2",
@@ -157,7 +164,8 @@
       "max_health": 1080,
       "freeze_bones": [
         "move_turret2"
-      ]
+      ],
+      "counts_for_vehicle_health": false
     },
     {
       "id": "main_turret_3",
@@ -175,7 +183,8 @@
       "max_health": 1080,
       "freeze_bones": [
         "move_turret3"
-      ]
+      ],
+      "counts_for_vehicle_health": false
     },
     {
       "id": "main_turret_4",
@@ -193,7 +202,8 @@
       "max_health": 1080,
       "freeze_bones": [
         "move_turret4"
-      ]
+      ],
+      "counts_for_vehicle_health": false
     },
     {
       "id": "secondary_forward",
@@ -211,7 +221,8 @@
       "max_health": 648,
       "freeze_bones": [
         "move_sec1"
-      ]
+      ],
+      "counts_for_vehicle_health": false
     },
     {
       "id": "secondary_aft",
@@ -229,7 +240,8 @@
       "max_health": 648,
       "freeze_bones": [
         "move_sec2"
-      ]
+      ],
+      "counts_for_vehicle_health": false
     },
     {
       "id": "magazine_forward",
@@ -244,7 +256,8 @@
         4,
         22
       ],
-      "max_health": 1350
+      "max_health": 1350,
+      "counts_for_vehicle_health": false
     },
     {
       "id": "magazine_aft",
@@ -259,7 +272,8 @@
         4,
         10
       ],
-      "max_health": 810
+      "max_health": 810,
+      "counts_for_vehicle_health": false
     },
     {
       "id": "fuel_tank",
@@ -274,7 +288,8 @@
         2,
         30
       ],
-      "max_health": 1080
+      "max_health": 1080,
+      "counts_for_vehicle_health": false
     }
   ]
 }
