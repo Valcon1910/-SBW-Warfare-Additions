@@ -92,6 +92,34 @@ public final class WeaponHandler {
         }
     }
 
+    /** HUD: the seat's weapon list without destroyed weapons, so they vanish from SBW's weapon slots. */
+    public static java.util.List<String> visibleWeapons(VehicleEntity vehicle, java.util.List<String> weapons) {
+        if (weapons == null || PartManager.peek(vehicle) == null) return weapons;
+        java.util.List<String> out = new java.util.ArrayList<>(weapons.size());
+        for (String w : weapons) if (!disabled(vehicle, w)) out.add(w);
+        return out;
+    }
+
+    /** HUD: position of loadout index {@code real} in the list from {@link #visibleWeapons}. */
+    public static int visibleIndex(VehicleEntity vehicle, int seat, int real) {
+        if (PartManager.peek(vehicle) == null) return real;
+        int v = 0;
+        for (int i = 0; i < real; i++) if (!disabled(vehicle, vehicle.getGunName(seat, i))) v++;
+        return v;
+    }
+
+    /** HUD: loadout index of the {@code visible}-th working weapon of the seat. */
+    public static int realIndex(VehicleEntity vehicle, int seat, int visible) {
+        if (PartManager.peek(vehicle) == null) return visible;
+        int v = 0;
+        for (int i = 0; i < 64; i++) {
+            String w = vehicle.getGunName(seat, i);
+            if (w == null) break;
+            if (!disabled(vehicle, w) && v++ == visible) return i;
+        }
+        return visible;
+    }
+
     /** Server-side random spread for weapons of a damaged main gun. */
     public static Vec3 spread(VehicleEntity vehicle, Vec3 direction, String weapon) {
         if (direction == null || PartManager.peek(vehicle) == null) return direction;
