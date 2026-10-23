@@ -18,6 +18,7 @@ public final class ServerConfig implements WAConfig {
 
     private final Map<PartType, ModConfigSpec.BooleanValue> enabled = new EnumMap<>(PartType.class);
     private final Map<PartType, ModConfigSpec.DoubleValue> typeHealth = new EnumMap<>(PartType.class);
+    private final Map<com.componentdamage.core.part.FitKind, ModConfigSpec.DoubleValue> fitSeconds = new EnumMap<>(com.componentdamage.core.part.FitKind.class);
     private final ModConfigSpec.DoubleValue globalHealth;
     private final ModConfigSpec.DoubleValue partDamage;
     private final ModConfigSpec.DoubleValue hullOnPartHit;
@@ -97,6 +98,11 @@ public final class ServerConfig implements WAConfig {
         fieldDestroyed = b.comment("Destroyed parts can be repaired in the field (kit / SBW repair tool)").define("field_repair_destroyed", true);
         toolFraction = b.comment("Part health restored per SBW Repair Tool hit (fraction of max)").defineInRange("repair_tool_part_fraction", Defaults.REPAIR_TOOL_FRACTION, 0.0, 1.0);
         repairedMin = b.comment("A destroyed part comes back with at least this health fraction").defineInRange("repaired_destroyed_min_fraction", Defaults.REPAIRED_MIN_FRACTION, 0.01, 1.0);
+        b.comment("Seconds of holding right-click with a spare part (Track, Wheel, Propeller, Motor...) to fit it on a destroyed part").push("fit_seconds");
+        for (com.componentdamage.core.part.FitKind kind : com.componentdamage.core.part.FitKind.values()) {
+            fitSeconds.put(kind, b.defineInRange(kind.key, kind.defaultSeconds, 0.05, 120.0));
+        }
+        b.pop();
         b.pop();
 
         b.comment("Airship crash sequence (SBW 0.8.9.2 airships such as the Kirov): destroyed in the air, it blows up, dives nose first and explodes on impact").push("airship_crash");
@@ -130,6 +136,7 @@ public final class ServerConfig implements WAConfig {
     @Override public boolean singleTrackImmobilizes() { return singleTrack.get(); }
     @Override public boolean repairKitEnabled() { return kitEnabled.get(); }
     @Override public int repairKitUseTicks() { return kitTicks.get(); }
+    @Override public double fitSeconds(com.componentdamage.core.part.FitKind kind) { return fitSeconds.get(kind).get(); }
     @Override public double repairKitRestoreFraction() { return kitFraction.get(); }
     @Override public boolean fieldRepairDestroyed() { return fieldDestroyed.get(); }
     @Override public double repairToolPartFraction() { return toolFraction.get(); }

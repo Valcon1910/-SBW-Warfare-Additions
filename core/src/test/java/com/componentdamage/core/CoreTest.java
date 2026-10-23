@@ -427,16 +427,18 @@ class CoreTest {
         java.util.UUID player = java.util.UUID.randomUUID();
         // Right-click held on an entity repeats every 4 ticks
         int held = 0;
-        for (long t = 0; t <= 96; t += 4) held = fitting.advance(player, 7, 1, t);
+        for (long t = 0; t <= 96; t += 4) held = fitting.advance(player, 7, 1, t, 100);
         assertEquals(96, held);
-        assertEquals(TrackFitting.FIT_TICKS, fitting.advance(player, 7, 1, 100), "done after 5 s");
-        assertEquals(0, fitting.advance(player, 7, 1, 104), "a new session starts after fitting");
+        assertEquals(100, fitting.advance(player, 7, 1, 100, 100), "done after 5 s");
+        assertEquals(0, fitting.advance(player, 7, 1, 104, 100), "a new session starts after fitting");
         // Letting go, or switching track or vehicle, starts over
-        fitting.advance(player, 7, 1, 120);
-        assertEquals(0, fitting.advance(player, 7, 1, 140));
-        assertEquals(0, fitting.advance(player, 7, 2, 144));
-        assertEquals(0, fitting.advance(player, 8, 2, 148));
-        assertEquals(4, fitting.advance(player, 8, 2, 152));
+        fitting.advance(player, 7, 1, 120, 100);
+        assertEquals(0, fitting.advance(player, 7, 1, 140, 100));
+        assertEquals(0, fitting.advance(player, 7, 2, 144, 100));
+        assertEquals(0, fitting.advance(player, 8, 2, 148, 100));
+        assertEquals(4, fitting.advance(player, 8, 2, 152, 100));
+        assertEquals(60, com.componentdamage.core.part.FitKind.ticks(com.componentdamage.core.part.FitKind.SMALL_PROPELLER.defaultSeconds));
+        assertEquals(1, com.componentdamage.core.part.FitKind.ticks(0));
     }
 
     @Test

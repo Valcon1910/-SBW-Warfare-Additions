@@ -64,6 +64,11 @@ public interface WAConfig {
 
     int repairKitUseTicks();
 
+    /** Seconds of holding right-click to fit a new part of this kind. */
+    default double fitSeconds(com.componentdamage.core.part.FitKind kind) {
+        return kind.defaultSeconds;
+    }
+
     /** Health fraction restored on each part by one repair kit use. */
     double repairKitRestoreFraction();
 
