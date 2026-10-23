@@ -124,9 +124,5 @@
   "gamerule.betaVehicleSuspension": "Wheel and track suspension (beta)",
   "gamerule.betaVehicleSuspension.description": "Beta: wheels and tracks spring up and down and tilt the hull. Off by default.",
   "gamerule.vehicleSlopeSliding": "Vehicle slope sliding and handbrake",
-  "gamerule.vehicleSlopeSliding.description": "Ground vehicles roll down slopes when not driven, and Space toggles a handbrake. Off by default.",
-  "hud.sbw_component_damage.fitting.track": "Fitting track",
-  "hud.sbw_component_damage.fitting.wheel": "Fitting wheel",
-  "hud.sbw_component_damage.fitting.propeller": "Fitting propeller",
-  "hud.sbw_component_damage.fitting.engine": "Fitting engine"
+  "gamerule.vehicleSlopeSliding.description": "Ground vehicles roll down slopes when not driven, and Space toggles a handbrake. Off by default."
 }
