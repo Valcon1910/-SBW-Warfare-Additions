@@ -16,7 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class WANetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(WAConstants.MOD_ID, "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
@@ -33,6 +33,11 @@ public final class WANetwork {
                 .encoder(DefinitionsMessage::encode)
                 .decoder(DefinitionsMessage::decode)
                 .consumerMainThread(DefinitionsMessage::handle)
+                .add();
+        CHANNEL.messageBuilder(FittingMessage.class, 2, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(FittingMessage::encode)
+                .decoder(FittingMessage::decode)
+                .consumerMainThread(FittingMessage::handle)
                 .add();
     }
 
@@ -69,5 +74,9 @@ public final class WANetwork {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new DefinitionsMessage(map,
                 player.server.getGameRules().getBoolean(com.componentdamage.forge.registry.WARegistry.SUSPENSION_BETA),
                 player.server.getGameRules().getBoolean(com.componentdamage.forge.registry.WARegistry.SLOPE_SLIDING)));
+    }
+
+    public static void sendFitting(ServerPlayer player, String kind, String partId, int held, int total) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new FittingMessage(kind, partId, held, total));
     }
 }

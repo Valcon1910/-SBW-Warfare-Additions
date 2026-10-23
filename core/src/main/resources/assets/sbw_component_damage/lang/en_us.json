@@ -1,9 +1,9 @@
 {
   "item.sbw_component_damage.field_repair_kit": "Field Repair Kit",
-  "item.sbw_component_damage.track.tooltip": "Hold right-click on a destroyed tank track for 5 s to fit it (stand next to the vehicle)",
-  "item.sbw_component_damage.propeller.tooltip": "Hold right-click on a destroyed rotor or propeller for 5 s to fit it (stand next to the vehicle). Large Propeller: main rotors and lift fans. Propeller: tail rotors and small propellers.",
-  "item.sbw_component_damage.motor.tooltip": "Hold right-click on a destroyed engine for 5 s to fit it (stand next to the vehicle). Large Motor: normal engines. Motor: small engines (light helicopters, small boats, karts).",
-  "item.sbw_component_damage.wheel.tooltip": "Hold right-click on a destroyed wheel for 5 s to fit it (stand next to the vehicle)",
+  "item.sbw_component_damage.track.tooltip": "Hold right-click on a destroyed tank track to fit it (stand next to the vehicle)",
+  "item.sbw_component_damage.propeller.tooltip": "Hold right-click on a destroyed rotor or propeller to fit it (stand next to the vehicle). Large Propeller: main rotors and lift fans. Propeller: tail rotors and small propellers.",
+  "item.sbw_component_damage.motor.tooltip": "Hold right-click on a destroyed engine to fit it (stand next to the vehicle). Large Motor: normal engines. Motor: small engines (light helicopters, small boats, karts).",
+  "item.sbw_component_damage.wheel.tooltip": "Hold right-click on a destroyed wheel to fit it (stand next to the vehicle)",
   "item.sbw_component_damage.field_repair_kit.tooltip": "Hold right-click on a damaged vehicle to repair its components",
   "item.sbw_component_damage.damage_stick_25": "Damage Stick (25%)",
   "item.sbw_component_damage.damage_stick.tooltip": "Left-click a vehicle component at any range to deal %s%% of its max health",
@@ -17,13 +17,9 @@
   "message.sbw_component_damage.repair_kit_disabled": "Field Repair Kits are disabled on this server",
   "message.sbw_component_damage.repair_kit_no_target": "No damaged vehicle components in reach",
   "message.sbw_component_damage.repair_kit_done": "Repaired %s components",
-  "message.sbw_component_damage.track_fitting": "Fitting track... %s s",
   "message.sbw_component_damage.track_replaced": "Track fitted",
-  "message.sbw_component_damage.propeller_fitting": "Fitting propeller... %s s",
   "message.sbw_component_damage.propeller_replaced": "Propeller fitted",
-  "message.sbw_component_damage.engine_fitting": "Fitting engine... %s s",
   "message.sbw_component_damage.engine_replaced": "Engine fitted",
-  "message.sbw_component_damage.wheel_fitting": "Fitting wheel... %s s",
   "message.sbw_component_damage.wheel_replaced": "Wheel fitted",
   "message.sbw_component_damage.debug_on": "Part hitboxes: shown",
   "message.sbw_component_damage.debug_off": "Part hitboxes: hidden",
@@ -128,5 +124,9 @@
   "gamerule.betaVehicleSuspension": "Wheel and track suspension (beta)",
   "gamerule.betaVehicleSuspension.description": "Beta: wheels and tracks spring up and down and tilt the hull. Off by default.",
   "gamerule.vehicleSlopeSliding": "Vehicle slope sliding and handbrake",
-  "gamerule.vehicleSlopeSliding.description": "Ground vehicles roll down slopes when not driven, and Space toggles a handbrake. Off by default."
+  "gamerule.vehicleSlopeSliding.description": "Ground vehicles roll down slopes when not driven, and Space toggles a handbrake. Off by default.",
+  "hud.sbw_component_damage.fitting.track": "Fitting track",
+  "hud.sbw_component_damage.fitting.wheel": "Fitting wheel",
+  "hud.sbw_component_damage.fitting.propeller": "Fitting propeller",
+  "hud.sbw_component_damage.fitting.engine": "Fitting engine"
 }

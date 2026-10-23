@@ -49,6 +49,7 @@ public final class WAClient {
 
     private static void registerOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAboveAll("part_status", PartHud::render);
+        event.registerAboveAll("fitting", FittingHud::render);
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {

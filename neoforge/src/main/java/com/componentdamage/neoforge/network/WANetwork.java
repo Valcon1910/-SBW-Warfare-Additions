@@ -14,7 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class WANetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
 
     private WANetwork() {
     }
@@ -26,6 +26,8 @@ public final class WANetwork {
                 (payload, ctx) -> ClientPayloadHandler.handleState(payload));
         registrar.playToClient(DefinitionsPayload.TYPE, DefinitionsPayload.CODEC,
                 (payload, ctx) -> ClientPayloadHandler.handleDefinitions(payload));
+        registrar.playToClient(FittingPayload.TYPE, FittingPayload.CODEC,
+                (payload, ctx) -> com.componentdamage.neoforge.client.FittingHud.update(payload.kind(), payload.partId(), payload.held(), payload.total()));
     }
 
     public static int layoutHash(VehicleDefinition definition) {
@@ -60,5 +62,9 @@ public final class WANetwork {
         DefinitionRegistry.server().all().forEach((id, def) -> map.put(id, def.sourceJson()));
         return new DefinitionsPayload(map, rules.getBoolean(com.componentdamage.neoforge.registry.WARegistry.SUSPENSION_BETA),
                 rules.getBoolean(com.componentdamage.neoforge.registry.WARegistry.SLOPE_SLIDING));
+    }
+
+    public static void sendFitting(ServerPlayer player, String kind, String partId, int held, int total) {
+        PacketDistributor.sendToPlayer(player, new FittingPayload(kind, partId, held, total));
     }
 }

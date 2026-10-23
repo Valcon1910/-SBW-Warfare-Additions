@@ -6,13 +6,12 @@ import java.util.UUID;
 
 /**
  * Fitting a new track with SBW's Track item: the player holds right-click on a destroyed track (standing next to the
- * vehicle, not in it) for {@link #FIT_TICKS}. Holding right-click on an entity repeats the interaction every 4 ticks,
+ * vehicle, not in it) for a time that depends on the part
+ * ({@link FitKind}). Holding right-click on an entity repeats the interaction every 4 ticks,
  * so a session survives gaps up to {@link #MAX_GAP} and restarts when the player lets go, looks at another track or
  * another vehicle. Server thread only.
  */
 public final class TrackFitting {
-    /** 5 seconds. */
-    public static final int FIT_TICKS = 100;
     /** Longest pause between two interactions that still counts as holding right-click. */
     public static final int MAX_GAP = 8;
 
@@ -28,9 +27,9 @@ public final class TrackFitting {
     /**
      * Records one interaction of {@code player} with track {@code part} of vehicle (entity id) {@code vehicle}.
      *
-     * @return ticks held so far; {@link #FIT_TICKS} or more means the track is fitted (the session is then cleared)
+     * @return ticks held so far; {@code fitTicks} or more means the track is fitted (the session is then cleared)
      */
-    public int advance(UUID player, int vehicle, int part, long now) {
+    public int advance(UUID player, int vehicle, int part, long now, int fitTicks) {
         Session s = sessions.get(player);
         if (s == null) {
             s = new Session();
@@ -42,8 +41,8 @@ public final class TrackFitting {
         s.vehicle = vehicle;
         s.part = part;
         s.last = now;
-        int held = (int) Math.min(FIT_TICKS, now - s.start);
-        if (held >= FIT_TICKS) sessions.remove(player);
+        int held = (int) Math.min(fitTicks, now - s.start);
+        if (held >= fitTicks) sessions.remove(player);
         return held;
     }
 
