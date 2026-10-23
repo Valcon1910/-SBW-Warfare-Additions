@@ -46,6 +46,9 @@ public final class WAClient {
         modBus.addListener(WAClient::registerLayers);
         modBus.addListener(WAClient::registerKeys);
         NeoForge.EVENT_BUS.addListener(WAClient::clientTick);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre e) -> {
+            if (e.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CROSSHAIR) && FittingHud.active()) e.setCanceled(true);
+        });
         NeoForge.EVENT_BUS.addListener(WAClient::renderLevel);
         NeoForge.EVENT_BUS.addListener(WAClient::cameraAngles);
         NeoForge.EVENT_BUS.addListener(WAClient::loggedOut);
