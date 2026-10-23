@@ -10,7 +10,6 @@ import com.componentdamage.core.part.PartState;
 import com.componentdamage.core.part.VehicleParts;
 import com.componentdamage.forge.part.PartManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -18,7 +17,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Damage display for the driver and gunners: the vehicle seen from above with its damaged parts tinted on it, in
- * SBW's land gunner view in place of its tank icon, otherwise in a small box at the configured corner. Holding the
+ * SBW's land gunner view in place of its tank icon, and in that same spot in every other seat and vehicle. Holding the
  * expanded view key (Tab) shows the full panel at the top of the screen, with one health bar row per part.
  */
 public final class PartHud {
@@ -33,7 +32,6 @@ public final class PartHud {
     /** Centre of the gunner view display, from the bottom middle of the screen: left of SBW's loadout box. */
     private static final int GUNNER_ICON_X = 85, GUNNER_ICON_Y = 56;
 
-    private static final String WARFARE_VEHICLES = "warfare_vehicles";
 
     private PartHud() {
     }
@@ -60,28 +58,8 @@ public final class PartHud {
             PlanRenderer.render(g, vehicle, gx, gy, gs, gs, true, partialTick);
         }
         if (gunnerView) return;
-        // Warfare Vehicles: the gunner view's display in every seat and view, hull up (their guns aim on their own mounts)
-        if (WARFARE_VEHICLES.equals(BuiltInRegistries.ENTITY_TYPE.getKey(vehicle.getType()).getNamespace())) {
-            if (gs > 0) PlanRenderer.render(g, vehicle, sw / 2 + GUNNER_ICON_X - gs / 2, sh - GUNNER_ICON_Y - gs / 2, gs, gs, false, partialTick);
-            return;
-        }
-        // Every other seat and vehicle: the same minimal display, just the vehicle with its parts on it
-        int size = cfg.displaySize();
-        if (size <= 0) return;
-        int x = cfg.hudOffsetX();
-        int y = cfg.hudOffsetY();
-        switch (cfg.hudAnchor()) {
-            case TOP_RIGHT -> x = sw - size - x;
-            case BOTTOM_LEFT -> y = sh - size - y;
-            case BOTTOM_RIGHT -> {
-                x = sw - size - x;
-                y = sh - size - y;
-            }
-            default -> {
-            }
-        }
-        g.fill(x, y, x + size, y + size, 0x88000000);
-        PlanRenderer.render(g, vehicle, x, y, size, size, false, partialTick);
+        // Every other seat, view and vehicle: the gunner view's display in the same place, no background, hull up
+        if (gs > 0) PlanRenderer.render(g, vehicle, sw / 2 + GUNNER_ICON_X - gs / 2, sh - GUNNER_ICON_Y - gs / 2, gs, gs, false, partialTick);
     }
 
     /** The full panel: the display and one row per part with a coloured health bar. */
