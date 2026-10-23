@@ -59,6 +59,7 @@ public final class WAClient {
 
     private static void registerLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(WAConstants.MOD_ID, "part_status"), PartHud::render);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(WAConstants.MOD_ID, "fitting"), FittingHud::render);
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {
