@@ -378,6 +378,34 @@ public final class WAGameTests {
         });
     }
 
+    @GameTest(template = ARENA, timeoutTicks = 60)
+    public static void destroyedWeaponLeavesLoadoutUntilRepaired(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        Zombie gunner = seatDriver(helper, tank);
+        int seat = tank.getSeatIndex(gunner);
+        VehicleParts parts = parts(helper, tank);
+        java.util.List<String> all = new java.util.ArrayList<>();
+        for (int i = 0; tank.getGunName(seat, i) != null && i < 64; i++) all.add(tank.getGunName(seat, i));
+        int cannon = all.indexOf("Cannon");
+        if (cannon < 0 || all.size() < 2) throw new IllegalStateException("tank loadout changed: " + all);
+        tank.setWeaponIndex(seat, cannon);
+        destroy(tank, parts, "main_gun");
+        helper.runAfterDelay(2, () -> {
+            java.util.List<String> shown = WeaponHandler.visibleWeapons(tank, all);
+            if (shown.contains("Cannon") || shown.size() != all.size() - 1) helper.fail("cannon still listed: " + shown);
+            if ("Cannon".equals(tank.getGunName(seat))) helper.fail("destroyed cannon still selected");
+            int sel = WeaponHandler.visibleIndex(tank, seat, tank.getWeaponIndex(seat));
+            if (WeaponHandler.realIndex(tank, seat, sel) != tank.getWeaponIndex(seat)) helper.fail("HUD slot mapping is off");
+            int i = parts.definition().indexOf("main_gun");
+            parts.setHealth(i, parts.maxHealth(i));
+            PartManager.commit(tank, parts);
+            helper.runAfterDelay(2, () -> {
+                if (!WeaponHandler.visibleWeapons(tank, all).contains("Cannon")) helper.fail("repaired cannon not back");
+                helper.succeed();
+            });
+        });
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
     // helicopter
     // ---------------------------------------------------------------------------------------------------------------
