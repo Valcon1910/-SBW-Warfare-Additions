@@ -15,7 +15,7 @@
         29.267,
         126.666
       ],
-      "max_health": 1750
+      "max_health": 3500
     },
     {
       "id": "propeller_left",
@@ -34,7 +34,8 @@
       "side": "left",
       "hide_bones": [
         "move_propellerL"
-      ]
+      ],
+      "counts_for_vehicle_health": false
     },
     {
       "id": "propeller_right",
@@ -53,7 +54,8 @@
       "side": "right",
       "hide_bones": [
         "move_propellerR"
-      ]
+      ],
+      "counts_for_vehicle_health": false
     },
     {
       "id": "rudders",
@@ -68,7 +70,8 @@
         4,
         2.5
       ],
-      "max_health": 420
+      "max_health": 420,
+      "counts_for_vehicle_health": false
     },
     {
       "id": "ags_forward",
@@ -93,7 +96,8 @@
       "effects": {
         "fire": true,
         "smoke": true
-      }
+      },
+      "counts_for_vehicle_health": false
     },
     {
       "id": "ags_aft",
@@ -118,7 +122,8 @@
       "effects": {
         "fire": true,
         "smoke": true
-      }
+      },
+      "counts_for_vehicle_health": false
     },
     {
       "id": "vls",
@@ -142,7 +147,8 @@
       "effects": {
         "fire": true,
         "smoke": true
-      }
+      },
+      "counts_for_vehicle_health": false
     },
     {
       "id": "cps_launcher",
@@ -164,7 +170,8 @@
       "effects": {
         "fire": true,
         "smoke": true
-      }
+      },
+      "counts_for_vehicle_health": false
     },
     {
       "id": "magazine",
@@ -179,7 +186,8 @@
         4,
         9
       ],
-      "max_health": 525
+      "max_health": 525,
+      "counts_for_vehicle_health": false
     },
     {
       "id": "fuel_tank",
@@ -194,7 +202,8 @@
         2.5,
         16
       ],
-      "max_health": 420
+      "max_health": 420,
+      "counts_for_vehicle_health": false
     }
   ]
 }
