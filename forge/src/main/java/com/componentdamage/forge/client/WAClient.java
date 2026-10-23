@@ -41,6 +41,9 @@ public final class WAClient {
         modBus.addListener(WAClient::registerOverlays);
         modBus.addListener(WAClient::registerKeys);
         MinecraftForge.EVENT_BUS.addListener(WAClient::clientTick);
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.RenderGuiOverlayEvent.Pre e) -> {
+            if (e.getOverlay() == net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.CROSSHAIR.type() && FittingHud.active()) e.setCanceled(true);
+        });
         MinecraftForge.EVENT_BUS.addListener(WAClient::renderLevel);
         MinecraftForge.EVENT_BUS.addListener(WAClient::cameraAngles);
         MinecraftForge.EVENT_BUS.addListener(WAClient::loggedOut);
