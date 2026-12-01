@@ -676,4 +676,30 @@ public final class WAGameTests {
             helper.succeed();
         });
     }
+
+    @GameTest(template = ARENA, timeoutTicks = 40)
+    public static void developerApiReadsDamagesAndNotifies(GameTestHelper helper) {
+        VehicleEntity tank = spawnVehicle(helper, "superbwarfare:m_1a_2", START);
+        if (!com.componentdamage.neoforge.api.ComponentDamageAPI.hasParts(tank)) helper.fail("API sees no parts");
+        var list = com.componentdamage.neoforge.api.ComponentDamageAPI.getParts(tank);
+        if (list.isEmpty()) helper.fail("API returned no parts");
+        String id = list.get(0).id();
+        int[] events = {0};
+        com.componentdamage.api.PartChangeListener l = (v, p, before, after) -> {
+            if (v == tank && p.id().equals(id) && after == PartState.DESTROYED) events[0]++;
+        };
+        com.componentdamage.neoforge.api.ComponentDamageAPI.registerListener(l);
+        try {
+            if (!com.componentdamage.neoforge.api.ComponentDamageAPI.damagePart(tank, id, 1e6f)) helper.fail("damagePart did nothing");
+            var info = com.componentdamage.neoforge.api.ComponentDamageAPI.getPart(tank, id).orElseThrow();
+            if (info.state() != PartState.DESTROYED) helper.fail("part not destroyed: " + info.state());
+            if (events[0] != 1) helper.fail("listener fired " + events[0] + " times");
+            com.componentdamage.neoforge.api.ComponentDamageAPI.repairAll(tank);
+            if (com.componentdamage.neoforge.api.ComponentDamageAPI.getPart(tank, id).orElseThrow().fraction() < 1f) helper.fail("repairAll failed");
+            if (com.componentdamage.neoforge.api.ComponentDamageAPI.damagePart(tank, "no_such_part", 5f)) helper.fail("unknown part accepted");
+        } finally {
+            com.componentdamage.neoforge.api.ComponentDamageAPI.unregisterListener(l);
+        }
+        helper.succeed();
+    }
 }
