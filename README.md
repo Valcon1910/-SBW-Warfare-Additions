@@ -319,3 +319,22 @@ in-engine tests against real SBW vehicles.
 ## License
 
 MIT, see [LICENSE](LICENSE). Superb Warfare is not included and is not affiliated with this project.
+
+## Developer API
+
+Other mods can use component damage through `com.componentdamage.neoforge.api.ComponentDamageAPI`
+(or `com.componentdamage.forge.api.ComponentDamageAPI` on Forge). All methods take an SBW `VehicleEntity`.
+
+| Method | What it does |
+| --- | --- |
+| `hasParts(vehicle)` | true if the vehicle has component damage |
+| `getParts(vehicle)` / `getPart(vehicle, id)` | read-only `PartInfo` snapshots (id, type, health, max, state, burning) |
+| `damagePart`, `repairPart`, `setPartHealth`, `repairAll` | change parts (server only, synced to clients automatically) |
+| `registerListener(listener)` | get told on the server when any part changes state |
+
+```java
+ComponentDamageAPI.registerListener((vehicle, part, before, after) -> {
+    if (after == PartState.DESTROYED) System.out.println(part.id() + " destroyed");
+});
+```
+`ComponentDamageAPI.API_VERSION` is bumped if the API ever changes in a breaking way.
