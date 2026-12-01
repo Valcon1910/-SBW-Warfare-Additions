@@ -38,6 +38,8 @@ public final class PartRuntime {
 
     /** Server: a destroyed turret ring threw the turret off as SBW's turret wreck (SbwTurretWreck). */
     public boolean ringThrewTurret;
+    /** Server: part states last reported to developer API listeners (null until first commit). */
+    public com.componentdamage.core.part.PartState[] apiStates;
     /** The ring was destroyed this hit; the turret is thrown at commit if the body survived the same hit. */
     public boolean ringThrowPending;
 

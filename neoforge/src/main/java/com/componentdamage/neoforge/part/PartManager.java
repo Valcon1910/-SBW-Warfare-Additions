@@ -146,7 +146,23 @@ public final class PartManager {
         if (parts.anyBurning()) BURNING.add(vehicle);
         runtime(vehicle).modifiersTime = Long.MIN_VALUE;
         SbwTurretWreck.afterHit(vehicle, parts);
-        SbwTurretWreck.afterCommit(vehicle, parts);
+        SbwTurretWreck.afterCommit(vehicle, parts);        notifyApi(vehicle, parts);
+    }
+
+    /** Reports part state changes since the last commit to developer API listeners. */
+    private static void notifyApi(VehicleEntity vehicle, VehicleParts parts) {
+        PartRuntime rt = runtime(vehicle);
+        com.componentdamage.core.part.PartState[] seen = rt.apiStates;
+        boolean fresh = seen == null || seen.length != parts.size();
+        if (fresh) seen = rt.apiStates = new com.componentdamage.core.part.PartState[parts.size()];
+        for (int i = 0; i < parts.size(); i++) {
+            com.componentdamage.core.part.PartState now = parts.state(i);
+            com.componentdamage.core.part.PartState before = seen[i];
+            seen[i] = now;
+            if (!fresh && before != now && com.componentdamage.api.ComponentDamageEvents.hasListeners()) {
+                com.componentdamage.api.ComponentDamageEvents.fire(vehicle, com.componentdamage.neoforge.api.ComponentDamageAPI.info(parts, i), before, now);
+            }
+        }
     }
 
     /** Server tick end: sends one coalesced state packet per changed vehicle. */
